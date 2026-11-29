@@ -115,3 +115,14 @@ Não inventar nada: o que não veio dele fica em branco.
 - Prédios (`cidade.js`, `fundos`): o fundo e as laterais ganharam janelas (algumas acesas, que brilham mais à noite),
   ar-condicionados e canos; os telhados ganharam casinha da escada, antenas e mais aparelhos.
 - Ato 3: camadas de neblina no fim da rua, entre as torres e no céu baixo. Ato 2: o mar de nuvens em volta da galeria.
+
+## Ajustes de 29/11 (pedidos do Fernando)
+
+- Pavilhão: sem pessoas; galpão escuro com refletores nos estandes, faixas de luz azul e laranja nos arcos e LED no
+  corredor (nada de salão todo branco); quadros das atividades com a imagem inteira; a tela do meio de cada estande é o
+  painel da matéria; nada atravessa o teto. Sem texto no carregamento.
+- Chegada ao Pavilhão: o vídeo atravessa nuvens (que só existem no vídeo) e entra pelo teto aberto, direto no corredor;
+  nunca mostra o pavilhão de fora. O véu da travessia do torii é o primeiro quadro desse vídeo.
+- Pavilhão → Ato 3: a TV da Iniciação mostra a primeira imagem do Ato 3; a câmera entra nela e o Ato 3 abre igual.
+- Ato 3: música "Close in the Distance (Instrumental)" (`neon/audio/futuro.mp3`, arquivo do Fernando sem alteração),
+  botão de som no alto à direita; prédios, telões e letreiros sem se sobrepor.

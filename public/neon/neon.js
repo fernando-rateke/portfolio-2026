@@ -488,12 +488,24 @@
     if (P && P.texto && !aberto) ac.unshift({ id: "ler", t: "Ler o texto", sub: P.nome });
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
     return { id: P ? P.id : "neon", title: P ? P.nome : "O futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" ? ac : [] }; }
-  function fazer(id) { const [k, a] = id.split(":"); if (k === "ir") ir(+a); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
+  function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") ir(+a); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
   N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
      foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */
   const entrada = document.getElementById("entrada");
+  /* ---------- a música do futuro: começa assim que o navegador deixar (ou no primeiro toque), sobe devagar ---------- */
+  const somBtn = document.getElementById("som"); let musica = null, querSom = true, fadeT = 0;
+  try { querSom = localStorage.getItem("cidade-som") !== "0"; } catch (e) { /* sem storage */ }
+  const marcaSom = () => { const on = !!(musica && !musica.paused); somBtn.setAttribute("aria-pressed", String(on)); somBtn.title = on ? "Desligar a música" : "Ligar a música"; };
+  const fade = (v, ms, fim) => { clearInterval(fadeT); const v0 = musica.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); musica.volume = v0 + (v - v0) * k; if (k >= 1) { clearInterval(fadeT); if (fim) fim(); } }, 50); };
+  function somOn() { if (!musica) { musica = new Audio("/neon/audio/futuro.mp3"); musica.loop = true; musica.volume = 0; musica.addEventListener("play", marcaSom); musica.addEventListener("pause", marcaSom); }
+    if (musica.paused) musica.play().then(() => fade(0.55, 3500)).catch(() => {}); }
+  somBtn.addEventListener("click", (e) => { e.stopPropagation(); querSom = !(musica && !musica.paused); try { localStorage.setItem("cidade-som", querSom ? "1" : "0"); } catch (e2) { /* sem storage */ } if (querSom) somOn(); else if (musica) fade(0, 700, () => musica.pause()); });
+  const primeiro = () => { removeEventListener("pointerdown", primeiro); removeEventListener("keydown", primeiro); if (querSom) somOn(); };
+  addEventListener("pointerdown", primeiro); addEventListener("keydown", primeiro);
+  if (querSom && !Q.has("limpo")) somOn();
+  N3.musica = () => { querSom = true; somOn(); };
   if (Q.has("limpo")) document.body.classList.add("limpo");
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     rtR.setSize(Math.round((w * PR) / 2), Math.round((h * PR) / 2)); tamBrilho(Math.round(w * PR), Math.round(h * PR)); }

@@ -44,13 +44,13 @@
         c = mix(c, vec3(.32, .26, .3), smoothstep(0., -.05, d.y));
         gl_FragColor = vec4(c, 1.); }` }));
   ceu.renderOrder = -10; ceu.frustumCulled = false; scene.add(ceu);
-  scene.fog = new T.Fog("#6a5a78", 80, 520);
+  scene.fog = new T.Fog("#0a0e18", 30, 140);
 
-  /* ---------- luz: o galpão bem iluminado, como uma feira ---------- */
-  const hemi = new T.HemisphereLight("#f4f6ff", "#6a6a72", 0.8); scene.add(hemi);
-  const sol = new T.DirectionalLight("#ffd8b0", 0.7); sol.position.set(-30, 25, 40); scene.add(sol);
-  { const env = new T.Scene(); env.background = new T.Color("#b8bcc4"); const cx = (cor, x, y, z, w, h, d) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: cor })); m.position.set(x, y, z); env.add(m); };
-    for (let z = -20; z <= 20; z += 8) cx("#ffffff", 0, 6, z, 12, 0.3, 1); cx("#4a4a52", 0, -4, 0, 40, 0.2, 40);
+  /* ---------- luz: um pavilhão de feira à noite: galpão escuro, os estandes acesos por refletores, faixas de luz
+     azul e laranja nos arcos do teto (nada de salão todo branco) ---------- */
+  const hemi = new T.HemisphereLight("#9fb4e0", "#141824", 0.42); scene.add(hemi);
+  { const env = new T.Scene(); env.background = new T.Color("#1a1f2c"); const cx = (cor, x, y, z, w, h, d) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: cor })); m.position.set(x, y, z); env.add(m); };
+    for (let z = -20; z <= 20; z += 8) cx("#ffffff", 0, 6, z, 12, 0.3, 1); cx("#0e1118", 0, -4, 0, 40, 0.2, 40); cx("#3a6cff", -12, 2, 0, 0.3, 4, 30); cx("#ff7a2a", 12, 2, 0, 0.3, 4, 30);
     const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.02).texture; }
 
   /* ---------- carregamento ---------- */
@@ -83,22 +83,25 @@
       c.font = "600 40px Archivo, sans-serif"; c.fillText(num, w / 2, 70); c.font = "800 104px Archivo, sans-serif"; let fs = 104; while (c.measureText(nome).width > w - 60 && fs > 40) { fs -= 6; c.font = `800 ${fs}px Archivo, sans-serif`; } c.fillText(nome, w / 2, 180); }); }
   function quebrar(c, t, max) { const ps = String(t).split(/\s+/), out = []; let l = ""; for (const p of ps) { const x = l ? l + " " + p : p; if (c.measureText(x).width > max && l) { out.push(l); l = p; } else l = x; } if (l) out.push(l); return out; }
   // o cartaz de uma atividade: a imagem à esquerda (ou uma forma na cor da matéria) e o título à direita
-  function cartaz(mat, at, j, cor, img) { return tex(1380, 570, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h);
-      const iw = Math.round(w * 0.46);
-      if (img) { const s = Math.max(iw / img.width, h / img.height); c.save(); c.beginPath(); c.rect(0, 0, iw, h); c.clip(); c.drawImage(img, (iw - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s); c.restore(); }
-      else { c.fillStyle = cor; c.fillRect(0, 0, iw, h); c.fillStyle = "rgba(255,255,255,.18)"; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(iw * (0.2 + (i % 3) * 0.3), h * (0.3 + Math.floor(i / 3) * 0.4), 40 + i * 12, 0, 7); c.fill(); }
-        c.fillStyle = "#ffffff"; c.font = "800 150px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(j + 1).padStart(2, "0"), iw / 2, h / 2); c.textAlign = "left"; }
-      c.fillStyle = cor; c.fillRect(iw, 0, 14, h);
-      c.fillStyle = CINZA; c.font = "600 30px Archivo, sans-serif"; c.textBaseline = "alphabetic"; c.fillText(`${(mat.nome || "").toUpperCase()} · ATIVIDADE ${j + 1}`, iw + 60, 90);
-      let fs = 74; c.font = `800 ${fs}px Archivo, sans-serif`; let ls = quebrar(c, at.titulo || "", w - iw - 110); while (ls.length > 3 && fs > 40) { fs -= 6; c.font = `800 ${fs}px Archivo, sans-serif`; ls = quebrar(c, at.titulo || "", w - iw - 110); }
-      c.fillStyle = "#16203f"; ls.slice(0, 3).forEach((l, i) => c.fillText(l, iw + 60, 190 + i * fs * 1.05));
-      if (at.subtitulo) { c.fillStyle = CINZA; c.font = "500 32px Archivo, sans-serif"; quebrar(c, at.subtitulo, w - iw - 110).slice(0, 2).forEach((l, i) => c.fillText(l, iw + 60, 200 + ls.slice(0, 3).length * fs * 1.05 + i * 40)); }
-      c.fillStyle = cor; c.font = "700 30px Archivo, sans-serif"; c.fillText("Toque para abrir  →", iw + 60, h - 50); }); }
+  // o quadro de uma atividade: a imagem inteira (sem cortar) sobre um fundo feito dela mesma, borrado; o título embaixo
+  function cartaz(mat, at, j, cor, img) { return tex(1200, 950, (c, w, h) => { c.fillStyle = "#0d1426"; c.fillRect(0, 0, w, h);
+      const ih = Math.round(h * 0.64);
+      if (img) { const sf = Math.max(w / img.width, ih / img.height); c.save(); c.beginPath(); c.rect(0, 0, w, ih); c.clip(); c.filter = "blur(30px) brightness(.45)"; c.drawImage(img, (w - img.width * sf) / 2, (ih - img.height * sf) / 2, img.width * sf, img.height * sf); c.filter = "none";
+          const s2 = Math.min((w - 60) / img.width, (ih - 50) / img.height); c.drawImage(img, (w - img.width * s2) / 2, (ih - img.height * s2) / 2, img.width * s2, img.height * s2); c.restore(); }
+      else { const g = c.createLinearGradient(0, 0, w, ih); g.addColorStop(0, cor); g.addColorStop(1, "#0d1426"); c.fillStyle = g; c.fillRect(0, 0, w, ih);
+        c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 2; for (let x = 40; x < w; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, ih); c.stroke(); } for (let y = 40; y < ih; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        c.fillStyle = "#ffffff"; c.font = "800 210px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(mat.sigla || "", w / 2, ih * 0.44); c.font = "600 40px Archivo, sans-serif"; c.fillText("imagem em breve", w / 2, ih * 0.78); c.textAlign = "left"; }
+      c.fillStyle = "#ffffff"; c.fillRect(0, ih, w, h - ih); c.fillStyle = cor; c.fillRect(0, ih, w, 12);
+      c.textBaseline = "alphabetic"; c.fillStyle = cor; c.font = "700 30px Archivo, sans-serif"; c.fillText(`${(mat.nome || "").toUpperCase()} · ATIVIDADE ${j + 1}`, 50, ih + 66);
+      let fs = 66; c.font = `800 ${fs}px Archivo, sans-serif`; let ls = quebrar(c, at.titulo || "", w - 100); while (ls.length > 2 && fs > 36) { fs -= 4; c.font = `800 ${fs}px Archivo, sans-serif`; ls = quebrar(c, at.titulo || "", w - 100); }
+      c.fillStyle = "#16203f"; ls.slice(0, 2).forEach((l, k) => c.fillText(l, 50, ih + 66 + 18 + fs + k * fs * 1.05));
+      c.fillStyle = CINZA; c.font = "600 28px Archivo, sans-serif"; c.fillText("Toque para abrir  →", 50, h - 34); }); }
   function banner(txt) { return tex(1800, 330, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.fillStyle = AZUL; c.fillRect(0, 0, w, 16); c.fillStyle = VERDE; c.fillRect(0, h - 16, w * 0.5, 16); c.fillStyle = LARANJA; c.fillRect(w * 0.5, h - 16, w * 0.5, 16);
       const hl = 120, ws = logoEm(c, LOGO.sesi, 60, (h - hl) / 2, hl); const wn = LOGO.senai ? (LOGO.senai.width / LOGO.senai.height) * hl : 0; logoEm(c, LOGO.senai, w - 60 - wn, (h - hl) / 2, hl);
       const livre = w - 120 - ws - wn - 80; let fs = 76; c.font = `800 ${fs}px Archivo, sans-serif`; while (c.measureText(txt).width > livre && fs > 30) { fs -= 4; c.font = `800 ${fs}px Archivo, sans-serif`; }
       c.fillStyle = AZUL; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, (60 + ws + w - 60 - wn) / 2, h / 2 + 4); }); }
 
+  const corte = new T.Plane(V3(0, -1, 0), 4.62); // acima do teto, o teto some (a câmera desce para dentro do pavilhão)
   /* ---------- montar a feira ---------- */
   const alvos = [], paradas = [], telas = [];
   let telaIC = null, dados = { materias: [] }, IC = textosIC();
@@ -109,14 +112,25 @@
     dados = d || dados; LOGO = { sesi, senai }; IC = textosIC();
     // o galpão: estrutura clara, piso de feira, luzes acesas
     if (galpao) { galpao.position.set(-HX, 0, 0); galpao.traverse((o) => { if (!o.isMesh) return; const n = o.material.name;
-        if (n === "Metal") { o.material = new T.MeshStandardMaterial({ color: "#c9ced6", roughness: 0.55, metalness: 0.3, map: o.material.map || null }); }
+        if (n === "Metal") { o.material = new T.MeshStandardMaterial({ color: "#3a404c", roughness: 0.6, metalness: 0.45, map: o.material.map || null, envMapIntensity: 0.6, clippingPlanes: [corte] }); }
         if (n === "Emissive") { o.visible = false; }
-        if (n === "WetConcrete") { o.material = new T.MeshStandardMaterial({ color: "#868a92", roughness: 0.4, metalness: 0.0, envMapIntensity: 0.45 }); } });
+        if (n === "WetConcrete") { o.material = new T.MeshStandardMaterial({ color: "#191c24", roughness: 0.28, metalness: 0.1, envMapIntensity: 1.1 }); } });
       scene.add(galpao); }
     // o tapete do corredor (azul, com as bordas verde e laranja da marca) e o chão lá fora
     const tapete = new T.Mesh(new T.PlaneGeometry(3.4, HL - 4), new T.MeshStandardMaterial({ map: tex(128, 2048, (c, w, h) => { c.fillStyle = "#123a7e"; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`; c.fillRect(Math.random() * w, Math.random() * h, 1, 2); } c.fillStyle = VERDE; c.fillRect(0, 0, 5, h); c.fillStyle = LARANJA; c.fillRect(w - 5, 0, 5, h); }), color: "#c8d0e0", roughness: 1 }));
     tapete.rotation.x = -Math.PI / 2; tapete.position.set(0, 0.006, -HL / 2 + 1); scene.add(tapete);
-    const praca = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: "#1c1c22", roughness: 0.8, envMapIntensity: 0.2 })); praca.rotation.x = -Math.PI / 2; praca.position.set(0, -0.02, 150); scene.add(praca);
+    const praca = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: "#07090f", roughness: 0.9, envMapIntensity: 0.1 })); praca.rotation.x = -Math.PI / 2; praca.position.set(0, -0.02, 150); scene.add(praca);
+    // faixas de luz nos arcos do teto (seguem a curva do galpão) e fitas de LED nas bordas do corredor
+    { const perfil = [[0, 3], [1, 3.79], [2, 4.11], [3, 4.38], [4, 4.6], [5, 4.78], [6, 4.9], [7, 4.98], [8, 5], [9, 4.98], [10, 4.9], [11, 4.78], [12, 4.6], [13, 4.38], [14, 4.11], [15, 3.79], [16, 3]];
+      const arco = new T.CatmullRomCurve3(perfil.map(([x, y]) => V3(x - HX, y - 0.14, 0))), geo = new T.TubeGeometry(arco, 64, 0.035, 6, false);
+      const mA = new T.MeshBasicMaterial({ color: new T.Color("#5f8cff").multiplyScalar(1.6), fog: false }), mL = new T.MeshBasicMaterial({ color: new T.Color("#ff8a3a").multiplyScalar(1.6), fog: false });
+      for (let z = -1.5, i = 0; z > -45; z -= 4.5, i++) { const a = new T.Mesh(geo, i % 3 === 1 ? mL : mA); a.position.z = z; scene.add(a); }
+      const led = new T.MeshBasicMaterial({ color: new T.Color("#7fb0ff").multiplyScalar(1.4) });
+      for (const x of [-1.75, 1.75]) { const f = new T.Mesh(new T.BoxGeometry(0.04, 0.012, HL - 4), led); f.position.set(x, 0.012, -HL / 2 + 1); scene.add(f); } }
+    // refletores: cada estande aceso de cima, como numa feira
+    const refletor = (x, z, alvoX, cor = "#fff1dc", i = 2.4) => { const l = new T.SpotLight(cor, i, 16, 0.62, 0.55, 1.2); l.position.set(x, 4.6, z); l.target.position.set(alvoX, 1.2, z); scene.add(l, l.target); };
+    for (const E of ESTANDES) refletor(E.lado * 1.2, E.z, E.lado * 6.5);
+    refletor(0, IC_Z + 4, 0, "#eaf2ff", 3.2); scene.children.at(-2).target.position.set(-0.5, 1.4, IC_Z);
     // os cinco estandes
     const mats = (dados.materias || []).slice(0, 5);
     for (const [k, mat] of mats.entries()) await estande(est, mat, k);
@@ -135,7 +149,7 @@
   async function estande(modelo, mat, k) {
     if (!modelo) return; const E = ESTANDES[k], cor = CORES[k], g = modelo.clone(true);
     g.traverse((o) => { if (!o.isMesh) return; const n = o.material.name;
-      if (/Text00|web_panel|panel_poster/.test(n)) { o.visible = false; return; }
+      if (/Text00|web_panel|panel_poster|rack_shelves/.test(n)) { o.visible = false; return; }
       if (/white_contruction|Floor_red|backwall_image|MH_lamp|led_strip/.test(n)) { const m = o.material.clone(); if (m.map) m.map = recolorir(m.map, cor); if (m.emissiveMap) m.emissiveMap = recolorir(m.emissiveMap, cor); if (/Floor_red/.test(n)) { m.map = null; m.emissiveMap = null; m.color = new T.Color(cor).multiplyScalar(0.55); m.roughness = 0.95; } o.material = m; }
       if (n === "material") o.userData.tela = true; });
     const x = E.lado * EST_X; g.scale.setScalar(EST_S); g.position.set(x, 0, E.z); g.rotation.y = -E.lado * Math.PI / 2; scene.add(g);
@@ -147,11 +161,15 @@
     // os dois cartazes das atividades, na parede do fundo
     const acts = (mat.atividades || []).slice(0, 2);
     for (const [j, at] of acts.entries()) { const img = at.imagem ? await imagem(at.imagem) : null;
-      const p = new T.Mesh(new T.PlaneGeometry(2.7, 1.12), new T.MeshBasicMaterial({ map: cartaz(mat, at, j, cor, img) })); em(p, j ? 2.65 : -2.65, 2.5, -1.4);
+      const p = new T.Mesh(new T.PlaneGeometry(2.48, 1.96), new T.MeshBasicMaterial({ map: cartaz(mat, at, j, cor, img) })); em(p, j ? 3.38 : -3.38, 2.02, -1.08); // na frente dos spots e cobrindo o painel inteiro
       const a = { obj: p, mat, at, k, j, nome: at.titulo, img }; alvos.push(a); st.quadros[j] = a; }
-    // a TV do meio alterna as duas atividades
+    // a tela do meio: o painel da matéria (sigla, nome e as duas atividades), como a tela de um estande de feira
     let telaM = null; g.traverse((o) => { if (o.userData.tela) telaM = o; });
-    if (telaM) { const ims = st.quadros.map((a) => (a.img ? cartazTV(a.img) : cartazTV(null, mat, a.j, cor))); telaM.material = new T.MeshBasicMaterial({ map: ims[0], toneMapped: false }); telas.push({ m: telaM.material, ims, fase: k * 1.7 }); }
+    if (telaM) telaM.visible = false; // a TV do modelo mapeia só um pedaço da imagem: entra uma tela nossa no lugar
+    em(new T.Mesh(new T.PlaneGeometry(1.24, 0.72), new T.MeshBasicMaterial({ toneMapped: false, map: tex(1024, 595, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#0b1230"); gr.addColorStop(1, "#16224d"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.fillStyle = cor; c.fillRect(0, h - 14, w, 14); c.textBaseline = "alphabetic"; c.fillStyle = cor; c.font = "700 34px Archivo, sans-serif"; c.fillText(String(k + 1).padStart(2, "0") + " · " + (mat.sigla || ""), 60, 90);
+      c.fillStyle = "#ffffff"; c.font = "800 92px Archivo, sans-serif"; c.fillText(mat.nome || "", 60, 200, w - 120);
+      c.font = "500 34px Archivo, sans-serif"; c.fillStyle = "rgba(255,255,255,.82)"; (mat.atividades || []).slice(0, 2).forEach((a, i2) => c.fillText((i2 + 1) + "  " + (a.titulo || ""), 60, 300 + i2 * 60, w - 120)); }) })), 0, 2.21, -1.27);
   }
   const cartazTV = (img, mat, j, cor) => tex(640, 420, (c, w, h) => { c.fillStyle = "#0b1230"; c.fillRect(0, 0, w, h);
     if (img) { const s = Math.max(w / img.width, h / img.height); c.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s); }
@@ -203,19 +221,20 @@
       if (u >= 1) { const f = mov.fim; mov = null; modo = "sala"; f(); } aplicar(cam); }
     else if (modo === "sala" && aqui >= 0) { const p = pose(aqui), k = 1 - Math.exp(-dt * 3); cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.06 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.04 - cam.pitch) * k; aplicar(cam); }
     U.uT.value = t;
-    for (const tv of telas) { const i = Math.floor((t + tv.fase) / 4.5) % tv.ims.length; if (tv.m.map !== tv.ims[i]) { tv.m.map = tv.ims[i]; tv.m.needsUpdate = true; } }
     rotulos();
   }
 
   /* ---------- a chegada (é o que o vídeo mostra): do céu da porta até a frente do pavilhão e pela porta ---------- */
-  const DUR = 5.4;
+  // do céu da porta, a câmera mergulha numa camada de nuvens (que só existe no vídeo), sai embaixo dela em cima do
+  // pavilhão com o teto aberto, desce para o corredor e vira para Linguagens. Nunca se vê o pavilhão por fora.
+  const DUR = 5.6;
   const QUADROS = [ // tempo, posição, giro, inclinação, dia
-    [0.0, V3(0, 34, 70), 0, 0.46, 0],
-    [1.2, V3(0, 30, 62), 0, 0.05, 0.35],
-    [2.5, V3(0.6, 10, 26), 0, -0.22, 0.9],
-    [3.6, V3(0, 2.4, 4.5), 0, -0.02, 1],
-    [4.3, V3(0.3, 1.8, -2.5), 0.4, -0.03, 1],
-    [5.4, null, null, null, 1],
+    [0.0, V3(0, 70, 30), 0, 0.46, 0],
+    [1.1, V3(0, 60, 8), 0, -0.55, 0.08],
+    [2.3, V3(0, 34, -10), 0, -1.35, 0.15],
+    [3.4, V3(0.2, 11, -12), 0.05, -1.3, 0.2],
+    [4.4, V3(0.4, 2.6, -9.5), 0.55, -0.35, 0.2],
+    [5.6, null, null, null, 0.2],
   ];
   let curvaChegada = null; const suaveLeve = (u) => u * u * (3 - 2 * u) * 0.5 + u * 0.5;
   function chegada(t) { const fim = pose(0); const qs = QUADROS.map((q) => (q[1] ? q : [q[0], fim.p, fim.yaw, fim.pitch, q[4]]));
@@ -223,9 +242,16 @@
     let i = 0; while (i < qs.length - 2 && t > qs[i + 1][0]) i++; const a = qs[i], b = qs[i + 1], u = cl((t - a[0]) / (b[0] - a[0])), e = suave(u);
     curvaChegada.getPoint(cl((i + suaveLeve(u)) / (qs.length - 1)), cam.p); cam.yaw = a[2] + (b[2] - a[2]) * e; cam.pitch = a[3] + (b[3] - a[3]) * e; U.uDia.value = a[4] + (b[4] - a[4]) * e; aplicar(cam); }
   M2.DUR = DUR;
+  // a camada de nuvens da chegada: só existe na gravação do vídeo (a página não carrega nada disso)
+  function nuvensDoVideo() { const t = tex(256, 256, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.5, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    for (let i = 0; i < 260; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 70, y = 22 + rnd() * 24, sc = 10 + rnd() * 22, k = cl((y - 22) / 24);
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: t, color: new T.Color().setRGB(0.42 + k * 0.5, 0.42 + k * 0.38, 0.6 + k * 0.25), transparent: true, opacity: 0.55 + rnd() * 0.35, depthWrite: false, fog: false }));
+      sp.position.set(Math.cos(a) * r, y, -12 + Math.sin(a) * r); sp.scale.set(sc, sc * 0.6, 1); scene.add(sp); }
+    for (let i = 0; i < 220; i++) { const lado = i % 2 ? 1 : -1, x = lado * (11 + rnd() * 50), z = 10 - rnd() * 70, y = rnd() * 18, sc = 8 + rnd() * 16;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: t, color: new T.Color().setRGB(0.3, 0.32, 0.46), transparent: true, opacity: 0.6 + rnd() * 0.3, depthWrite: false, fog: false })); sp.position.set(x, y, z); sp.scale.set(sc, sc * 0.6, 1); scene.add(sp); } }
   // passar pelo portão fechado: bem perto dele, um plano de corte tira a parede da frente
-  const corte = new T.Plane(V3(0, 0, -1), -0.2);
-  function cortar() { const z = camera.position.z; renderer.clippingPlanes = z < 1.6 && z > -0.3 ? [corte] : []; }
+  renderer.localClippingEnabled = true; // só o galpão é cortado (as nuvens do vídeo não)
+  function cortar() { corte.constant = camera.position.y > 4.7 ? 4.62 : 1e6; }
 
   /* ---------- os botões "Abrir", o índice e o painel ---------- */
   const camada = document.getElementById("rotulos"), pv = new T.Vector3();
@@ -318,7 +344,7 @@
     }
     await montar(); criarRotulos(); desenharPlanta(); resize();
     chegada(FILME ? 0 : DUR); await prepararGPU(); desenhar();
-    if (FILME) { document.body.classList.add("filme"); veu.style.display = "none"; M2.quadro = (t) => { U.uT.value = t; chegada(t); desenhar(); }; window.pavilhaoPronto = true; return; }
+    if (FILME) { nuvensDoVideo(); document.body.classList.add("filme"); veu.style.display = "none"; M2.quadro = (t) => { U.uT.value = t; chegada(t); desenhar(); }; window.pavilhaoPronto = true; return; }
     while (!videoAcabou) await new Promise((r) => setTimeout(r, 50));
     comecarSala(Q.has("sala") ? cl(+Q.get("sala") || 0, 0, paradas.length - 1) : 0);
     pronto = true; window.pavilhaoPronto = true; last = clock.getElapsedTime();

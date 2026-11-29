@@ -64,7 +64,10 @@
   #cred.acabou .pular { display: none; }
   /* a chegada: a foto desta cena (a mesma que a TV do Pavilhão mostrava) cobre a tela até a cena ao vivo estar pronta */
   #entrada { position: fixed; inset: 0; z-index: 30; background: #0b1218 url(/neon/img/entrada.webp) center / cover no-repeat; transition: opacity .9s ease; } #entrada.fim { opacity: 0; pointer-events: none; }
-  body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }
+  /* a música (Close in the Distance, instrumental): o mesmo botão de som da cidade, no alto à direita */
+  #som { position: fixed; z-index: 6; right: 22px; top: 22px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(233,243,255,.45); background: rgba(6,10,16,.35); color: var(--tinta); cursor: pointer; display: grid; place-items: center; transition: background .2s; }
+  #som:hover, #som:focus-visible { background: rgba(233,243,255,.18); outline: none; } #som svg { width: 20px; height: 20px; } #som[aria-pressed="false"] .onda { opacity: 0; }
+  body.limpo #som, body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }
   @media (prefers-reduced-motion: reduce) { #texto { transition: opacity .2s; } }
 </style>
 </head>
@@ -76,6 +79,7 @@
 <aside id="texto" role="dialog" aria-hidden="true"></aside>
 <div id="cred" aria-hidden="true"></div>
 <div id="entrada" aria-hidden="true"></div>
+<button id="som" type="button" aria-pressed="false" aria-label="Música" title="Ligar a música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path class="onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 <script src="/vale/three.min.js"></script>
 <script src="/vale/gltf.js"></script>
 <script src="/cidade/meshopt.js"></script>

@@ -22,7 +22,7 @@
   /* o índice, no alto à esquerda, como a lista de salas na parede de um museu: o nome da matéria atual em destaque,
      as outras mais claras (tocar leva até elas). Sem caixa nem vidro: tinta escura sobre a parede clara. */
   #sala { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  #planta { position: fixed; z-index: 5; left: 30px; top: 26px; color: var(--tinta); transition: opacity .5s; text-shadow: 0 0 14px rgba(255,255,255,.7); }
+  #planta { position: fixed; z-index: 5; left: 30px; top: 26px; color: #eef2ff; transition: opacity .5s; text-shadow: 0 1px 12px rgba(0,0,0,.8); }
   #planta .tit { display: block; margin: 0 0 12px 34px; font: 600 11px "Archivo", sans-serif; letter-spacing: .22em; text-transform: uppercase; opacity: .55; }
   #planta ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
   #planta button { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; font: 500 clamp(14px, 1vw, 17px)/1.25 "Archivo", sans-serif; opacity: .45; transition: opacity .3s; }
@@ -35,7 +35,7 @@
   @media (max-width: 640px) { #planta { left: 16px; top: 16px; } #planta button { font-size: 13px; } #planta button.on { font-size: 16px; } #planta .tit { margin-bottom: 8px; } }
   /* "Abrir", embaixo de cada quadro: só a palavra sublinhada, como numa legenda */
   #rotulos { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-  .rot { position: absolute; left: 0; top: 0; padding: 6px 8px; border: 0; background: none; color: var(--tinta); font: 600 13px "Archivo", sans-serif; letter-spacing: .04em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  .rot { position: absolute; left: 0; top: 0; padding: 6px 8px; border: 0; background: none; color: #eef2ff; text-shadow: 0 1px 8px rgba(0,0,0,.8); font: 600 13px "Archivo", sans-serif; letter-spacing: .04em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
     cursor: pointer; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity .3s, color .2s; white-space: nowrap; }
   .rot.on { opacity: .85; visibility: visible; } .rot:hover, .rot:focus-visible { opacity: 1; color: var(--laranja); outline: none; }
   /* atravessar a porta (só no Técnico): uma placa, como a sinalização de um museu */

@@ -332,23 +332,32 @@
 
     // o cânion: arranha-céus dos dois lados da passarela, descendo até sumir na névoa lá embaixo
     const lista = [];
-    for (const lado of [-1, 1]) for (let z = 24; z > -170; z -= 15 + rnd() * 8) { const w = 12 + rnd() * 10, d = 12 + rnd() * 8; lista.push([lado * (22 + w / 2 + rnd() * 6), z, w, d, -160, 18 + Math.pow(rnd(), 1.3) * 90]); }
-    for (let i = 0; i < 60; i++) { const lado = i % 2 ? 1 : -1; const x = lado * (55 + rnd() * 160), z = 30 - rnd() * 300; lista.push([x, z, 14 + rnd() * 20, 14 + rnd() * 20, -160, 20 + rnd() * 140]); }
-    for (let i = 0; i < 16; i++) lista.push([(rnd() - 0.5) * 90, -110 - rnd() * 140, 16 + rnd() * 16, 16 + rnd() * 16, -160, 40 + rnd() * 120]);
+    // nenhum prédio entra no outro: cada um só entra se não encostar nos que já estão (com uma folga de 2 m)
+    // os prédios prontos ocupam estes terrenos (x, z, largura, profundidade); os feitos aqui não entram neles
+    const SKY = [[-150, -200, 0.3, 1.4], [150, -230, -0.4, 1.5], [0, -330, 0, 1.8], [-230, 40, 1.4, 1.4], [230, 0, -1.5, 1.4]];
+    const bloqueios = SKY.map(([x, z, ry, sc]) => [x - 23 * sc, z + 17 * sc, 200 * sc, 200 * sc]).concat([[0, -380, 600, 240]]);
+    const livre = (x, z, w, d) => !lista.concat(bloqueios).some(([x2, z2, w2, d2]) => Math.abs(x - x2) < (w + w2) / 2 + 2 && Math.abs(z - z2) < (d + d2) / 2 + 2) && !(Math.abs(x) < w / 2 + 12 && z > -60 && z < 30);
+    for (const lado of [-1, 1]) { let z = 30; while (z > -170) { const w = 12 + rnd() * 10, d = 12 + rnd() * 8; lista.push([lado * (22 + w / 2 + rnd() * 6), z - d / 2, w, d, -160, (z > -110 ? 38 : 18) + Math.pow(rnd(), 1.2) * 80]); z -= d + 2.5 + rnd() * 5; } }
+    const nCanion = lista.length;
+    for (let i = 0, t = 0; i < 60 && t < 600; t++) { const lado = t % 2 ? 1 : -1, x = lado * (55 + rnd() * 160), z = 30 - rnd() * 300, w = 14 + rnd() * 20, d = 14 + rnd() * 20; if (livre(x, z, w, d)) { lista.push([x, z, w, d, -160, 20 + rnd() * 140]); i++; } }
+    for (let i = 0, t = 0; i < 16 && t < 300; t++) { const x = (rnd() - 0.5) * 90, z = -110 - rnd() * 140, w = 16 + rnd() * 16, d = 16 + rnd() * 16; if (livre(x, z, w, d)) { lista.push([x, z, w, d, -160, 40 + rnd() * 120]); i++; } }
     torres(lista);
     luzesDeAviso(lista.map(([x, z, w, d, b, a]) => V3(x + (rnd() - 0.5) * w * 0.5, a + 0.6, z + (rnd() - 0.5) * d * 0.5)));
     // os prédios prontos (99.Miles): o skyline à noite atrás do cânion, e as torres asiáticas ao longe
-    if (sky) { for (const [x, z, ry, s] of [[-150, -200, 0.3, 1.4], [150, -230, -0.4, 1.5], [0, -330, 0, 1.8], [-230, 40, 1.4, 1.4], [230, 0, -1.5, 1.4]]) { const c = sky.clone(true); c.scale.setScalar(s); c.position.set(x, -100, z); c.rotation.y = ry; c.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.2; o.material.envMapIntensity = 0.3; } }); scene.add(c); } }
+    if (sky) { for (const [x, z, ry, s] of SKY) { const c = sky.clone(true); c.scale.setScalar(s); c.position.set(x, -100, z); c.rotation.y = ry; c.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.2; o.material.envMapIntensity = 0.3; } }); scene.add(c); } }
     if (asia) { asia.scale.setScalar(0.55); asia.position.set(0, -110, -380); asia.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2; o.material.envMapIntensity = 0.3; } }); scene.add(asia); }
 
     // as colunas de telões nas fachadas que dão para a passarela
-    const faces = lista.slice(0, 18).filter(([x, z]) => z < 20 && z > -110);
-    faces.forEach(([x, z, w, d, b, a], k) => { if (k % 3 === 2 || (x < 0 && Math.abs(z + 18) < d / 2 + 4)) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.12);
-      colunaDeTeloes(fx, -6 + (k % 4) * 3, z + (rnd() - 0.5) * d * 0.4, 5 + (k % 3), lado > 0 ? -Math.PI / 2 : Math.PI / 2, 3.6 + rnd() * 1.4); });
+    const faces = lista.slice(0, nCanion).filter(([x, z]) => z < 20 && z > -110).sort((a, b) => b[1] - a[1]);
+    faces.forEach(([x, z, w, d, b, a], k) => { if (k % 4 === 3 || (x < 0 && Math.abs(z + 18) < d / 2 + 4)) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.12);
+      const larg = Math.min(3.6 + rnd() * 1.4, d - 2), passo = larg * 1.5 + 0.7, y0 = -6 + (k % 4) * 3, n = Math.min(5 + (k % 3), Math.floor((a - 3 - y0) / passo));
+      if (n >= 2) colunaDeTeloes(fx, y0, z + (rnd() - 0.5) * (d - larg - 1) * 0.5, n, lado > 0 ? -Math.PI / 2 : Math.PI / 2, larg); });
     // letreiros verticais em japonês (palavras de verdade) e os letreiros prontos de YD Visual
     const vs = [["未来", "#46e8ff"], ["夢", "#ff4f9a"], ["ゲーム", "#ffe14a"], ["ラテケ", "#3dffb0"], ["感謝", "#8a5cff"], ["学ぶ", "#46e8ff"]];
-    faces.forEach(([x, z, w, d], k) => { if (k >= vs.length) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.3), [t, c] = vs[k]; const h = [...t].length * 2.6 + 0.8; const m = vertical(t, c, h); m.scale.setScalar(2.4); por(m, fx, 10 + (k % 3) * 6, z - d * 0.3, lado > 0 ? -Math.PI / 2 : Math.PI / 2); });
-    if (placasJP) { placasJP.scale.setScalar(0.006); placasJP.position.set(-14.7, 22, -40); placasJP.rotation.y = Math.PI / 2; placasJP.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.5; } }); scene.add(placasJP); }
+    faces.filter(([x, z, w, d], k) => k % 4 === 3 && !(x < 0 && Math.abs(z + 18) < d / 2 + 4)).forEach(([x, z, w, d, b, a], k) => { if (k >= vs.length) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.3), [t, c] = vs[k]; const h = [...t].length * 2.6 + 0.8, alt = h * 2.4, y = Math.min(10 + (k % 3) * 6, a - 2 - alt / 2); if (y - alt / 2 < -20) return;
+      const m = vertical(t, c, h); m.scale.setScalar(2.4); por(m, fx, y, z - d * 0.3 + (lado > 0 ? 0 : 0), lado > 0 ? -Math.PI / 2 : Math.PI / 2); });
+    const tJP = lista.find(([x, z, w, d, b, a]) => x < 0 && z < -45 && z > -110 && d > 14 && a > 30 && !faces.some((f, k) => f[0] === x && f[1] === z && k % 4 !== 3));
+    if (placasJP && tJP) { const esc = Math.min(0.006, (tJP[3] - 2) / 3940); placasJP.scale.setScalar(esc); placasJP.position.set(tJP[0] + tJP[2] / 2 + 0.3, Math.min(22, tJP[5] - 4 - 500 * esc), tJP[1]); placasJP.rotation.y = Math.PI / 2; placasJP.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.5; } }); scene.add(placasJP); }
 
     // a neblina entre os prédios e no fundo do cânion (que fica escondido)
     nevoa(0, -30, -60, 400, 400, "#5b8199", 0.75, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6b91a8", 0.45, -Math.PI / 2);

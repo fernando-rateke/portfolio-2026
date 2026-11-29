@@ -30,7 +30,7 @@
   /* ---------- a planta da feira (o galpão tem 16 m por 46 m; o portão fica em z = 0) ---------- */
   const HX = 8, HL = 46.2, OLHO = 1.6;
   const ESTANDES = [{ lado: -1, z: -8 }, { lado: 1, z: -14 }, { lado: -1, z: -20 }, { lado: 1, z: -26 }, { lado: -1, z: -32 }];
-  const IC_Z = -41.4;
+  const IC_Z = -41.4, EST_S = 0.88, EST_X = 5.45; // o teto é curvo: 5 m no meio, 3 m nas laterais; os estandes ficam abaixo dele
 
   /* ---------- o céu lá fora: começa no céu da porta (noite e horizonte dourado) e vira um fim de tarde ---------- */
   const ceu = new T.Mesh(new T.SphereGeometry(900, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.uT, uDia: U.uDia },
@@ -110,7 +110,7 @@
     // o galpão: estrutura clara, piso de feira, luzes acesas
     if (galpao) { galpao.position.set(-HX, 0, 0); galpao.traverse((o) => { if (!o.isMesh) return; const n = o.material.name;
         if (n === "Metal") { o.material = new T.MeshStandardMaterial({ color: "#c9ced6", roughness: 0.55, metalness: 0.3, map: o.material.map || null }); }
-        if (n === "Emissive") { o.material = new T.MeshBasicMaterial({ color: new T.Color(2.2, 2.2, 2.1) }); }
+        if (n === "Emissive") { o.visible = false; }
         if (n === "WetConcrete") { o.material = new T.MeshStandardMaterial({ color: "#868a92", roughness: 0.4, metalness: 0.0, envMapIntensity: 0.45 }); } });
       scene.add(galpao); }
     // o tapete do corredor (azul, com as bordas verde e laranja da marca) e o chão lá fora
@@ -123,8 +123,9 @@
     // a Iniciação Científica
     await estandeIC(icm);
     // banners suspensos sobre o corredor, bandeiras e o totem da entrada
-    for (const z of [-4, -17, -30]) for (const s of [1, -1]) { const b = new T.Mesh(new T.PlaneGeometry(6, 1.1), new T.MeshBasicMaterial({ map: banner("Pavilhão SESI SENAI"), toneMapped: true, side: T.FrontSide })); b.position.set(0, 4.15, z - s * 0.01); b.rotation.y = s > 0 ? 0 : Math.PI; scene.add(b); }
-    for (const [x, z, cor] of [[-2.2, -2, AZUL], [2.2, -2, VERDE], [-4.4, -36.5, LARANJA], [4.4, -36.5, AZUL]]) { const g = new T.Group(); const pau = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.1, 8), new T.MeshStandardMaterial({ color: "#9aa0a8", metalness: 0.7, roughness: 0.4 })); pau.position.y = 1.55; g.add(pau);
+    { const lm = new T.MeshBasicMaterial({ color: new T.Color(2.2, 2.2, 2.1) }); for (let z = -3; z > -40; z -= 3.5) { const l = new T.Mesh(new T.BoxGeometry(1.1, 0.06, 0.5), lm); l.position.set(0, 4.5, z); scene.add(l); } }
+    for (const z of [-4, -17, -30]) for (const s of [1, -1]) { const b = new T.Mesh(new T.PlaneGeometry(5, 0.92), new T.MeshBasicMaterial({ map: banner("Pavilhão SESI SENAI"), toneMapped: true, side: T.FrontSide })); b.position.set(0, 3.55, z - s * 0.01); b.rotation.y = s > 0 ? 0 : Math.PI; scene.add(b); }
+    for (const [x, z, cor] of [[-2.6, -1.6, AZUL], [2.6, -1.6, VERDE], [-3.4, -38.2, LARANJA], [3.4, -38.2, AZUL]]) { const g = new T.Group(); const pau = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.1, 8), new T.MeshStandardMaterial({ color: "#9aa0a8", metalness: 0.7, roughness: 0.4 })); pau.position.y = 1.55; g.add(pau);
       const pano = new T.Mesh(new T.PlaneGeometry(0.75, 2.4), new T.MeshStandardMaterial({ map: tex(240, 768, (c, w, h) => { c.fillStyle = cor; c.fillRect(0, 0, w, h); c.fillStyle = "#ffffff"; c.fillRect(16, 30, w - 32, 140); logoEm(c, x < 0 ? LOGO.sesi : LOGO.senai, 24, 64, 60); c.save(); c.translate(w / 2, h * 0.62); c.rotate(-Math.PI / 2); c.fillStyle = "#ffffff"; c.font = "800 70px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(x < 0 ? "SESI" : "SENAI", 0, 0); c.restore(); }), side: T.DoubleSide, roughness: 0.9 }));
       pano.position.set(0.39, 1.85, 0); g.add(pano); g.position.set(x, 0, z); g.rotation.y = x < 0 ? -0.5 : Math.PI + 0.5; scene.add(g); }
     // a fachada: o nome do pavilhão em cima do portão, os logos e luzes
@@ -137,14 +138,12 @@
       if (/Text00|web_panel|panel_poster/.test(n)) { o.visible = false; return; }
       if (/white_contruction|Floor_red|backwall_image|MH_lamp|led_strip/.test(n)) { const m = o.material.clone(); if (m.map) m.map = recolorir(m.map, cor); if (m.emissiveMap) m.emissiveMap = recolorir(m.emissiveMap, cor); if (/Floor_red/.test(n)) { m.map = null; m.emissiveMap = null; m.color = new T.Color(cor).multiplyScalar(0.55); m.roughness = 0.95; } o.material = m; }
       if (n === "material") o.userData.tela = true; });
-    const x = E.lado * (HX - 1.75); g.position.set(x, 0, E.z); g.rotation.y = -E.lado * Math.PI / 2; scene.add(g);
+    const x = E.lado * EST_X; g.scale.setScalar(EST_S); g.position.set(x, 0, E.z); g.rotation.y = -E.lado * Math.PI / 2; scene.add(g);
     const st = { mat, k, E, cor, quadros: [], grupo: g }; paradas[k] = st; mat.cor = cor;
     const em = (obj, lx, ly, lz) => { obj.position.set(lx, ly, lz); g.add(obj); return obj; };
     // a faixa de cima com os logos e o nome, o balcão e a placa suspensa
     em(new T.Mesh(new T.PlaneGeometry(9.4, 0.52), new T.MeshBasicMaterial({ map: faixaTopo(mat.nome || "", String(k + 1).padStart(2, "0"), cor), toneMapped: false })), 0, 3.42, -1.405);
     em(new T.Mesh(new T.PlaneGeometry(1.5, 0.55), new T.MeshBasicMaterial({ map: balcao(mat.nome || "", mat.sigla || "", cor) })), 0, 0.62, 1.645);
-    { const pl = new T.Mesh(new T.BoxGeometry(3.2, 0.95, 0.12), new T.MeshBasicMaterial({ map: placaSuspensa(mat.nome || "", String(k + 1).padStart(2, "0") + " · " + (mat.sigla || ""), cor) })); em(pl, 0, 4.55, 0.2);
-      for (const s of [-1, 1]) { const fio = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.6, 4), new T.MeshBasicMaterial({ color: "#555" })); em(fio, s * 1.3, 5.2, 0.2); } }
     // os dois cartazes das atividades, na parede do fundo
     const acts = (mat.atividades || []).slice(0, 2);
     for (const [j, at] of acts.entries()) { const img = at.imagem ? await imagem(at.imagem) : null;
@@ -159,22 +158,22 @@
     else { c.fillStyle = cor; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 120px Archivo, sans-serif"; c.fillText(mat.sigla || "", w / 2, h * 0.42); c.font = "600 44px Archivo, sans-serif"; c.fillText("atividade " + (j + 1), w / 2, h * 0.72); } });
   async function estandeIC(modelo) {
     const st = { mat: { id: "iniciacao", nome: "Iniciação Científica", sigla: "IC", cor: AZUL }, k: 5, ic: true, quadros: [] }; paradas[5] = st;
-    if (modelo) { modelo.scale.setScalar(0.0125); modelo.position.set(-0.6, 0, IC_Z); scene.add(modelo);
+    if (modelo) { modelo.scale.setScalar(0.0100); modelo.position.set(-0.6, 0, IC_Z); scene.add(modelo);
       modelo.traverse((o) => { if (!o.isMesh) return; const n = o.material.name; if (/illuminate_logo|cropping_logo|croopping_logo|Object002|poster_mtl/.test(n)) o.visible = false; if (/Object174/.test(n)) telaIC = o; }); }
     const g = new T.Group(); g.position.set(0, 0, IC_Z); scene.add(g);
     // o título grande, por cima do estande
-    const tit = new T.Mesh(new T.PlaneGeometry(6.4, 1.35), new T.MeshBasicMaterial({ map: tex(2328, 491, (c, w, h) => { c.fillStyle = AZUL; c.fillRect(0, 0, w, h); c.fillStyle = VERDE; c.fillRect(0, h - 22, w, 22);
+    const tit = new T.Mesh(new T.PlaneGeometry(5.2, 1.1), new T.MeshBasicMaterial({ map: tex(2328, 491, (c, w, h) => { c.fillStyle = AZUL; c.fillRect(0, 0, w, h); c.fillStyle = VERDE; c.fillRect(0, h - 22, w, 22);
         c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 120px Archivo, sans-serif"; c.font = "800 150px Archivo, sans-serif"; c.fillText("INICIAÇÃO CIENTÍFICA", w / 2, h * 0.42, w - 60); c.font = "600 50px Archivo, sans-serif"; c.fillText("em Matemática · Colégio SESI de Florianópolis", w / 2, h * 0.8); }), toneMapped: false }));
-    tit.position.set(-1.0, 4.05, 1.48); g.add(tit);
+    tit.position.set(-0.9, 3.45, 1.2); g.add(tit);
     // o painel grande com as palavras do Fernando sobre o que a Iniciação significou
     const frase = (IC.ic[0] || "").split(/(?<=\.)\s+/).slice(0, 2).join(" ");
     const painelIC = new T.Mesh(new T.PlaneGeometry(4.3, 2.5), new T.MeshBasicMaterial({ map: tex(1720, 1000, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); c.fillStyle = AZUL; c.fillRect(0, 0, 18, h);
         logoEm(c, LOGO.sesi, 70, 50, 90); c.fillStyle = VERDE; c.font = "700 40px Archivo, sans-serif"; c.textBaseline = "alphabetic"; c.fillText("O QUE A INICIAÇÃO CIENTÍFICA SIGNIFICOU PARA MIM", 70, 210);
         c.fillStyle = "#16203f"; c.font = "500 60px Archivo, sans-serif"; quebrar(c, frase, w - 140).slice(0, 8).forEach((l, i) => c.fillText(l, 70, 300 + i * 78));
         c.fillStyle = AZUL; c.font = "700 38px Archivo, sans-serif"; c.fillText("Toque para ler tudo  →", 70, h - 50); }) }));
-    painelIC.position.set(-1.45, 1.9, -1.3); g.add(painelIC);
+    painelIC.scale.setScalar(0.8); painelIC.position.set(-1.28, 1.52, -1.04); g.add(painelIC);
     // o logo do SENAI na torre, em cima da TV (cobre o logo de exemplo do modelo)
-    { const lg = new T.Mesh(new T.PlaneGeometry(1.5, 0.42), new T.MeshBasicMaterial({ map: tex(600, 168, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); logoEm(c, LOGO.senai, 20, 14, h - 28); }) })); lg.position.set(2.15, 3.0, 0.14); g.add(lg); }
+    { const lg = new T.Mesh(new T.PlaneGeometry(1.5, 0.42), new T.MeshBasicMaterial({ map: tex(600, 168, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); logoEm(c, LOGO.senai, 20, 14, h - 28); }) })); lg.scale.setScalar(0.8); lg.position.set(1.6, 2.4, 0.11); g.add(lg); }
     const a = { obj: painelIC, mat: st.mat, at: { titulo: "Iniciação Científica em Matemática" }, k: 5, j: 0, nome: "Iniciação Científica", ic: true }; alvos.push(a); st.quadros[0] = a;
     // a tela da TV já mostra o futuro: a foto do primeiro enquadramento do Ato 3 (é por ela que se entra)
     if (telaIC) { const foto = await imagem("/neon/img/entrada.webp"); const bb = new T.Box3().setFromObject(telaIC), sz = bb.getSize(new T.Vector3()), asp = Math.max(sz.x, sz.z) / Math.max(sz.y, 0.01);
@@ -186,7 +185,7 @@
   /* ---------- a câmera: no corredor; de um estande ao outro, gira e anda poucos metros ---------- */
   function pose(k) { const hf = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
     if (k === 5) { const d = cl(12.5 / (2 * Math.tan(hf / 2)), 7.4, 16); return { p: V3(-0.4, OLHO, IC_Z + 1.5 + d), yaw: 0, pitch: 0.07 }; }
-    const E = ESTANDES[k], fundo = E.lado * (HX - 1.75 - 1.47), d = cl(10 / (2 * Math.tan(hf / 2)), 6.2, 13); return { p: V3(fundo - E.lado * d, OLHO, E.z), yaw: -E.lado * Math.PI / 2, pitch: 0.03 }; }
+    const E = ESTANDES[k], fundo = E.lado * (EST_X + 1.47 * EST_S), d = cl(10 / (2 * Math.tan(hf / 2)), 6.2, 13); return { p: V3(fundo - E.lado * d, OLHO, E.z), yaw: -E.lado * Math.PI / 2, pitch: 0.03 }; }
   let modo = "chegada", aqui = -1, mov = null, mx = 0, my = 0;
   const cam = { p: V3(), yaw: 0, pitch: 0 };
   const aplicar = (c) => { camera.position.copy(c.p); camera.rotation.set(c.pitch, c.yaw, 0); };

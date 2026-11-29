@@ -1,11 +1,12 @@
-/* Ato 3: o futuro. Uma rua estreita de uma cidade do futuro, à noite, com chuva, como nas referências do Fernando:
-   letreiros por toda parte, chão molhado espelhando as cores e, onde não há nada, neblina.
-   Modelos prontos (Sketchfab, CC BY): "Japanese street at night" (afx_cgmotion) é a rua; "Cyberpunk City - #1"
-   (born2012) é o horizonte ao fundo. Feitos aqui: o céu, as torres de janelas acesas acima dos telhados, os
-   letreiros, o telão do Nós, as camadas de neblina, a chuva, o chão molhado (reflexo de verdade, esticado na
-   vertical como no asfalto) e o brilho do néon (bloom).
-   Três paradas: o futuro (olhando a rua), os agradecimentos (alguns passos à frente) e os créditos (olhando para o céu).
-   A chuva de pixels do Pavilhão continua na chegada e assenta na rua. */
+/* Ato 3: o futuro. Uma cidade do futuro, à noite, com chuva, no nível do "Cyber City Orion" (Adrian Red), que o
+   Fernando escolheu como referência: uma passarela suspensa num cânion de arranha-céus, névoa azul-petróleo, janelas
+   que são pontinhos de luz, faixas de néon verdes e amarelas, colunas de telões nas fachadas, um anel holográfico com
+   texto girando, um carro voador pousado num anel roxo, trânsito no ar, luzes vermelhas piscando nos topos, chuva,
+   piso de grade molhado (reflexo de verdade) e brilho do néon com granulação e aberração de cor.
+   Modelos prontos (Sketchfab, CC BY): "Low Poly Night City Building Skyline" e "Asian Themed Low Poly Night City
+   Buildings" (99.Miles), "Cyber Vehicle" (Alt), "Japanese neon sign set" (YD Visual). O resto é feito aqui.
+   Três paradas: o futuro (atrás do carro, olhando a praça), os agradecimentos (o letreiro na fachada) e os créditos
+   (olhando para o céu). A chuva de pixels do Pavilhão continua na chegada e assenta na cidade. */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const N3 = (window.NEON = {});
@@ -16,15 +17,18 @@
   const canvas = document.getElementById("c");
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   let PR = Math.min(devicePixelRatio || 1, 1); // baixa sozinho se o computador não der conta (ver frame())
-  renderer.setPixelRatio(PR); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85; renderer.debug.checkShaderErrors = Q.has("debug");
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(60, 16 / 9, 0.05, 900); camera.rotation.order = "YXZ";
+  renderer.setPixelRatio(PR); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; renderer.debug.checkShaderErrors = Q.has("debug");
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(60, 16 / 9, 0.1, 1200); camera.rotation.order = "YXZ";
   const U = { uT: { value: 0 } };
   const tex = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
   let semente = 5; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
   const NEON = ["#ff2f8e", "#36e2ff", "#ff6a2a", "#b04dff", "#ffd24a", "#ff3b3b", "#4dffb8"];
   scene.fog = new T.FogExp2("#1d0f33", 0.011);
+  /* ---------- a cor do ar: uma névoa azul-petróleo, como a da referência (o Cyber City Orion); tudo some nela ---------- */
+  const NEVOA = new T.Color("#476a7f");
+  scene.fog = new T.FogExp2(NEVOA, 0.0062);
 
-  /* ---------- o céu: roxo, com a luz da cidade subindo das ruas e nuvens baixas acesas por baixo ---------- */
+  /* ---------- o céu: azul de chuva, mais claro no horizonte (a luz da cidade batendo nas nuvens) ---------- */
   const ceu = new T.Mesh(new T.SphereGeometry(800, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.uT },
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }`,
     fragmentShader: `uniform float uT; varying vec3 vD;
@@ -32,26 +36,27 @@
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * n(p); p *= 2.03; a *= .5; } return s; }
       void main(){ vec3 d = normalize(vD); float e = max(d.y, 0.);
-        vec3 c = mix(vec3(.42, .12, .38), vec3(.16, .06, .26), smoothstep(0., .25, e)); c = mix(c, vec3(.03, .02, .07), smoothstep(.2, .85, e));
-        vec2 p = d.xz / (d.y + .25) * 1.4 + vec2(uT * .01, 0.); float nv = fbm(p);
-        c += vec3(.55, .2, .5) * smoothstep(.45, .8, nv) * (1. - smoothstep(.1, .7, e)) * .55;
-        c += vec3(.2, .35, .6) * smoothstep(.55, .85, fbm(p * 1.7 + 3.)) * smoothstep(.15, .6, e) * .25;
+        vec3 c = mix(vec3(.30, .44, .53), vec3(.15, .25, .34), smoothstep(0., .35, e)); c = mix(c, vec3(.05, .09, .14), smoothstep(.3, .95, e));
+        vec2 p = d.xz / (d.y + .2) * 1.2 + vec2(uT * .006, uT * .002); float nv = fbm(p);
+        c += vec3(.22, .32, .38) * smoothstep(.42, .85, nv) * (1. - smoothstep(.05, .8, e)) * .7;
+        c = mix(c, vec3(.28, .42, .5), smoothstep(.02, -.1, d.y));
         gl_FragColor = vec4(c, 1.); }` }));
   ceu.frustumCulled = false; ceu.renderOrder = -10; scene.add(ceu);
 
-  /* ---------- luz: quase nada do céu; o que ilumina a rua são os letreiros ---------- */
-  scene.add(new T.HemisphereLight("#4a3a8a", "#100816", 0.28));
-  const luzes = [["#ff2f8e", -0.9, 3.1, -1.5, 0.9], ["#36e2ff", 0.9, 2.6, -5.6, 0.9], ["#ff6a2a", -0.6, 2.4, -8.8, 0.8], ["#b04dff", 0.5, 3.6, 1.2, 0.6]];
-  for (const [c, x, y, z, i] of luzes) { const l = new T.PointLight(c, i, 6, 2); l.position.set(x, y, z); scene.add(l); }
+  /* ---------- luz: pouca luz geral; quem ilumina são os telões, os anéis e as faixas de néon ---------- */
+  scene.add(new T.HemisphereLight("#7fa6c0", "#0c1620", 0.55));
+  const luzes = [["#38f0d0", 0, 5, -36, 1.6, 26], ["#8a5cff", 0, 1.2, -2, 1.4, 9], ["#ff4f9a", -9, 8, -14, 1.0, 22], ["#46c8ff", 9, 10, -24, 1.0, 22]];
+  for (const [c, x, y, z, i, d] of luzes) { const l = new T.PointLight(c, i, d, 1.6); l.position.set(x, y, z); scene.add(l); }
 
   /* ---------- carregamento ---------- */
   const loader = new T.GLTFLoader(); if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
   const carregar = (u) => new Promise((ok) => loader.load(u, (g) => ok(g.scene), undefined, () => ok(null)));
+  const imagem = (u) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; });
 
-  /* ---------- o chão molhado: reflexo de verdade, esticado na vertical, poças e ondinhas da chuva ---------- */
+  /* ---------- o piso da passarela: grade de metal molhada, com reflexo de verdade (esticado na vertical) ---------- */
   const rtR = new T.WebGLRenderTarget(512, 512, { type: T.HalfFloatType });
   const virt = new T.PerspectiveCamera(), texM = new T.Matrix4(); let chao = null;
-  const molhado = (mapa) => new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { tR: { value: null }, mapa: { value: null }, texM: { value: null }, uT: { value: 0 } }]),
+  const molhado = () => new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { tR: { value: null }, mapa: { value: null }, texM: { value: null }, uT: { value: 0 } }]),
     vertexShader: `uniform mat4 texM; varying vec4 vP; varying vec3 vW; varying vec2 vU;
       #include <fog_pars_vertex>
       void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.); vP = texM * w; vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
@@ -61,23 +66,21 @@
       #include <fog_pars_fragment>
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      void main(){ float poca = smoothstep(.42, .62, n(vW.xz * 1.3) * .65 + n(vW.xz * 4.1) * .35);
-        // ondinhas: anéis que se abrem onde as gotas caem
+      void main(){ float poca = smoothstep(.45, .65, n(vW.xz * .9) * .65 + n(vW.xz * 3.1) * .35);
         vec2 cel = floor(vW.xz * 2.5), f = fract(vW.xz * 2.5) - .5; float fase = fract(uT * .8 + h(cel)); float an = smoothstep(.06, 0., abs(length(f) - fase * .45)) * (1. - fase);
-        vec2 uv = vP.xy / vP.w + vec2(an * .006, an * .01) + (n(vW.xz * 9.) - .5) * .004 * (1. - poca);
+        vec2 uv = vP.xy / vP.w + vec2(an * .006, an * .01);
         vec3 r = vec3(0.); float tot = 0.;
-        for (int k = 0; k < 9; k++) { float o = float(k) / 8.; float w = 1. - o * .7; r += texture2D(tR, uv + vec2(0., (o - .15) * mix(.06, .012, poca))).rgb * w; tot += w; } r /= tot;
-        vec3 base = texture2D(mapa, vU).rgb * .16;
-        vec3 v = normalize(cameraPosition - vW); float fr = mix(.35, .95, pow(1. - max(v.y, 0.), 2.));
-        vec3 c = base * (1. - poca * .7) + r * fr * mix(.45, 1., poca);
-        gl_FragColor = vec4(c, 1.);
+        for (int k = 0; k < 9; k++) { float o = float(k) / 8.; float w = 1. - o * .7; r += texture2D(tR, uv + vec2(0., (o - .15) * mix(.05, .012, poca))).rgb * w; tot += w; } r /= tot;
+        vec3 base = texture2D(mapa, vW.xz * .25).rgb;
+        vec3 v = normalize(cameraPosition - vW); float fr = mix(.3, .9, pow(1. - max(v.y, 0.), 2.));
+        gl_FragColor = vec4(base * (1. - poca * .5) + r * fr * mix(.35, .9, poca), 1.);
         #include <fog_fragment>
       }` });
   const _n = V3(0, 1, 0), _p = new T.Vector3(), _c = new T.Vector3(), _a = new T.Vector3(), _r = new T.Matrix4(), _pl = new T.Plane(), _q = new T.Vector4(), _cp = new T.Vector4();
   function refletir() {
     if (!chao) return;
     _p.set(0, 0.002, 0); _c.setFromMatrixPosition(camera.matrixWorld);
-    const vista = _p.clone().sub(_c); vista.reflect(_n).negate().add(_p); vista.x = _c.x; vista.z = _c.z; vista.y = 2 * _p.y - _c.y;
+    const vista = _c.clone(); vista.y = 2 * _p.y - _c.y;
     _r.extractRotation(camera.matrixWorld); _a.set(0, 0, -1).applyMatrix4(_r).add(_c);
     const alvo = _a.clone(); alvo.y = 2 * _p.y - _a.y;
     virt.position.copy(vista); virt.up.set(0, 1, 0).applyMatrix4(_r).reflect(_n); virt.lookAt(alvo);
@@ -87,48 +90,114 @@
     const pe = virt.projectionMatrix.elements;
     _q.x = (Math.sign(_cp.x) + pe[8]) / pe[0]; _q.y = (Math.sign(_cp.y) + pe[9]) / pe[5]; _q.z = -1; _q.w = (1 + pe[10]) / pe[14];
     _cp.multiplyScalar(2 / _cp.dot(_q)); pe[2] = _cp.x; pe[6] = _cp.y; pe[10] = _cp.z + 1 - 0.003; pe[14] = _cp.w;
-    chao.visible = false; chuva.visible = false; respingos.visible = false;
+    chao.visible = false; chuva.visible = false;
     renderer.setRenderTarget(rtR); renderer.clear(); renderer.render(scene, virt);
-    chao.visible = true; chuva.visible = true; respingos.visible = true;
+    chao.visible = true; chuva.visible = true;
   }
+  const grade = (() => { const t = tex(256, 256, (c, w, h) => { c.fillStyle = "#0b1218"; c.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) { c.fillStyle = (x + y) % 32 ? "#1c2a33" : "#18242c"; c.fillRect(x + 2, y + 2, 12, 12); }
+      c.fillStyle = "#26363f"; for (let x = 0; x < w; x += 64) c.fillRect(x, 0, 3, h); });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; })();
 
-  /* ---------- as torres acima dos telhados: janelas acesas, faixas de néon e neblina entre elas ---------- */
-  function torres() {
+  /* ---------- os arranha-céus feitos aqui: fachadas escuras, janelas que são pontinhos de luz, faixas de néon verdes e
+     amarelas na horizontal (como na referência) e uma luz vermelha piscando no topo ---------- */
+  const torreMat = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 } }]),
+    vertexShader: `attribute vec4 cor; varying vec3 vL; varying vec3 vN; varying vec4 vC; varying vec3 vS;
+      #include <fog_pars_vertex>
+      void main(){ vL = position; vN = normal; vC = cor; vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform float uT; varying vec3 vL; varying vec3 vN; varying vec4 vC; varying vec3 vS;
+      #include <fog_pars_fragment>
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main(){ vec3 c = vec3(.035, .05, .065);
+        if (abs(vN.y) < .5) { vec2 f = vec2((abs(vN.x) > .5 ? vL.z * vS.z : vL.x * vS.x), vL.y * vS.y);
+          // painéis da fachada
+          vec2 pa = fract(f / vec2(3.2, 3.6)); c += vec3(.012, .018, .022) * step(.06, pa.x) * step(.06, pa.y);
+          // as janelas: pontinhos de luz
+          vec2 cel = floor(f / vec2(1.1, 1.5)), g = fract(f / vec2(1.1, 1.5)); float jan = step(.4, g.x) * step(g.x, .6) * step(.42, g.y) * step(g.y, .58);
+          float acesa = step(.86 - vC.w * .1, h(cel + vC.w * 31.)); vec3 cj = mix(vec3(1., .82, .55), vec3(.6, .85, 1.), step(.55, h(cel * 1.3 + 7.)));
+          c += jan * acesa * cj * .9;
+          // faixas horizontais de néon em alguns prédios (verdes, amarelas, ciano)
+          float faixa = step(.96, fract(f.y / 4.8)) * step(.62, vC.w) * step(.08, fract(f.x / 3.2)) * step(fract(f.x / 3.2), .92);
+          c += vC.rgb * faixa * 1.1;
+          // quinas acesas
+          float borda = abs(vN.x) > .5 ? (.5 - abs(vL.z)) * vS.z : (.5 - abs(vL.x)) * vS.x; float q = 1. - smoothstep(.05, .25, borda); c += vC.rgb * q * .8 * step(.7, vC.w); }
+        else c = vec3(.03, .04, .05);
+        gl_FragColor = vec4(c, 1.);
+        #include <fog_fragment>
+      }` });
+  const CORES_T = ["#3dffb0", "#ffe14a", "#46e8ff", "#3dffb0", "#ff4f9a", "#8a5cff"];
+  function torres(lista) {
     const geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-    const mat = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 } }]),
-      vertexShader: `attribute vec4 cor; varying vec3 vL; varying vec3 vN; varying vec4 vC; varying vec3 vS;
-        #include <fog_pars_vertex>
-        void main(){ vL = position; vN = normal; vC = cor; vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
-          vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
-          #include <fog_vertex>
-        }`,
-      fragmentShader: `uniform float uT; varying vec3 vL; varying vec3 vN; varying vec4 vC; varying vec3 vS;
-        #include <fog_pars_fragment>
-        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        void main(){ vec3 c = vec3(.012, .01, .025);
-          if (abs(vN.y) < .5) { vec2 f = vec2((abs(vN.x) > .5 ? vL.z * vS.z : vL.x * vS.x), vL.y * vS.y);
-            vec2 cel = floor(f / vec2(1.6, 3.2)), g = fract(f / vec2(1.6, 3.2)); float jan = step(.18, g.x) * step(g.x, .82) * step(.3, g.y) * step(g.y, .78);
-            float acesa = step(.62, h(cel + vC.w * 17.)); vec3 cj = mix(vec3(1., .7, .4), vec3(.5, .8, 1.), step(.6, h(cel * 1.7 + 4.)));
-            c += jan * acesa * cj * .55;
-            // faixas de néon nas quinas e no topo
-            float q = 1. - smoothstep(.0, .012, min(abs(vL.x * 2.) - .985 > 0. ? 0. : .5 - abs(vL.x), .5 - abs(vL.z)));
-            float fx = step(.97, fract(vL.y * vS.y / 22. + vC.w)); c += vC.rgb * (q * 1.6 + fx * .9);
-            c += vC.rgb * smoothstep(.985, 1., vL.y) * 1.2; }
-          gl_FragColor = vec4(c, 1.);
-          #include <fog_fragment>
-        }` });
-    const lista = [];
-    for (let i = 0; i < 70; i++) { const lado = i % 2 ? 1 : -1; const x = lado * (6 + rnd() * 55), z = -12 - rnd() * 150, w = 8 + rnd() * 16, d = 8 + rnd() * 16, hgt = 22 + Math.pow(rnd(), 0.7) * 120;
-      if (Math.abs(x) < 9 && z > -30) continue; lista.push([x, z, w, d, hgt]); }
-    // algumas logo atrás do fim da rua, para encher o vão do céu
-    for (const [x, z, w, d, hgt] of [[-2, -26, 12, 10, 48], [7, -38, 14, 12, 82], [-9, -44, 12, 12, 64], [1, -70, 18, 16, 128], [-14, -90, 16, 14, 110]]) lista.push([x, z, w, d, hgt]);
-    const im = new T.InstancedMesh(geo, mat, lista.length), M4 = new T.Matrix4(), cor = new Float32Array(lista.length * 4), c = new T.Color();
-    lista.forEach(([x, z, w, d, hgt], k) => { M4.makeScale(w, hgt, d).setPosition(x, -2, z); im.setMatrixAt(k, M4); c.set(NEON[k % NEON.length]); cor.set([c.r, c.g, c.b, rnd()], k * 4); });
-    geo.setAttribute("cor", new T.InstancedBufferAttribute(cor, 4)); im.frustumCulled = false; scene.add(im);
-    return lista;
+    const im = new T.InstancedMesh(geo, torreMat, lista.length), M4 = new T.Matrix4(), cor = new Float32Array(lista.length * 4), c = new T.Color();
+    lista.forEach(([x, z, w, d, base, alto], k) => { M4.makeScale(w, alto - base, d).setPosition(x, base, z); im.setMatrixAt(k, M4); c.set(CORES_T[k % CORES_T.length]); cor.set([c.r, c.g, c.b, rnd()], k * 4); });
+    geo.setAttribute("cor", new T.InstancedBufferAttribute(cor, 4)); im.frustumCulled = false; scene.add(im); return im;
   }
+  // luzes vermelhas de aviso no alto dos prédios, piscando devagar (cada uma no seu tempo)
+  function luzesDeAviso(pontos) { const geo = new T.SphereGeometry(0.35, 8, 6);
+    const m = new T.ShaderMaterial({ fog: false, uniforms: { uT: U.uT }, vertexShader: `attribute float fase; uniform float uT; varying float vA; void main(){ vA = .25 + .75 * step(.55, fract(uT * .5 + fase)); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(3., .25, .2) * vA, 1.); }` });
+    const im = new T.InstancedMesh(geo, m, pontos.length), M4 = new T.Matrix4(), f = new Float32Array(pontos.length);
+    pontos.forEach((p, i) => { M4.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, M4); f[i] = rnd(); });
+    geo.setAttribute("fase", new T.InstancedBufferAttribute(f, 1)); im.frustumCulled = false; scene.add(im); }
 
-  /* ---------- letreiros: texto com brilho desenhado no canvas, linhas de varredura e falhas de vez em quando ---------- */
+  /* ---------- os telões: colunas de cartazes acesos nas fachadas, com os trabalhos do Fernando; trocam de vez em quando,
+     com uma falha rápida, como vídeo (um atlas de cartazes só, como o "video atlas" da referência) ---------- */
+  let atlas = null; const NCART = 12;
+  async function montarAtlas() {
+    const [nos, hd] = await Promise.all([imagem("/vale/nos/capa.jpg"), imagem("/vale/grim/hollow-depths.jpg")]);
+    const W = 256, H = 384, C = 6, R = 2;
+    const t = tex(W * C, H * R, (c) => {
+      const cartaz = (k, fn) => { const x = (k % C) * W, y = Math.floor(k / C) * H; c.save(); c.beginPath(); c.rect(x, y, W, H); c.clip(); c.translate(x, y); fn(); c.restore(); };
+      const foto = (im) => { if (!im) return; const s = Math.max(W / im.width, H / im.height); c.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s); };
+      const titulo = (txt, sub, cor) => { c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(0, H - 92, W, 92); c.fillStyle = cor; c.fillRect(0, H - 92, W, 4);
+        c.fillStyle = "#fff"; c.font = "800 34px Archivo, sans-serif"; c.textAlign = "left"; c.fillText(txt, 14, H - 50, W - 28); c.fillStyle = cor; c.font = "600 18px Archivo, sans-serif"; c.fillText(sub, 14, H - 22, W - 28); };
+      const grad = (a, b) => { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+      const kata = (txt, cor) => { c.save(); c.translate(W - 40, 20); c.fillStyle = cor; c.font = "800 44px 'Noto Sans JP', sans-serif"; [...txt].forEach((ch, i) => c.fillText(ch, 0, 44 + i * 48)); c.restore(); };
+      const circulos = (cor) => { for (let i = 0; i < 7; i++) { c.strokeStyle = cor; c.globalAlpha = 0.25 + i * 0.08; c.lineWidth = 3; c.beginPath(); c.arc(W * 0.42, H * 0.38, 20 + i * 18, 0, 7); c.stroke(); } c.globalAlpha = 1; };
+      cartaz(0, () => { foto(nos); titulo("NÓS", "um jogo de Fernando Rateke", "#ff4f9a"); });
+      cartaz(1, () => { foto(hd); titulo("HOLLOW DEPTHS", "game design e matemática", "#46e8ff"); });
+      cartaz(2, () => { grad("#05202a", "#0a5a6a"); circulos("#46e8ff"); kata("未来", "#46e8ff"); titulo("2027", "transição e preparação", "#46e8ff"); });
+      cartaz(3, () => { grad("#2a0518", "#7a0f45"); c.fillStyle = "#ff4f9a"; for (let i = 0; i < 9; i++) c.fillRect(20, 30 + i * 26, 60 + i * 18, 10); kata("夢", "#ffd0e6"); titulo("ESTADOS UNIDOS", "universidade", "#ff4f9a"); });
+      cartaz(4, () => { grad("#1a1500", "#6a5200"); circulos("#ffe14a"); kata("ゲーム", "#ffe14a"); titulo("JOGOS", "a carreira", "#ffe14a"); });
+      cartaz(5, () => { grad("#001a12", "#00664a"); c.fillStyle = "#3dffb0"; c.font = "800 120px Archivo, sans-serif"; c.fillText("R", 40, 200); kata("ラテケ", "#3dffb0"); titulo("RATEKE", "portfólio · 3º ano", "#3dffb0"); });
+      cartaz(6, () => { grad("#0a0a24", "#2b2a8a"); c.strokeStyle = "#8a8cff"; c.lineWidth = 4; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(0, 40 + i * 22); c.lineTo(W, 20 + i * 26 + Math.sin(i) * 20); c.stroke(); } titulo("ACOUSTICBUILD", "desenvolvimento web", "#8a8cff"); });
+      cartaz(7, () => { grad("#1a0a00", "#7a3200"); circulos("#ff8a3a"); titulo("HACKATHON", "técnico", "#ff8a3a"); });
+      cartaz(8, () => { grad("#001018", "#004a6a"); c.fillStyle = "#46e8ff"; c.font = "800 70px 'Noto Sans JP', sans-serif"; c.fillText("感謝", 30, 150); titulo("OBRIGADO", "a quem veio junto", "#46e8ff"); });
+      cartaz(9, () => { grad("#160020", "#5a0a7a"); kata("学校", "#e0a0ff"); c.fillStyle = "#e0a0ff"; c.font = "800 52px Archivo, sans-serif"; c.fillText("SESI", 24, 120); c.fillText("SENAI", 24, 176); titulo("FLORIANÓPOLIS", "colégio SESI", "#e0a0ff"); });
+      cartaz(10, () => { grad("#00140a", "#005a2a"); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(61,255,176,${0.2 + (i % 5) * 0.15})`; c.fillRect((i * 53) % W, (i * 97) % (H - 100), 30, 6); } titulo("INICIAÇÃO", "científica em matemática", "#3dffb0"); });
+      cartaz(11, () => { grad("#200010", "#600030"); c.fillStyle = "#ff4f9a"; c.font = "800 90px Archivo, sans-serif"; c.fillText("◢◤", 40, 200); kata("夜", "#ff4f9a"); titulo("NEON", "o futuro é agora", "#ff4f9a"); });
+    });
+    t.anisotropy = 8; atlas = t; return t;
+  }
+  const telaoMat = () => { const m = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { map: { value: null }, uT: { value: 0 }, uS: { value: rnd() * 100 }, uB: { value: 1 } }]),
+    vertexShader: `varying vec2 vU;
+      #include <fog_pars_vertex>
+      void main(){ vU = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; uniform float uT, uS, uB; varying vec2 vU;
+      #include <fog_pars_fragment>
+      float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
+      void main(){ float per = 7. + h(uS) * 6., k = floor((uT + uS) / per), ft = fract((uT + uS) / per);
+        float idx = floor(h(k + uS) * 12.); float falha = step(.97, ft) + step(ft, .015);
+        vec2 u = clamp(vU + vec2(falha * (h(floor(vU.y * 40.) + uT * 9.) - .5) * .15, 0.), .003, .997);
+        float cx = mod(idx, 6.), cy = floor(idx / 6.);
+        vec3 c = texture2D(map, vec2((cx + u.x) / 6., .5 + (u.y - cy) / 2.)).rgb;
+        c *= (.9 + .1 * sin(vU.y * 500.)) * uB * (1. + falha * .6) * 1.5;
+        gl_FragColor = vec4(c, 1.);
+        #include <fog_fragment>
+      }` });
+    m.uniforms.map.value = atlas; m.uniforms.uT = U.uT; return m; };
+  // uma coluna de N telões numa fachada; dir = para onde a fachada olha
+  function colunaDeTeloes(x, y0, z, n, ry, larg = 4.2) { const g = new T.Group(); g.position.set(x, y0, z); g.rotation.y = ry; scene.add(g);
+    const alt = larg * 1.5; for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.PlaneGeometry(larg, alt), telaoMat()); m.position.y = i * (alt + 0.7); g.add(m);
+      const fr = new T.Mesh(new T.PlaneGeometry(larg + 0.3, alt + 0.3), new T.MeshBasicMaterial({ color: "#05080b" })); fr.position.set(0, i * (alt + 0.7), -0.02); g.add(fr); }
+    return g; }
+
+  /* ---------- letreiros e hologramas: texto com brilho desenhado no canvas, linhas de varredura e falhas ---------- */
   const holoMat = (map, k = 1) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { map: { value: map }, uT: U.uT, uA: { value: k }, uS: { value: rnd() * 10 } },
     vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `uniform sampler2D map; uniform float uT, uA, uS; varying vec2 vU; float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
@@ -136,11 +205,9 @@
         vec4 c = texture2D(map, u); float sl = .86 + .14 * sin(vU.y * 300. - uT * 3.); float fl = .94 + .06 * sin(uT * 11. + uS) - g * .35;
         gl_FragColor = vec4(c.rgb * c.a * sl * fl * uA * .95, 1.); }` });
   const claro = (c) => "#" + new T.Color(c).lerp(new T.Color("#ffffff"), 0.55).getHexString();
-  // linhas: [[texto, tamanho, peso, cor?]]; vertical: um caractere por linha (como os letreiros japoneses)
-  function placa(linhas, cor, w, h, larg, k) {
-    const PX = 320, W = Math.round(w * PX), H = Math.round(h * PX);
+  function placa(linhas, cor, w, h, larg, k, px) {
+    const PX = px || 320, W = Math.round(w * PX), H = Math.round(h * PX);
     const t = tex(W, H, (c) => { c.textAlign = "center"; c.textBaseline = "middle";
-      // cada linha cabe na placa: o tamanho pedido é o máximo (em px a 200 px/m); diminui se não couber na largura ou na altura
       const fonte = (tam, peso) => `${peso || 800} ${tam}px Archivo, "Noto Sans JP", sans-serif`;
       let ls = linhas.map(([txt, tam, peso, cr]) => { let t2 = tam * PX / 200; c.font = fonte(t2, peso); if (larg) c.letterSpacing = larg; const mw = c.measureText(txt).width; if (mw > W * 0.86) t2 *= (W * 0.86) / mw; return [txt, t2, peso, cr]; });
       const alto = ls.reduce((s, l) => s + l[1] * 1.12, 0); if (alto > H * 0.86) ls = ls.map((l) => [l[0], l[1] * (H * 0.86) / alto, l[2], l[3]]);
@@ -150,90 +217,157 @@
         c.globalAlpha = 1; c.shadowBlur = 0; y += tam * 1.12; } });
     return new T.Mesh(new T.PlaneGeometry(w, h), holoMat(t, k == null ? 1 : k));
   }
-  const vertical = (txt, cor, h, k) => { const ch = [...txt]; const tam = 150; return placa(ch.map((x) => [x, tam, 800]), cor, 0.9, h, null, k); };
-  // uma moldura de néon (tubo fino) em volta de uma placa
+  const vertical = (txt, cor, h, k) => { const ch = [...txt]; return placa(ch.map((x) => [x, 150, 800]), cor, 0.9, h, null, k); };
   function moldura(w, h, cor) { const g = new T.Group(); const m = new T.MeshBasicMaterial({ color: cor, fog: false, transparent: true }); m.color.multiplyScalar(1.3); g.userData.m = m;
-    for (const [x, y, ww, hh] of [[0, h / 2, w, 0.012], [0, -h / 2, w, 0.012], [w / 2, 0, 0.012, h], [-w / 2, 0, 0.012, h]]) { const b = new T.Mesh(new T.BoxGeometry(ww, hh, 0.01), m); b.position.set(x, y, 0); g.add(b); } return g; }
-  const todas = [];
-  function fundoEscuro(m) { const w = m.geometry.parameters.width, h = m.geometry.parameters.height; const b = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: "#07040f", transparent: true, opacity: 0.62, depthWrite: false, fog: false }));
-    b.position.copy(m.position); b.rotation.copy(m.rotation); b.translateZ(-0.008); b.renderOrder = 1; m.renderOrder = 2; scene.add(b); m.userData.fundo = b; }
-  function por(m, x, y, z, ry = 0) { m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); todas.push(m); return m; }
+    for (const [x, y, ww, hh] of [[0, h / 2, w, 0.03], [0, -h / 2, w, 0.03], [w / 2, 0, 0.03, h], [-w / 2, 0, 0.03, h]]) { const b = new T.Mesh(new T.BoxGeometry(ww, hh, 0.02), m); b.position.set(x, y, 0); g.add(b); } return g; }
+  function fundoEscuro(m) { const w = m.geometry.parameters.width, h = m.geometry.parameters.height; const b = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: "#04080c", transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+    b.position.copy(m.position); b.rotation.copy(m.rotation); b.translateZ(-0.01); b.renderOrder = 1; m.renderOrder = 2; scene.add(b); m.userData.fundo = b; }
+  function por(m, x, y, z, ry = 0) { m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
 
-  /* ---------- a neblina: camadas que passam devagar e enchem os vazios (o fundo da rua, entre as torres, o céu baixo) ---------- */
-  const nevoaMat = (cor, forca) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Color(cor) }, uK: { value: forca }, uS: { value: rnd() * 50 } },
+  /* ---------- o anel holográfico: um anel deitado de "pixels" de dados que giram, e uma faixa de texto em volta ---------- */
+  const aneis = [];
+  function anel(cx, cy, cz, raio, cor, texto, n = 900, px = 0.16) {
+    const g = new T.Group(); g.position.set(cx, cy, cz); scene.add(g);
+    const geo = new T.PlaneGeometry(px, px); const m = new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(1.6), transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    const im = new T.InstancedMesh(geo, m, n), M4 = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3();
+    for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, r = raio + (rnd() - 0.5) * 0.8, y = (rnd() - 0.5) * 1.6; const lig = rnd() < 0.8; if (!lig) { s.set(0, 0, 0); } else { const w = 1 + Math.floor(rnd() * 3); s.set(w, 1, 1); }
+      q.setFromAxisAngle(V3(0, 1, 0), -a + Math.PI / 2); M4.compose(V3(Math.cos(a) * r, y, Math.sin(a) * r), q, s); im.setMatrixAt(i, M4); }
+    g.add(im);
+    if (texto) { const t = tex(4096, 128, (c, w, h) => { c.fillStyle = cor; c.shadowColor = cor; c.shadowBlur = 18; c.font = "800 84px Archivo, sans-serif"; c.textBaseline = "middle"; let x = 0; while (x < w) { c.fillText(texto, x, h / 2); x += c.measureText(texto).width; } });
+      t.wrapS = T.RepeatWrapping; const fx = new T.Mesh(new T.CylinderGeometry(raio - 0.9, raio - 0.9, 1.1, 96, 1, true), new T.MeshBasicMaterial({ map: t, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false, color: new T.Color(1.6, 1.6, 1.6) }));
+      fx.position.y = 1.6; g.add(fx); g.userData.faixa = fx; }
+    aneis.push({ g, v: 0.08 + rnd() * 0.05 }); return g;
+  }
+
+  /* ---------- o trânsito no ar: carrinhos voando em faixas, com farol branco na frente e lanterna vermelha atrás ---------- */
+  let transito = null;
+  function montarTransito() { const N = 70, geo = new T.BoxGeometry(1.6, 0.5, 3.4);
+    const m = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: U.uT }]),
+      vertexShader: `attribute vec4 via; uniform float uT; varying vec3 vL;
+        #include <fog_pars_vertex>
+        void main(){ vL = position; float L = 520.; float z = mod(via.z + uT * via.w, L) - L * .55; vec3 p = position; if (via.w < 0.) p.z = -p.z;
+          vec4 mvPosition = viewMatrix * vec4(p + vec3(via.x, via.y, z), 1.); gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `varying vec3 vL;
+        #include <fog_pars_fragment>
+        void main(){ vec3 c = vec3(.04, .05, .06); if (vL.z < -1.6) c = vec3(3., 2.8, 2.4); if (vL.z > 1.6) c = vec3(3., .2, .15);
+          gl_FragColor = vec4(c, 1.);
+          #include <fog_fragment>
+        }` });
+    const via = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) { const faixa = i % 7; const x = [-26, -20, 24, 30, -60, 58, 0][faixa] + (rnd() - 0.5) * 3, y = [14, 28, 18, 34, 40, 22, 52][faixa] + (rnd() - 0.5) * 4; via.set([x, y, rnd() * 520, (faixa % 2 ? 1 : -1) * (14 + rnd() * 10)], i * 4); }
+    geo.setAttribute("via", new T.InstancedBufferAttribute(via, 4)); transito = new T.InstancedMesh(geo, m, N); transito.frustumCulled = false; scene.add(transito); }
+
+  /* ---------- a neblina: camadas que passam devagar entre os prédios e escondem o fundo do cânion ---------- */
+  const nevoaMat = (cor, forca) => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Color(cor) }, uK: { value: forca }, uS: { value: rnd() * 50 } },
     vertexShader: `varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform float uT, uK, uS; uniform vec3 uC; varying vec2 vU; varying float vD; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      void main(){ vec2 p = vU * vec2(4., 2.) + vec2(uT * .025 + uS, uT * .004); float f = n(p) * .55 + n(p * 2.2 + 7.) * .3 + n(p * 5.1) * .15;
-        float borda = smoothstep(0., .25, vU.x) * smoothstep(1., .75, vU.x) * smoothstep(0., .35, vU.y) * smoothstep(1., .55, vU.y);
-        float perto = smoothstep(.5, 3., vD); gl_FragColor = vec4(uC * f * borda * uK * perto, 1.); }` });
-  function nevoa(x, y, z, w, h, cor, k, ry = 0) { const m = new T.Mesh(new T.PlaneGeometry(w, h), nevoaMat(cor, k)); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
+      void main(){ vec2 p = vU * vec2(5., 2.) + vec2(uT * .02 + uS, uT * .004); float f = n(p) * .55 + n(p * 2.2 + 7.) * .3 + n(p * 5.1) * .15;
+        float borda = smoothstep(0., .2, vU.x) * smoothstep(1., .8, vU.x) * smoothstep(0., .35, vU.y) * smoothstep(1., .5, vU.y);
+        gl_FragColor = vec4(uC, f * borda * uK * smoothstep(4., 20., vD)); }` });
+  function nevoa(x, y, z, w, h, cor, k, rx = 0) { const m = new T.Mesh(new T.PlaneGeometry(w, h), nevoaMat(cor, k)); m.position.set(x, y, z); m.rotation.x = rx; m.renderOrder = 5; scene.add(m); return m; }
 
-  /* ---------- a chuva e os respingos ---------- */
-  let chuva, respingos;
-  { const N = 3400, pos = new Float32Array(N * 2 * 3), sem = new Float32Array(N * 2 * 4);
-    for (let i = 0; i < N; i++) { const x = (rnd() - 0.5) * 7, z = 3 - rnd() * 20, y0 = rnd() * 14, vel = 8 + rnd() * 4, L = 0.25 + rnd() * 0.3;
+  /* ---------- a chuva: riscos caindo em volta da câmera (ela anda pela passarela, então a chuva vai junto) ---------- */
+  let chuva;
+  { const N = 5200, pos = new Float32Array(N * 2 * 3), sem = new Float32Array(N * 2 * 4);
+    for (let i = 0; i < N; i++) { const x = (rnd() - 0.5) * 40, z = (rnd() - 0.5) * 40, y0 = rnd() * 30, vel = 18 + rnd() * 8, L = 0.5 + rnd() * 0.6;
       for (let k = 0; k < 2; k++) { const j = i * 2 + k; pos.set([x, 0, z], j * 3); sem.set([y0, vel, k * L, 0], j * 4); } }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("sem", new T.BufferAttribute(sem, 4));
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT },
-      vertexShader: `attribute vec4 sem; uniform float uT; varying float vA; void main(){ vec3 p = position; float y = mod(sem.x - uT * sem.y, 14.); p.y = y + sem.z; p.x += sem.z * .12 + y * .03;
-        vec4 mv = modelViewMatrix * vec4(p, 1.); vA = (sem.z > 0. ? .15 : 1.) * smoothstep(.3, 1.5, -mv.z) * (1. - smoothstep(9., 18., -mv.z)); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(.75, .8, 1.) * vA * .42, 1.); }` });
-    chuva = new T.LineSegments(g, m); chuva.frustumCulled = false; scene.add(chuva); }
-  { const N = 90, geo = new T.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT },
-      vertexShader: `attribute float fase; uniform float uT; varying vec2 vU; varying float vF; void main(){ vU = uv; vF = fract(uT * 1.1 + fase); vec4 p = instanceMatrix * vec4(position * (.06 + vF * .22), 1.); gl_Position = projectionMatrix * modelViewMatrix * p; }`,
-      fragmentShader: `varying vec2 vU; varying float vF; void main(){ float r = length(vU - .5) * 2.; float a = smoothstep(.14, 0., abs(r - .8)) * (1. - vF) * (1. - step(1., r)); gl_FragColor = vec4(vec3(.7, .8, 1.) * a * .35, 1.); }` });
-    respingos = new T.InstancedMesh(geo, m, N); const M4 = new T.Matrix4(), fase = new Float32Array(N);
-    for (let i = 0; i < N; i++) { M4.makeTranslation((rnd() - 0.5) * 2.2, 0.012, 2.5 - rnd() * 12.5); respingos.setMatrixAt(i, M4); fase[i] = rnd(); }
-    geo.setAttribute("fase", new T.InstancedBufferAttribute(fase, 1)); respingos.frustumCulled = false; scene.add(respingos); }
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Vector3() } },
+      vertexShader: `attribute vec4 sem; uniform float uT; uniform vec3 uC; varying float vA; void main(){ vec3 p = position + vec3(uC.x, 0., uC.z); float y = mod(sem.x - uT * sem.y, 30.) - 12. + uC.y; p.y = y + sem.z; p.x += sem.z * .1;
+        vec4 mv = modelViewMatrix * vec4(p, 1.); vA = (sem.z > 0. ? .12 : 1.) * smoothstep(.4, 2., -mv.z) * (1. - smoothstep(10., 22., -mv.z)); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(.7, .85, 1.) * vA * .5, 1.); }` });
+    chuva = new T.LineSegments(g, m); chuva.frustumCulled = false; scene.add(chuva); chuva.userData.m = m; }
 
-  /* ---------- montar: a rua, as torres, o horizonte, os letreiros e o conteúdo ---------- */
+  /* ---------- montar a cidade ---------- */
   const PARADAS = [
-    { id: "futuro", nome: "O futuro", cor: "#36e2ff", p: V3(0, 1.55, 2.3), yaw: 0, pitch: 0.16, fov: 62, texto: "futuro", titulo: "O futuro" },
-    { id: "agradecimentos", nome: "Agradecimentos", cor: "#ff2f8e", p: V3(0, 1.6, -2.9), yaw: 0, pitch: 0.12, fov: 58, texto: "agradecimentos", titulo: "Agradecimentos" },
-    { id: "creditos", nome: "Créditos", cor: "#ffd24a", p: V3(0, 1.45, -0.6), yaw: 0, pitch: 0.36, fov: 64 },
+    { id: "futuro", nome: "O futuro", cor: "#46e8ff", p: V3(0, 2.1, 9), yaw: 0, pitch: 0.06, fov: 62, texto: "futuro", titulo: "O futuro" },
+    { id: "agradecimentos", nome: "Agradecimentos", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos" },
+    { id: "creditos", nome: "Créditos", cor: "#3dffb0", p: V3(0, 1.8, -24), yaw: 0, pitch: 0.42, fov: 66 },
   ];
+  let carro = null;
   async function montar() {
-    const [rua, horizonte] = await Promise.all([carregar("/neon/modelos/rua.glb"), carregar("/neon/modelos/torres.glb"),
-      document.fonts ? Promise.all(["800 120px Archivo", "500 60px Archivo", "600 40px Archivo"].map((f) => document.fonts.load(f).catch(() => 0))) : 0]);
-    if (rua) { rua.traverse((o) => { if (!o.isMesh) return; const m = o.material;
-        if (m.name === "ground") { const mt = molhado(); mt.uniforms.mapa.value = m.map; mt.uniforms.tR.value = rtR.texture; mt.uniforms.texM.value = texM; mt.uniforms.uT = U.uT; o.material = mt; chao = o; return; }
-        if (m.emissiveMap || (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.5)) m.emissiveIntensity = 1.5; // letreiros e máquinas acesos
-        m.envMapIntensity = 0; });
-      scene.add(rua); }
-    if (horizonte) { horizonte.scale.setScalar(26); horizonte.position.set(10, -6, -230); horizonte.traverse((o) => { if (o.isMesh && o.material.emissive && o.material.emissive.r + o.material.emissive.g + o.material.emissive.b > 0.3) o.material.emissiveIntensity = 3; }); scene.add(horizonte); }
-    const tl = torres();
-    // letreiros verticais nas fachadas acima da rua (palavras de verdade: futuro, sonho, jogo, gratidão, o nome)
-    const vs = [["未来", "#36e2ff", -1.16, 5.2, -2.2, Math.PI / 2], ["夢", "#ff2f8e", 1.16, 5.6, -0.6, -Math.PI / 2], ["ゲーム", "#ffd24a", -1.16, 6.2, -6.3, Math.PI / 2], ["ラテケ", "#ff6a2a", 1.16, 6.0, -4.8, -Math.PI / 2],
-      ["感謝", "#b04dff", -1.16, 5.0, -9.0, Math.PI / 2], ["二〇二七", "#4dffb8", 1.16, 6.4, -8.3, -Math.PI / 2]];
-    for (const [t, c, x, y, z, ry] of vs) { const h = [...t].length * 0.95 + 0.3; const m = por(vertical(t, c, h), x, y, z, ry); m.renderOrder = 3; }
-    // letreiros grandes nas torres (sem marcas): formas e palavras curtas
-    tl.slice(0, 26).forEach(([x, z, w, d, hgt], k) => { const c = NEON[(k * 3) % NEON.length]; const lado = x > 0 ? -1 : 1, fx = x + lado * (w / 2 + 0.2);
-      const pal = ["NEO", "2027", "ARCADE", "LIVE", "HOTEL", "24H", "METRO", "DATA", "SKY", "CODE", "PLAY", "NOVA"][k % 12];
-      const m = placa([[pal, 220, 800]], c, Math.max(6, w * 0.8), 3.2, "12px", 0.9); m.position.set(fx, hgt * (0.45 + rnd() * 0.4), z); m.rotation.y = lado * Math.PI / 2; scene.add(m); });
-    // o telão do Nós, numa torre logo atrás do fim da rua
-    const nos = await new Promise((ok) => new T.TextureLoader().load("/vale/nos/capa.jpg", ok, undefined, () => ok(null)));
-    if (nos) { nos.encoding = T.sRGBEncoding; const tv = new T.Mesh(new T.PlaneGeometry(9, 9 * (nos.image.height / nos.image.width)), new T.MeshBasicMaterial({ map: nos, fog: false, toneMapped: false, color: new T.Color(1.4, 1.4, 1.4) }));
-      tv.position.set(-2, 30, -20.9); scene.add(tv); const mo = moldura(9.3, 9 * (nos.image.height / nos.image.width) + 0.3, "#ff2f8e"); mo.position.copy(tv.position); mo.position.z += 0.02; scene.add(mo); }
-    // a neblina: no fim da rua, entre as torres, acima dos telhados e no céu baixo
-    nevoa(0, 3.5, -11.5, 9, 7, "#7a4cff", 0.22); nevoa(0, 9, -14, 30, 14, "#ff4fb0", 0.25); nevoa(0, 18, -24, 60, 30, "#6a5cff", 0.4); nevoa(5, 30, -45, 120, 50, "#ff5fa8", 0.3);
-    nevoa(-10, 45, -80, 200, 80, "#7d6cff", 0.32); nevoa(0, 20, -140, 400, 90, "#ff6ab4", 0.28); nevoa(0, 8, -200, 600, 60, "#a070ff", 0.3);
-    nevoa(0, 2.6, -7, 2.4, 3, "#36e2ff", 0.07, 0);
-    // o conteúdo: o futuro em três letreiros pendurados sobre a rua (do texto futuro.md), cada um mais longe
+    const [sky, asia, car, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/carro.glb"), carregar("/neon/modelos/placas-jp.glb"),
+      montarAtlas(), document.fonts ? Promise.all(["800 120px Archivo", "500 60px Archivo", "600 40px Archivo", "800 60px 'Noto Sans JP'"].map((f) => document.fonts.load(f).catch(() => 0))) : 0]);
+
+    // a passarela suspensa: piso de grade molhado, vigas por baixo, faixas de néon ciano nas bordas, e a praça redonda no fim
+    const deckGeo = new T.PlaneGeometry(8, 74); deckGeo.rotateX(-Math.PI / 2); deckGeo.translate(0, 0, -22);
+    const praca = new T.CircleGeometry(10, 48); praca.rotateX(-Math.PI / 2); praca.translate(0, 0, -36);
+    const mt = molhado(); mt.uniforms.mapa.value = grade; mt.uniforms.tR.value = rtR.texture; mt.uniforms.texM.value = texM; mt.uniforms.uT = U.uT;
+    chao = new T.Group(); chao.add(new T.Mesh(deckGeo, mt), new T.Mesh(praca, mt)); scene.add(chao);
+    const aco = new T.MeshStandardMaterial({ color: "#1a242c", roughness: 0.5, metalness: 0.7 });
+    for (const x of [-4, 4]) { const viga = new T.Mesh(new T.BoxGeometry(0.4, 1.2, 74), aco); viga.position.set(x, -0.6, -22); scene.add(viga); }
+    for (let z = 14; z > -58; z -= 4) { const tr = new T.Mesh(new T.BoxGeometry(8.4, 0.25, 0.25), aco); tr.position.set(0, -1.1, z); scene.add(tr); const d = new T.Mesh(new T.BoxGeometry(0.15, 1.6, 0.15), aco); d.position.set(0, -0.9, z); d.rotation.x = 0.7; scene.add(d); }
+    const neonC = new T.MeshBasicMaterial({ color: new T.Color("#46e8ff").multiplyScalar(2.2), fog: true });
+    for (const x of [-3.95, 3.95]) { const f = new T.Mesh(new T.BoxGeometry(0.06, 0.06, 46), neonC); f.position.set(x, 0.04, -3); scene.add(f); const cor = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 46), neonC); cor.position.set(x, 1.05, -3); scene.add(cor);
+      for (let z = 19; z > -26; z -= 2.5) { const po = new T.Mesh(new T.BoxGeometry(0.06, 1.05, 0.06), aco); po.position.set(x, 0.52, z); scene.add(po); } }
+    { const borda = new T.Mesh(new T.TorusGeometry(10, 0.05, 6, 128), neonC); borda.rotation.x = Math.PI / 2; borda.position.set(0, 0.04, -36); scene.add(borda); }
+    // setas no chão apontando para a frente (como as da referência)
+    { const t = tex(256, 256, (c, w, h) => { c.strokeStyle = "#3dffb0"; c.lineWidth = 18; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(30, 200 - i * 70); c.lineTo(128, 130 - i * 70); c.lineTo(226, 200 - i * 70); c.stroke(); } });
+      for (const z of [-12, -20]) { const s = new T.Mesh(new T.PlaneGeometry(3, 3), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: true, color: new T.Color(1.6, 1.6, 1.6) })); s.rotation.x = -Math.PI / 2; s.position.set(0, 0.02, z); scene.add(s); } }
+
+    // o carro voador, pousado num anel roxo logo à frente da câmera (como o da referência)
+    { const pad = new T.Mesh(new T.TorusGeometry(3.2, 0.08, 8, 96), new T.MeshBasicMaterial({ color: new T.Color("#8a5cff").multiplyScalar(2.6), fog: true })); pad.rotation.x = Math.PI / 2; pad.position.set(0, 0.06, 2); scene.add(pad);
+      const pad2 = new T.Mesh(new T.TorusGeometry(3.6, 0.03, 6, 96), new T.MeshBasicMaterial({ color: new T.Color("#5a7cff").multiplyScalar(2), fog: true })); pad2.rotation.x = Math.PI / 2; pad2.position.set(0, 0.06, 2); scene.add(pad2);
+      anel(0, 0.25, 2, 3.4, "#8a5cff", null, 220, 0.05);
+      if (car) { car.scale.setScalar(0.85); car.position.set(0, 0.75, 2.4); car.rotation.y = Math.PI; car.traverse((o) => { if (o.isMesh) { o.material.color.multiplyScalar(0.8); o.material.envMapIntensity = 0.6; if (o.material.emissiveMap) o.material.emissiveIntensity = 3; o.material.transparent = false; o.material.depthWrite = true; } }); scene.add(car); carro = car;
+        // lanternas traseiras acesas (vermelhas) e a placa, como o carro da referência
+        { const bb = new T.Box3().setFromObject(car), tz = bb.max.z + 0.02, ty = bb.min.y + (bb.max.y - bb.min.y) * 0.62, lv = new T.MeshBasicMaterial({ color: new T.Color(2.4, 0.08, 0.06), toneMapped: false });
+          const g = new T.Group(); carro.userData.lanternas = g; scene.add(g);
+          for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const b2 = new T.Mesh(new T.BoxGeometry(0.42, 0.045, 0.02), lv); b2.position.set(sx * 0.42, ty - i * 0.09, tz); g.add(b2); }
+          const pl = new T.Mesh(new T.PlaneGeometry(0.7, 0.15), new T.MeshBasicMaterial({ map: tex(512, 112, (c, w, h) => { c.fillStyle = "#e8eef4"; c.fillRect(0, 0, w, h); c.fillStyle = "#0a0f14"; c.font = "800 70px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("RATEKE · 27", w / 2, h / 2 + 4); }), color: new T.Color(0.75, 0.75, 0.75) }));
+          pl.position.set(0, ty - 0.36, tz); g.add(pl); g.userData.y0 = 0.75; }
+        const l1 = new T.PointLight("#9ad8ff", 4, 11, 1.6); l1.position.set(0, 3.6, 7); scene.add(l1); const l2 = new T.PointLight("#b06cff", 1.4, 7, 1.8); l2.position.set(0, 0.4, 2); scene.add(l2); } }
+
+    // o anel holográfico grande, sobre a praça, com o texto do futuro girando, e a coluna de luz no meio
+    anel(0, 10.5, -36, 8.5, "#3dffb0", "  BEM-VINDO AO FUTURO  ·  FERNANDO RATEKE NETO  ·  2027  ·  ESTADOS UNIDOS  ·  JOGOS  ·  ", 1400);
+    { const feixe = new T.Mesh(new T.CylinderGeometry(1.4, 2.2, 14, 32, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { uT: U.uT },
+        vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        fragmentShader: `uniform float uT; varying vec2 vU; void main(){ float a = (1. - vU.y) * .5 * (.7 + .3 * sin(vU.y * 60. - uT * 4.)); gl_FragColor = vec4(vec3(.25, 1., .75) * a * .35, 1.); }` }));
+      feixe.position.set(0, 7, -36); scene.add(feixe);
+      const base = new T.Mesh(new T.CylinderGeometry(2.4, 2.8, 0.5, 32), aco); base.position.set(0, 0.25, -36); scene.add(base);
+      const aro = new T.Mesh(new T.TorusGeometry(2.6, 0.05, 6, 64), new T.MeshBasicMaterial({ color: new T.Color("#3dffb0").multiplyScalar(2.4) })); aro.rotation.x = Math.PI / 2; aro.position.set(0, 0.52, -36); scene.add(aro); }
+
+    // o cânion: arranha-céus dos dois lados da passarela, descendo até sumir na névoa lá embaixo
+    const lista = [];
+    for (const lado of [-1, 1]) for (let z = 24; z > -170; z -= 15 + rnd() * 8) { const w = 12 + rnd() * 10, d = 12 + rnd() * 8; lista.push([lado * (22 + w / 2 + rnd() * 6), z, w, d, -160, 18 + Math.pow(rnd(), 1.3) * 90]); }
+    for (let i = 0; i < 60; i++) { const lado = i % 2 ? 1 : -1; const x = lado * (55 + rnd() * 160), z = 30 - rnd() * 300; lista.push([x, z, 14 + rnd() * 20, 14 + rnd() * 20, -160, 20 + rnd() * 140]); }
+    for (let i = 0; i < 16; i++) lista.push([(rnd() - 0.5) * 90, -110 - rnd() * 140, 16 + rnd() * 16, 16 + rnd() * 16, -160, 40 + rnd() * 120]);
+    torres(lista);
+    luzesDeAviso(lista.map(([x, z, w, d, b, a]) => V3(x + (rnd() - 0.5) * w * 0.5, a + 0.6, z + (rnd() - 0.5) * d * 0.5)));
+    // os prédios prontos (99.Miles): o skyline à noite atrás do cânion, e as torres asiáticas ao longe
+    if (sky) { for (const [x, z, ry, s] of [[-150, -200, 0.3, 1.4], [150, -230, -0.4, 1.5], [0, -330, 0, 1.8], [-230, 40, 1.4, 1.4], [230, 0, -1.5, 1.4]]) { const c = sky.clone(true); c.scale.setScalar(s); c.position.set(x, -100, z); c.rotation.y = ry; c.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.2; o.material.envMapIntensity = 0.3; } }); scene.add(c); } }
+    if (asia) { asia.scale.setScalar(0.55); asia.position.set(0, -110, -380); asia.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2; o.material.envMapIntensity = 0.3; } }); scene.add(asia); }
+
+    // as colunas de telões nas fachadas que dão para a passarela
+    const faces = lista.slice(0, 18).filter(([x, z]) => z < 20 && z > -110);
+    faces.forEach(([x, z, w, d, b, a], k) => { if (k % 3 === 2 || (x < 0 && Math.abs(z + 18) < d / 2 + 4)) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.12);
+      colunaDeTeloes(fx, -6 + (k % 4) * 3, z + (rnd() - 0.5) * d * 0.4, 5 + (k % 3), lado > 0 ? -Math.PI / 2 : Math.PI / 2, 3.6 + rnd() * 1.4); });
+    // letreiros verticais em japonês (palavras de verdade) e os letreiros prontos de YD Visual
+    const vs = [["未来", "#46e8ff"], ["夢", "#ff4f9a"], ["ゲーム", "#ffe14a"], ["ラテケ", "#3dffb0"], ["感謝", "#8a5cff"], ["学ぶ", "#46e8ff"]];
+    faces.forEach(([x, z, w, d], k) => { if (k >= vs.length) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.3), [t, c] = vs[k]; const h = [...t].length * 2.6 + 0.8; const m = vertical(t, c, h); m.scale.setScalar(2.4); por(m, fx, 10 + (k % 3) * 6, z - d * 0.3, lado > 0 ? -Math.PI / 2 : Math.PI / 2); });
+    if (placasJP) { placasJP.scale.setScalar(0.006); placasJP.position.set(-14.7, 22, -40); placasJP.rotation.y = Math.PI / 2; placasJP.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.5; } }); scene.add(placasJP); }
+
+    // a neblina entre os prédios e no fundo do cânion (que fica escondido)
+    nevoa(0, -30, -60, 400, 400, "#5b8199", 0.75, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6b91a8", 0.45, -Math.PI / 2);
+    for (const [z, w, y, k] of [[-70, 120, 30, 0.35], [-120, 200, 40, 0.4], [-190, 320, 50, 0.45], [-280, 500, 60, 0.5]]) nevoa(0, y, z, w, y * 2.4, "#6a8ea3", k);
+    montarTransito();
+
+    // o conteúdo: o futuro em três hologramas grandes na frente da praça (do texto futuro.md)
     const f = PARADAS[0];
-    // o futuro: um holograma no meio da rua, à altura dos olhos (o ano, o lugar e a carreira, do texto futuro.md)
-    f.placas = [por(placa([["2027", 100, 800], ["transição e preparação", 24, 500]], "#36e2ff", 0.6, 0.4), -0.64, 1.9, 0.45, 0.22),
-      por(placa([["ESTADOS UNIDOS", 56, 800], ["universidade", 24, 500]], "#ff2f8e", 0.62, 0.4), 0, 1.84, 0.3, 0),
-      por(placa([["JOGOS", 80, 800], ["a carreira", 24, 500]], "#ffd24a", 0.6, 0.4), 0.64, 1.9, 0.45, -0.22)];
+    f.placas = [por(placa([["2027", 330, 800], ["transição e preparação", 85, 500]], "#46e8ff", 4.2, 2.5), -5.2, 3.4, -24.5, 0.3), por(placa([["ESTADOS UNIDOS", 220, 800], ["universidade", 85, 500]], "#ff4f9a", 4.4, 2.5), 0, 3.9, -25.5),
+      por(placa([["JOGOS", 330, 800], ["a carreira", 85, 500]], "#ffe14a", 4.2, 2.5), 5.2, 3.4, -24.5, -0.3)];
     f.placas.forEach(fundoEscuro);
-    f.placas.forEach((m, i) => { const mo = moldura(m.geometry.parameters.width + 0.04, m.geometry.parameters.height + 0.04, ["#36e2ff", "#ff2f8e", "#ffd24a"][i]); mo.position.copy(m.position); mo.rotation.copy(m.rotation); mo.translateZ(-0.005); scene.add(mo); m.userData.mo = mo; });
-    // os agradecimentos: um holograma grande, alguns passos à frente
+    f.placas.forEach((m, i) => { const mo = moldura(m.geometry.parameters.width + 0.1, m.geometry.parameters.height + 0.1, ["#46e8ff", "#ff4f9a", "#ffe14a"][i]); mo.position.copy(m.position); mo.rotation.copy(m.rotation); mo.translateZ(-0.005); scene.add(mo); m.userData.mo = mo; });
+    // os agradecimentos: um letreiro enorme na fachada à esquerda da passarela
     const a = PARADAS[1];
-    a.placas = [por(placa([["OBRIGADO", 150, 800], ["a quem veio junto", 40, 500]], "#ff2f8e", 1.25, 0.55, "5px"), 0, 1.98, -4.75),
-      por(placa([["família · professores · iniciação científica · amigos", 30, 600]], "#36e2ff", 1.3, 0.15), 0, 1.64, -4.75)];
+    const muro = lista.find(([x, z]) => x < 0 && z < -6 && z > -40) || [-24, -18, 16, 16];
+    const ax = muro[0] + muro[2] / 2 + 0.25;
+    const ax2 = Math.max(ax, -21); a.placas = [por(placa([["OBRIGADO", 900, 800], ["a quem veio junto", 220, 500]], "#ff4f9a", 18, 7.6, "16px", 1, 160), ax2, 9.5, -18, Math.PI / 2), por(placa([["família · professores · iniciação científica · amigos", 150, 600]], "#46e8ff", 18, 2, null, 1, 160), ax2, 4.6, -18, Math.PI / 2)];
     a.placas.forEach(fundoEscuro);
-    { const mo = moldura(1.32, 0.82, "#ff2f8e"); mo.position.set(0, 1.88, -4.76); scene.add(mo); a.placas[0].userData.mo = mo; }
+    { const mo = moldura(18.4, 10.4, "#ff4f9a"); mo.position.set(ax2 - 0.02, 8.4, -18); mo.rotation.y = Math.PI / 2; scene.add(mo); a.placas[0].userData.mo = mo; }
     PARADAS[2].placas = [];
   }
 
@@ -244,13 +378,16 @@
     rtCena = new T.WebGLRenderTarget(4, 4, { ...op, samples: gl2 ? 4 : 0 }); rtA = new T.WebGLRenderTarget(4, 4, op); rtB = new T.WebGLRenderTarget(4, 4, op); rtC = new T.WebGLRenderTarget(4, 4, op); rtD = new T.WebGLRenderTarget(4, 4, op);
     qCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); qScene = new T.Scene(); quad = new T.Mesh(new T.PlaneGeometry(2, 2)); qScene.add(quad);
     const vs = `varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
-    mBright = new T.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: vs, toneMapped: false, fragmentShader: `uniform sampler2D t; varying vec2 vU; void main(){ vec3 c = texture2D(t, vU).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.85, 2.2, l), 1.); }` });
+    mBright = new T.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: vs, toneMapped: false, fragmentShader: `uniform sampler2D t; varying vec2 vU; void main(){ vec3 c = texture2D(t, vU).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.62, 1.8, l), 1.); }` });
     mBlur = new T.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new T.Vector2() } }, vertexShader: vs, toneMapped: false,
       fragmentShader: `uniform sampler2D t; uniform vec2 d; varying vec2 vU; void main(){ vec3 c = texture2D(t, vU).rgb * .227; c += (texture2D(t, vU + d * 1.385).rgb + texture2D(t, vU - d * 1.385).rgb) * .316; c += (texture2D(t, vU + d * 3.231).rgb + texture2D(t, vU - d * 3.231).rgb) * .07; gl_FragColor = vec4(c, 1.); }` });
     mFinal = new T.ShaderMaterial({ uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, uT: U.uT }, vertexShader: vs,
       fragmentShader: `uniform sampler2D t, b1, b2; uniform float uT; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        void main(){ vec3 c = texture2D(t, vU).rgb + texture2D(b1, vU).rgb * .55 + texture2D(b2, vU).rgb * .7;
-          c += (h(vU * 900. + uT) - .5) * .012; gl_FragColor = vec4(c, 1.);
+        void main(){ vec2 d = (vU - .5) * .0035; // aberração de cor: o vermelho e o azul se separam um pouco nas bordas
+          vec3 c = vec3(texture2D(t, vU + d).r, texture2D(t, vU).g, texture2D(t, vU - d).b) + texture2D(b1, vU).rgb * .6 + texture2D(b2, vU).rgb * .85;
+          c *= 1. - .35 * smoothstep(.45, .95, length(vU - .5) * 1.25); // vinheta
+          c += (h(vU * 900. + fract(uT) * 37.) - .5) * .035; // granulação de filme
+          gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }` });
@@ -270,7 +407,7 @@
   /* ---------- a câmera: poucos passos pela rua e um olhar para cima; começa e termina devagar ---------- */
   const cam = { p: V3(0, 1.55, 2.3), yaw: 0, pitch: 1.0, fov: 66 };
   let modo = "chegada", aqui = -1, mov = null, mx = 0, my = 0;
-  const pose = (k) => { const P = PARADAS[k]; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add(V3(0, 0, -1.6 * av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
+  const pose = (k) => { const P = PARADAS[k]; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add(V3(0, 7 * av, -6 * av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
   const aplicar = () => { camera.position.copy(cam.p); camera.rotation.set(cam.pitch, cam.yaw, 0); if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } };
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
   function ir(k, dur) { if (!PARADAS[k] || mov || (modo !== "parada" && modo !== "chegada") || (k === aqui && modo === "parada")) return; fecharTexto(); if (aqui === 2 && k !== 2) pararCreditos();
@@ -285,6 +422,9 @@
     else if (modo === "parada" && aqui >= 0) { const p = pose(aqui), k = 1 - Math.exp(-dt * 2.5);
       cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.07 + Math.sin(t * 0.13) * 0.01 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.05 + Math.sin(t * 0.17) * 0.005 - cam.pitch) * k; cam.fov += (p.fov - cam.fov) * k; }
     aplicar(); U.uT.value = t;
+    for (const a of aneis) { a.g.rotation.y += a.v * dt; if (a.g.userData.faixa) a.g.userData.faixa.rotation.y -= a.v * 2.2 * dt; }
+    if (carro) { const dy = Math.sin(t * 1.3) * 0.06; carro.position.y = 0.75 + dy; carro.rotation.z = Math.sin(t * 0.9) * 0.012; if (carro.userData.lanternas) carro.userData.lanternas.position.y = dy; }
+    chuva.userData.m.uniforms.uC.value.copy(camera.position);
     for (const [k, P] of PARADAS.entries()) for (const m of P.placas || []) { const alvo = aqui === k || (modo === "chegada" && k === 0) ? 1 : 0.12; const un = m.material.uniforms.uA; un.value += (alvo - un.value) * Math.min(1, dt * 2); if (m.userData.mo) m.userData.mo.userData.m.opacity = cl(un.value); if (m.userData.fundo) m.userData.fundo.material.opacity = 0.62 * cl(un.value * 1.4); }
   }
 
@@ -320,7 +460,7 @@
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
     { t: "Amigos", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
     { t: "Arte do jogo Nós", itens: [["", "Luana Lupi Vergara"]] },
-    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "pessoas de Loïc Norgeot (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)"], ["Ato 3, a rua", "“Japanese street at night”, de afx_cgmotion (CC BY)", "“Cyberpunk City - #1”, de born2012 (CC BY)"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
+    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "pessoas de Loïc Norgeot (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
   ];
   const cred = document.getElementById("cred");
   cred.innerHTML = `<div class="faixa"></div><div class="rolo"><div class="abre"></div>${BLOCOS.map((b) => `<section><h3>${esc(b.t)}</h3>${b.itens.map(([papel, ...nomes]) => `<div class="it">${papel ? `<small>${esc(papel)}</small>` : ""}${nomes.map((n) => `<span${n.length > 40 ? ' class="mini"' : ""}>${esc(n)}</span>`).join("")}</div>`).join("")}</section>`).join("")}<div style="height:40vh"></div></div>

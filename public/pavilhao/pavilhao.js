@@ -256,7 +256,7 @@
     nomeSala.textContent = s ? `${s.mat.nome}, ${aqui + 1} de ${paradas.length}` : "";
     planta.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", +el.dataset.k === aqui));
     telaBtn.classList.toggle("on", !!s && !!s.ic && modo === "sala");
-    if (s && (s.ic || aqui >= 4) && !ui.pre) { ui.pre = true; for (const u of ["/neon/", "/neon/neon.js", "/neon/modelos/rua.glb", "/neon/modelos/torres.glb"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); } }
+    if (s && (s.ic || aqui >= 4) && !ui.pre) { ui.pre = true; for (const u of ["/neon/", "/neon/neon.js", "/neon/modelos/skyline.glb", "/neon/modelos/carro.glb"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); } }
     document.body.classList.toggle("chegando", modo === "chegada" || modo === "saindo"); }
   const painel = document.getElementById("painel"); let aberto = null;
   function abrir(a) { if (modo !== "sala") return; aberto = a; const at = a.at, cor = a.mat.cor || AZUL, vazio = `<p class="breve">Em breve.</p>`;

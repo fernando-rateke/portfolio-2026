@@ -72,21 +72,18 @@ O Vale (`/vale`) e o Tokyo Ghoul (`/tg`) ficam como estão, separados; não mexe
 O Fernando ainda vai mostrar e falar mais de cada uma (fotos, contexto, aprendizagens, competências, importância).
 Não inventar nada: o que não veio dele fica em branco.
 
-## O Ato 3, o futuro (montado)
+## O Ato 3, o futuro (refeito em 29/11 no nível do Cyber City Orion)
 
-- `public/neon/index.html` + `neon.js` + `textos.js` (os textos de `vale-src/textos/futuro.md` e `agradecimentos.md`,
-  copiados sem mudar nada). Referência do Fernando: rua cheia de letreiros rosa, vermelho, laranja e ciano, chão molhado
-  espelhando as cores, chuva, e **neblina onde não há nada** (vale para os outros mapas também).
-- Modelos prontos (Sketchfab, CC BY): "Japanese street at night" (afx_cgmotion) é a rua, em `neon/modelos/rua.glb`
-  (5,7 MB); "Cyberpunk City - #1" (born2012) é o horizonte, em `neon/modelos/torres.glb`.
-- Feito em código: céu roxo, torres com janelas acesas e faixas de néon acima dos telhados, letreiros verticais com
-  palavras de verdade (未来 futuro, 夢 sonho, ゲーム jogo, ラテケ, 感謝 gratidão, 二〇二七), o telão do Nós, camadas de
-  neblina, chuva, respingos, chão molhado (reflexo de verdade, esticado na vertical) e brilho do néon (bloom).
-  Resolução automática: se o computador não der conta, desenha com menos pixels.
-- Três paradas: **O futuro** (hologramas 2027 · Estados Unidos · Jogos; "Ler o texto" abre o futuro.md inteiro),
-  **Agradecimentos** (alguns passos à frente; "Ler o texto" abre o agradecimentos.md inteiro) e **Créditos** (a câmera
-  avança devagar, os nomes sobem, no fim a logo e o nome, e "Voltar ao começo").
-- A chegada: a chuva de pixels do Pavilhão continua enquanto a rua carrega e se apaga; o Pavilhão já baixa o Ato 3 no Técnico.
+- O Fernando escolheu o "Cyber City Orion" (Adrian Red, orion.adrianred.com) como o nível a alcançar no ambiente.
+  Estudado: 26 MB de prédios próprios em Blender, texturas KTX2, um vídeo-atlas para os telões, bloom (força .79,
+  raio 1, limiar 0), granulação, aberração de cor, SMAA; névoa azul-petróleo, chuva, anéis holográficos.
+- `public/neon/neon.js`: uma passarela suspensa num cânion de arranha-céus, névoa azul-petróleo, piso de grade molhado
+  (reflexo de verdade), faixas de néon ciano, o carro voador ("Cyber Vehicle", Alt) pousado num anel roxo, o anel
+  holográfico com "BEM-VINDO AO FUTURO · FERNANDO RATEKE NETO · 2027 · ESTADOS UNIDOS · JOGOS" girando, colunas de
+  telões com os trabalhos do Fernando (Nós, Hollow Depths, AcousticBuild...), letreiros em japonês, trânsito no ar,
+  luzes vermelhas piscando, skyline pronto ao fundo (99.Miles), chuva que acompanha a câmera.
+- Paradas: **O futuro** (atrás do carro, hologramas 2027 · Estados Unidos · Jogos), **Agradecimentos** (o letreiro
+  "OBRIGADO" numa fachada) e **Créditos** (a câmera sobe olhando o anel e o céu). Textos completos em "Ler o texto".
 
 ## Como fica leve
 

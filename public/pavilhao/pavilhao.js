@@ -1,8 +1,7 @@
 /* Ato 2: o Pavilhão SESI SENAI, uma feira de ciências. Um galpão de exposição ("Warehouse", de Nicholas-3D, CC BY)
    com um estande por matéria ("EXHIBITION STAND_221001", de fasih.lisan, CC BY, recolorido nas cores do SESI SENAI) e,
    no fundo, o estande maior da Iniciação Científica ("3d exhibition stand 014", de fasih.lisan, CC BY). Banners com os
-   logos (SESI e SENAI 2024, Wikimedia Commons, CC BY-SA), tapete azul no corredor e gente visitando ("Lowpoly People 2",
-   de Loïc Norgeot, CC BY).
+   logos (SESI e SENAI 2024, Wikimedia Commons, CC BY-SA), tapete azul no corredor. Sem pessoas.
    A chegada é um vídeo (chegada.webm/mp4, gravado desta cena com ?filme): do céu da porta até a frente do pavilhão, pela
    porta, até o primeiro estande; a cena ao vivo assume no mesmo enquadramento.
    Paradas: os cinco estandes (Linguagens, Matemática, Ciências Humanas, Ciências da Natureza, Técnico, alternando os
@@ -104,7 +103,7 @@
   const alvos = [], paradas = [], telas = [];
   let telaIC = null, dados = { materias: [] }, IC = textosIC();
   async function montar() {
-    const [galpao, est, icm, gente, d, sesi, senai] = await Promise.all([carregar("/pavilhao/feira/galpao.glb"), carregar("/pavilhao/feira/estande.glb"), carregar("/pavilhao/feira/ic.glb"), carregar("/pavilhao/feira/gente.glb"),
+    const [galpao, est, icm, d, sesi, senai] = await Promise.all([carregar("/pavilhao/feira/galpao.glb"), carregar("/pavilhao/feira/estande.glb"), carregar("/pavilhao/feira/ic.glb"),
       fetch("/pavilhao/atividades.json").then((r) => r.json()).catch(() => ({ materias: [] })), imagem("/pavilhao/img/sesi.png"), imagem("/pavilhao/img/senai.png"),
       document.fonts ? Promise.all(["800 80px Archivo", "700 40px Archivo", "500 30px Archivo"].map((f) => document.fonts.load(f).catch(() => 0))) : 0]);
     dados = d || dados; LOGO = { sesi, senai }; IC = textosIC();
@@ -131,8 +130,6 @@
     // a fachada: o nome do pavilhão em cima do portão, os logos e luzes
     { const f = new T.Mesh(new T.PlaneGeometry(11, 2.0), new T.MeshBasicMaterial({ map: banner("Pavilhão SESI SENAI"), toneMapped: false, color: new T.Color(1.15, 1.15, 1.15) })); f.position.set(0, 4.05, 0.08); scene.add(f);
       for (const x of [-6.6, 6.6]) { const p = new T.PointLight("#ffe2c0", 1.4, 14, 2); p.position.set(x, 3.5, 2.5); scene.add(p); } }
-    // gente visitando a feira
-    if (gente) pessoas(gente);
   }
   async function estande(modelo, mat, k) {
     if (!modelo) return; const E = ESTANDES[k], cor = CORES[k], g = modelo.clone(true);
@@ -179,22 +176,12 @@
     // o logo do SENAI na torre, em cima da TV (cobre o logo de exemplo do modelo)
     { const lg = new T.Mesh(new T.PlaneGeometry(1.5, 0.42), new T.MeshBasicMaterial({ map: tex(600, 168, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); logoEm(c, LOGO.senai, 20, 14, h - 28); }) })); lg.position.set(2.15, 3.0, 0.14); g.add(lg); }
     const a = { obj: painelIC, mat: st.mat, at: { titulo: "Iniciação Científica em Matemática" }, k: 5, j: 0, nome: "Iniciação Científica", ic: true }; alvos.push(a); st.quadros[0] = a;
-    // a tela da TV: é por ela que se entra no futuro
-    if (telaIC) telaIC.material = new T.MeshBasicMaterial({ map: tex(640, 400, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#1a0640"); gr.addColorStop(1, "#0b3a7a"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-      c.fillStyle = "#5fe3ff"; c.font = "800 72px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("O FUTURO", w / 2, h * 0.45); c.fillStyle = "#ff4fb0"; c.font = "600 34px Archivo, sans-serif"; c.fillText("entrar na tela →", w / 2, h * 0.72); }), toneMapped: false });
+    // a tela da TV já mostra o futuro: a foto do primeiro enquadramento do Ato 3 (é por ela que se entra)
+    if (telaIC) { const foto = await imagem("/neon/img/entrada.webp"); const bb = new T.Box3().setFromObject(telaIC), sz = bb.getSize(new T.Vector3()), asp = Math.max(sz.x, sz.z) / Math.max(sz.y, 0.01);
+      telaIC.material = new T.MeshBasicMaterial({ map: tex(1024, Math.round(1024 / asp), (c, w, h) => { c.fillStyle = "#0b1218"; c.fillRect(0, 0, w, h);
+        if (foto) { const k = Math.max(w / foto.width, h / foto.height); c.drawImage(foto, (w - foto.width * k) / 2, (h - foto.height * k) / 2, foto.width * k, foto.height * k); } }), toneMapped: false }); }
   }
-  // gente: as seis pessoas do pacote (as versões com textura), espalhadas diante dos estandes e no corredor
-  function pessoas(pack) {
-    pack.updateMatrixWorld(true); const tipos = new Map();
-    pack.traverse((o) => { if (!o.isMesh || !o.material.map) return; const id = o.name.slice(0, 2); if (tipos.has(id)) return; const bb = new T.Box3().setFromObject(o); tipos.set(id, { o, bb }); });
-    const lista = [...tipos.values()]; if (!lista.length) return;
-    const pos = []; for (const [k, E] of ESTANDES.entries()) for (let i = 0; i < 4; i++) { const lado = i % 2 ? 1 : -1, dz = lado * (2.2 + rnd() * 2.4), olha = rnd() < 0.75;
-      pos.push([E.lado * (3.6 + rnd() * 1.6), E.z + dz, olha ? (E.lado < 0 ? -Math.PI / 2 : Math.PI / 2) + (rnd() - 0.5) * 0.9 : rnd() * Math.PI * 2]); }
-    for (let i = 0; i < 5; i++) { const lado = i % 2 ? 1 : -1; pos.push([lado * (3.4 + rnd() * 1.3), IC_Z + 2.6 + rnd() * 2.5, Math.PI + (rnd() - 0.5) * 0.9]); }
-    for (const [i, [x, z, ry]] of pos.entries()) { if (Math.abs(x) < 1.3) continue; const t = lista[(i * 5 + 2) % lista.length], c = t.bb.getCenter(new T.Vector3()), s = (1.6 + rnd() * 0.25) / (t.bb.max.y - t.bb.min.y);
-      const p = new T.Mesh(t.o.geometry, t.o.material); p.matrixAutoUpdate = false; const M = new T.Matrix4().makeTranslation(-c.x, -t.bb.min.y, -c.z).premultiply(new T.Matrix4().makeScale(s, s, s)).premultiply(new T.Matrix4().makeRotationY(ry)).premultiply(new T.Matrix4().makeTranslation(x, 0, z));
-      p.matrix.copy(M.multiply(t.o.matrixWorld)); scene.add(p); }
-  }
+
 
   /* ---------- a câmera: no corredor; de um estande ao outro, gira e anda poucos metros ---------- */
   function pose(k) { const hf = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
@@ -284,19 +271,16 @@
   canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && modo === "sala") canvas.style.cursor = acertar(e) ? "pointer" : ""; });
   canvas.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10 || modo !== "sala") return; const a = acertar(e); if (a) { if (a.k !== aqui) irSala(a.k); else abrir(a); } });
 
-  /* ---------- da Iniciação para o futuro: a câmera entra na tela e os pixels caem ---------- */
+  /* ---------- da Iniciação para o futuro: a câmera entra na TV, que já mostra o Ato 3; a imagem da TV toma a tela
+     inteira e o Ato 3 abre nessa mesma imagem (sem corte) ---------- */
   const pix = document.getElementById("pixels"); let saida = null;
   function atravessar() { if (modo !== "sala" || !paradas[aqui] || !paradas[aqui].ic) return; fechar(); modo = "saindo"; ui(); for (const r of rots) r.b.classList.remove("on");
     const alvo = V3(); if (telaIC) { telaIC.updateMatrixWorld(true); new T.Box3().setFromObject(telaIC).getCenter(alvo); } else alvo.set(1.6, 1.8, IC_Z);
-    const de = cam.p.clone(), y0 = cam.yaw, p0 = cam.pitch, para = alvo.clone().add(V3(0, 0, 0.35)); let acc = 0;
-    saida = (t, dt) => { acc += Math.min(dt, 0.05); const u = Math.min(1, acc / 2.4), e = suave(u);
+    const de = cam.p.clone(), y0 = cam.yaw, p0 = cam.pitch, para = alvo.clone().add(V3(0, 0, 0.5)); let acc = 0;
+    const l = document.createElement("link"); l.rel = "prefetch"; l.href = "/neon/neon.js"; document.head.appendChild(l);
+    saida = (t, dt) => { acc += Math.min(dt, 0.05); const u = Math.min(1, acc / 2.2), e = suave(u);
       cam.p.copy(de).lerp(para, e); const dx = alvo.x - cam.p.x, dz = alvo.z - cam.p.z; const yw = Math.atan2(-dx, -dz); cam.yaw = y0 + (yw - y0) * Math.min(1, e * 1.6); cam.pitch = p0 + (Math.atan2(alvo.y - cam.p.y, Math.hypot(dx, dz)) - p0) * Math.min(1, e * 1.6); aplicar(cam);
-      if (u > 0.72) pix.classList.add("on"); if (u >= 1) { chuva(); return true; } }; }
-  function chuva() { const c = pix.querySelector("canvas"), g = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight; const cols = Math.ceil(innerWidth / 14), ys = Array.from({ length: cols }, () => -Math.random() * innerHeight);
-    let n = 0; const passo = () => { g.fillStyle = "rgba(6,4,18,.18)"; g.fillRect(0, 0, c.width, c.height);
-      for (let i = 0; i < cols; i++) { g.fillStyle = i % 5 === 0 ? "#ff3ea5" : i % 3 === 0 ? "#3ee8ff" : "#7a8cff"; g.fillRect(i * 14, ys[i], 3, 18); ys[i] += 18 + (i % 7) * 3; if (ys[i] > c.height) ys[i] = -Math.random() * 200; }
-      if (++n < 70) requestAnimationFrame(passo); else location.href = "/neon/?de=pavilhao"; };
-    passo(); }
+      if (u > 0.8) pix.classList.add("on"); if (u >= 1) { setTimeout(() => { location.href = "/neon/?de=pavilhao"; }, 380); return true; } }; }
   telaBtn.addEventListener("click", atravessar);
 
   /* ---------- o controle pelo celular ---------- */

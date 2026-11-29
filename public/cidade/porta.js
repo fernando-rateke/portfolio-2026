@@ -46,7 +46,7 @@
       body.dentro .atravessar,body.voando .atravessar{display:none}
       body.atravessando .nav-lugar,body.atravessando .nav-mapa,body.atravessando .cantos,body.atravessando .marcas{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
       .outro-ceu{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity 1.1s ease-in;
-        background:linear-gradient(to top,#ffdca0 0%,#c9a46e 8%,#2a2f6a 36%,#0b1030 72%,#050816 100%)}
+        background:#0b1030 url(/pavilhao/img/chegada-0.webp) center/cover no-repeat}
       .outro-ceu.on{opacity:1}`;
     document.head.appendChild(css);
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "atravessar"; btn.innerHTML = `<i>門</i>Atravessar a porta <kbd>Enter</kbd>`;
@@ -57,7 +57,7 @@
     let prefetch = false;
     M.ticks.push(() => { const ok = naPorta() && !(M.noCeu && M.noCeu()) && !M.cinema; btn.classList.toggle("on", ok);
       if (ok && !prefetch) { prefetch = true; // a página do Pavilhão, o vídeo da chegada e a galeria já vêm baixando
-        for (const u of [DESTINO, "/pavilhao/chegada.webm", "/pavilhao/pavilhao.js", "/pavilhao/modelos/salao.glb"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); } } });
+        for (const u of [DESTINO, "/pavilhao/img/chegada-0.webp", "/pavilhao/chegada.webm", "/pavilhao/pavilhao.js", "/pavilhao/feira/galpao.glb", "/pavilhao/feira/estande.glb"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); } } });
 
     /* atravessar: dos certificados, a câmera sobe o resto da escadaria e passa pelo vão. O céu do outro lado toma a tela
        inteira ANTES de a câmera cruzar o torii (atrás dele não há nada para ver) e a página do Pavilhão abre nesse céu. */

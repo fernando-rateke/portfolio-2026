@@ -62,8 +62,9 @@
   #cred .fim a:hover, #cred .fim a:focus-visible { background: var(--tinta); color: var(--fundo); outline: none; }
   #cred .pular { position: absolute; right: 22px; bottom: 22px; padding: 8px 14px; border: 1px solid rgba(233,243,255,.35); border-radius: 2px; background: none; color: rgba(233,243,255,.75); font: 600 13px "Archivo", sans-serif; cursor: pointer; pointer-events: auto; }
   #cred.acabou .pular { display: none; }
-  /* a chegada: a chuva de pixels do Pavilhão continua aqui e assenta no beco */
-  #pixels { position: fixed; inset: 0; z-index: 30; background: var(--fundo); transition: opacity 1s ease; } #pixels.fim { opacity: 0; pointer-events: none; } #pixels canvas { width: 100%; height: 100%; display: block; }
+  /* a chegada: a foto desta cena (a mesma que a TV do Pavilhão mostrava) cobre a tela até a cena ao vivo estar pronta */
+  #entrada { position: fixed; inset: 0; z-index: 30; background: #0b1218 url(/neon/img/entrada.webp) center / cover no-repeat; transition: opacity .9s ease; } #entrada.fim { opacity: 0; pointer-events: none; }
+  body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }
   @media (prefers-reduced-motion: reduce) { #texto { transition: opacity .2s; } }
 </style>
 </head>
@@ -74,7 +75,7 @@
 <button id="ler" type="button">Ler o texto</button>
 <aside id="texto" role="dialog" aria-hidden="true"></aside>
 <div id="cred" aria-hidden="true"></div>
-<div id="pixels" aria-hidden="true"><canvas></canvas></div>
+<div id="entrada" aria-hidden="true"></div>
 <script src="/vale/three.min.js"></script>
 <script src="/vale/gltf.js"></script>
 <script src="/cidade/meshopt.js"></script>

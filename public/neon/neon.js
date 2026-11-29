@@ -6,7 +6,7 @@
    Modelos prontos (Sketchfab, CC BY): "Low Poly Night City Building Skyline" e "Asian Themed Low Poly Night City
    Buildings" (99.Miles), "Cyber Vehicle" (Alt), "Japanese neon sign set" (YD Visual). O resto é feito aqui.
    Três paradas: o futuro (atrás do carro, olhando a praça), os agradecimentos (o letreiro na fachada) e os créditos
-   (olhando para o céu). A chuva de pixels do Pavilhão continua na chegada e assenta na cidade. */
+   (olhando para o céu). A chegada é direta: a câmera do Pavilhão entra numa TV que já mostra esta cena. */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const N3 = (window.NEON = {});
@@ -460,7 +460,7 @@
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
     { t: "Amigos", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
     { t: "Arte do jogo Nós", itens: [["", "Luana Lupi Vergara"]] },
-    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "pessoas de Loïc Norgeot (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
+    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
   ];
   const cred = document.getElementById("cred");
   cred.innerHTML = `<div class="faixa"></div><div class="rolo"><div class="abre"></div>${BLOCOS.map((b) => `<section><h3>${esc(b.t)}</h3>${b.itens.map(([papel, ...nomes]) => `<div class="it">${papel ? `<small>${esc(papel)}</small>` : ""}${nomes.map((n) => `<span${n.length > 40 ? ' class="mini"' : ""}>${esc(n)}</span>`).join("")}</div>`).join("")}</section>`).join("")}<div style="height:40vh"></div></div>
@@ -482,14 +482,10 @@
   function fazer(id) { const [k, a] = id.split(":"); if (k === "ir") ir(+a); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
   N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
-  /* ---------- a chegada: a chuva de pixels do Pavilhão continua enquanto a rua carrega ---------- */
-  const pix = document.getElementById("pixels"), pc = pix.querySelector("canvas"), pg = pc.getContext("2d");
-  let pixAtivo = true; { pc.width = innerWidth; pc.height = innerHeight; const cols = Math.ceil(innerWidth / 14), ys = Array.from({ length: cols }, () => Math.random() * innerHeight);
-    const passo = () => { if (!pixAtivo) return; pg.fillStyle = "rgba(6,4,18,.2)"; pg.fillRect(0, 0, pc.width, pc.height);
-      for (let i = 0; i < cols; i++) { pg.fillStyle = i % 5 === 0 ? "#ff3ea5" : i % 3 === 0 ? "#3ee8ff" : "#7a8cff"; pg.fillRect(i * 14, ys[i], 3, 18); ys[i] += 18 + (i % 7) * 3; if (ys[i] > pc.height) ys[i] = -Math.random() * 200; }
-      requestAnimationFrame(passo); };
-    passo(); }
-
+  /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
+     foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */
+  const entrada = document.getElementById("entrada");
+  if (Q.has("limpo")) document.body.classList.add("limpo");
   function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     rtR.setSize(Math.round((w * PR) / 2), Math.round((h * PR) / 2)); tamBrilho(Math.round(w * PR), Math.round(h * PR)); }
   addEventListener("resize", resize);
@@ -507,10 +503,9 @@
     desenhar();
     pronto = true; window.neonPronto = true; last = clock.getElapsedTime();
     const k0 = Q.has("parada") ? cl(+Q.get("parada") || 0, 0, PARADAS.length - 1) : 0;
-    // os pixels param e se apagam; a rua aparece olhando para o céu e a câmera desce o olhar até a primeira parada
-    setTimeout(() => { pix.classList.add("fim"); setTimeout(() => { pixAtivo = false; }, 1100); }, Q.has("de") ? 400 : 0);
-    if (Q.has("parada")) { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; ui(); if (PARADAS[k0].id === "creditos") comecarCreditos(); }
-    else setTimeout(() => ir(0, 2.6), Q.has("de") ? 600 : 200);
+    // já no enquadramento da foto: a foto some devagar e a cidade, viva, fica no lugar
+    { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0].id === "creditos") comecarCreditos(); }
+    requestAnimationFrame(() => requestAnimationFrame(() => entrada && entrada.classList.add("fim")));
     if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); } });
   })();
   // resolução automática: se a média de dois segundos passar de 30 ms por quadro, desenha com menos pixels

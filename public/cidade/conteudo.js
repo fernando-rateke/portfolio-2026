@@ -1,7 +1,7 @@
 /* O portfólio dentro da cidade. Cada loja da rua é uma matéria (a placa em japonês, o nome em português ao passar o
    mouse); a cafeteria é o "Quem sou". No resto do caminho: o mural de avisos da escadaria guarda os certificados, o
    santuário os agradecimentos (o mural de nomes, as quatro lanternas e a placa da família na casa do arrozal), o quadro
-   de emas os recados dos visitantes, a casa do arrozal a jornada (1º e 2º ano) e o torii do lago o futuro. Clicar ou tocar abre um painel de papel; as atividades vêm de /cidade/atividades.json. */
+   de emas os recados dos visitantes, a casa do arrozal a jornada (1º e 2º ano) e o torii do lago o futuro. Clicar ou tocar abre um painel de papel; as atividades ficam no Pavilhão (/pavilhao/atividades.json); antes vinham de /cidade/atividades.json. */
 (() => {
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
@@ -64,8 +64,7 @@
 
   M.builders.push(async (M) => {
     const { T, camera, scene } = M;
-    let subjects = [];
-    try { subjects = await fetch("/cidade/atividades.json").then((r) => (r.ok ? r.json() : [])); } catch (e) { subjects = []; }
+    const subjects = []; // as lojas das matérias saíram do Ato 1 (as atividades estão no Pavilhão)
     // o Nós entra na livraria de Linguagens (só na cidade; o vale continua como está)
     const lg = subjects.find((x) => x.id === "linguagens"); if (lg && !lg.acts.some((a) => a.t === NOS.t)) lg.acts.unshift(NOS);
     // cada loja de matéria mostra duas atividades em destaque na frente; o resto fica no estoque, nos fundos

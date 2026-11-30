@@ -62,11 +62,7 @@ if not os.path.exists(TERSER):
 for f in ("vale.js", "mundos.js", "i18n.js"):
     subprocess.run([TERSER, os.path.join(here, f), "--compress", "passes=2", "--mangle", "--ecma", "2020", "--comments", "false", "-o", os.path.join(out, f)], check=True)
 shutil.copy(os.path.join(here, "gltf.js"), os.path.join(out, "gltf.js"))
-# as atividades da cidade (/cidade) saem do mesmo conteúdo do vale; o resto da cidade é escrito direto em public/cidade
-cid_out = os.path.join(repo, "public", "cidade")
-mg = re.search(r'<script type="application/json" id="grimorios">(.*?)</script>', html, re.S)
-atividades = json.loads(mg.group(1)) if mg else []
-json.dump([{"id": s.get("id"), "name": s["name"], "cat": s.get("cat"), "desc": s.get("desc", ""), "acts": s["acts"]} for s in atividades], open(os.path.join(cid_out, "atividades.json"), "w"), ensure_ascii=False)
+# (a cidade não usa mais as atividades do vale: o antigo public/cidade/atividades.json foi apagado)
 # o controle pelo celular (página própria em /controle)
 ctl_out = os.path.join(repo, "public", "controle"); os.makedirs(ctl_out, exist_ok=True)
 shutil.copy(os.path.join(here, "controle", "index.html"), os.path.join(ctl_out, "index.html"))

@@ -22,7 +22,7 @@ estação do fim da linha, torii) e cada lugar abre um "mundo" (uma cena própri
 
 Cidade japonesa ao entardecer, contínua: a rua com as lojas, o grande torii, a escadaria com cerejeiras (três torii e lanternas), o santuário,
 a árvore sagrada, a floresta, o vale com os arrozais e a casa, e o lago com o torii dentro d'água. Não tem build: os
-arquivos de `public/cidade` são a fonte (exceto `atividades.json`, que o `build.py` gera a partir do vale).
+arquivos de `public/cidade` são a fonte.
 
 ```
 public/cidade/
@@ -77,7 +77,7 @@ Na cafeteria e nas quatro lojas de matéria só duas atividades ficam à vista, 
 estoque, um cômodo atrás de uma passagem com cortina comprida (`cfg.estoque`), que tem a última vista da sala. Quem
 escolhe os destaques é `DESTAQUE` em `conteudo.js` (por título). No laboratório do técnico é igual por matéria: cada
 mesa tem um computador por destaque (até dois, com a atividade na tela) e o resto vai para a サーバー室. O jogo Nós entra em Linguagens só na cidade (`NOS`
-em `conteudo.js`); o `atividades.json` continua vindo do vale pelo `build.py`.
+em `conteudo.js`); as atividades das matérias ficam no Pavilhão (`public/pavilhao/atividades.json`).
 
 Para testar sem placa de vídeo, use `?pausa=1` (só desenha depois de carregar), `?limpo=1` (sem interface) e
 `?s=N` (começa no lugar N). `MUNDO.pular(N)` no console troca de lugar na hora.
@@ -106,7 +106,7 @@ vale-src/            fonte legível (EDITE AQUI)
   mundos.js          os mundos que abrem por cima do vale (nos, torre, trem, quarto, castelo, arvore, ultimo)
   i18n.js            tradução PT -> EN por dicionário de frases inteiras (números viram #)
   gltf.js            GLTFLoader do three r149 já minificado (window.THREE.GLTFLoader, aceita EXT_texture_webp)
-  build.py           monta public/vale (minifica com terser), public/controle e public/cidade/atividades.json
+  build.py           monta public/vale (minifica com terser), e public/controle (copiado de vale-src/controle, que é igual ao public/controle)
   tools/             ferramentas Node (npm install dentro de vale-src/tools)
     prep/            preparo de modelos (gltf-transform + meshoptimizer + sharp)
     viewer/          visualizador para inspecionar modelos (esbuild + three)

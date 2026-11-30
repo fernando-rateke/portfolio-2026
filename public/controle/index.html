@@ -50,13 +50,15 @@ button:active { background: rgba(217,164,65,0.18); }
 .acoes button:active { background: rgba(217,164,65,0.28); }
 .pad.oculto { display: none; }
 .row { display: grid; gap: 8px; }
-.row.main { grid-template-columns: 1fr 1.2fr 1fr; }
-.row.main button { padding: 16px 6px; font: 600 1rem/1 var(--f-display); }
+.row.main { grid-template-columns: 1.1fr 1.1fr 1fr 0.8fr; }
+.row.main button { padding: 16px 4px; font: 600 1rem/1 var(--f-display); }
+.acoes button.indo { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.acoes.ocupado button { opacity: .78; }
+.aviso { display: none; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,107,94,.45); background: rgba(194,32,38,.14); font: 500 0.62rem/1.4 var(--f-label); letter-spacing: .08em; text-transform: uppercase; color: #ffb0a8; }
+.aviso.on { display: block; }
 button:disabled { opacity: 0.35; }
-.row.tools { grid-template-columns: repeat(5, 1fr); }
-.row.tools button { padding: 11px 2px; font: 500 0.56rem/1.2 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; }
-.row.tools button.on { border-color: var(--gold); color: var(--gold); }
-.sheet { position: fixed; inset: 0; z-index: 10; background: rgba(8,6,4,0.97); padding: max(14px, env(safe-area-inset-top)) 14px 14px; display: none; flex-direction: column; gap: 10px; }
+.row.main button.on { border-color: var(--gold); color: var(--gold); }
+.sheet { position: fixed; inset: 0; z-index: 10; background: var(--bg); padding: max(14px, env(safe-area-inset-top)) 14px 14px; display: none; flex-direction: column; gap: 10px; }
 .sheet.on { display: flex; }
 .sheet header { display: flex; justify-content: space-between; align-items: center; }
 .sheet h2 { margin: 0; font: 600 1.25rem/1.2 var(--f-display); }
@@ -91,109 +93,115 @@ button:disabled { opacity: 0.35; }
   <button class="timer" id="timer" type="button" aria-label="Cronômetro: toque para começar ou pausar, segure para zerar"><b id="tT">00:00</b><small id="tS">toque para começar</small></button>
 </div>
 <div class="bar"><i id="tBar"></i></div>
+<div class="aviso" id="aviso" role="status">Reconectando ao computador… pode continuar tocando: os toques vão assim que a conexão voltar.</div>
 <details class="notes" id="notes" open><summary>Anotações</summary><div id="nBody"><p class="empty">Sem anotações para este lugar.</p></div></details>
 <div class="acoes" id="acoes"></div>
-<div class="pad oculto" id="pad" aria-label="Touchpad: arraste para mover o cursor, toque para clicar">
-  <span class="mode" id="padMode">Arraste para rolar o texto</span>
+<div class="pad oculto" id="pad" aria-label="Arraste para rolar o texto aberto no computador">
+  <span class="mode">Arraste para rolar o texto</span>
   <div class="touch" id="touchDot"></div>
-  <div class="help">arraste: cursor · toque: clicar · segure: lanterna<br>dois dedos: olhar ou rolar · pinça: ampliar</div>
 </div>
 <div class="row main">
-  <button id="bBack" type="button" aria-label="Voltar ao lugar anterior" disabled>‹ Voltar</button>
-  <button id="bList" type="button">Mapa</button>
-  <button id="bEntry" type="button" aria-label="Ir para a entrada">Entrada</button>
-</div>
-<div class="row tools">
-  <button id="bClose" type="button">Fechar</button>
-  <button id="bZoom" type="button">Ampliar</button>
-  <button id="bSpot" type="button">Lanterna</button>
-  <button id="bMusic" type="button">Música</button>
+  <button id="bBack" type="button" aria-label="Voltar" disabled>‹ Voltar</button>
+  <button id="bList" type="button" disabled>Lugares</button>
+  <button id="bMusic" type="button" disabled>Música</button>
   <button id="bMore" type="button">Mais</button>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-labelledby="sheetT">
-  <header><h2 id="sheetT">Mapa</h2><button id="sheetX" type="button" style="padding:8px 14px">Fechar</button></header>
+  <header><h2 id="sheetT">Lugares</h2><button id="sheetX" type="button" style="padding:8px 14px">Fechar</button></header>
   <div class="list" id="list"></div>
 </div>
 <div class="sheet" id="more" role="dialog" aria-labelledby="moreT">
   <header><h2 id="moreT">Mais</h2><button id="moreX" type="button" style="padding:8px 14px">Fechar</button></header>
   <p style="margin:0;font:500 0.6rem var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)">Tempo da apresentação</p>
   <div class="opts" id="targets"><button type="button" data-m="8" class="on">8 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="13">13 min</button></div>
-  <p style="margin:8px 0 0;font:500 0.6rem var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)">Velocidade do cursor</p>
-  <div class="opts" id="speeds"><button type="button" data-s="0.8">Lenta</button><button type="button" data-s="1.25" class="on">Normal</button><button type="button" data-s="1.8">Rápida</button></div>
-  <div class="opts" style="margin-top:8px"><button type="button" id="bMapa">Mapa do céu</button><button type="button" id="bCred">Créditos finais</button><button type="button" id="bHome">Voltar à entrada</button><button type="button" id="bReset">Zerar cronômetro</button><button type="button" id="bBye">Desconectar</button></div>
+  <div class="opts" style="margin-top:8px"><button type="button" id="bMapa">Mapa</button><button type="button" id="bCred">Créditos finais</button><button type="button" id="bHome">Voltar ao começo do portfólio</button><button type="button" id="bReset">Zerar cronômetro</button><button type="button" id="bBye">Desconectar</button></div>
 </div>
+<script src="/comum/canal.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* sem vibração */ } };
+  const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let code = (location.hash || "").replace("#", "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  let phone = null; try { phone = sessionStorage.getItem("controle-id"); } catch (e) { /* sem storage */ }
-  if (!phone) { phone = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("controle-id", phone); } catch (e) { /* nada */ } }
-  let ch = null, bc = null, paired = false, state = null, notes = {}, speed = 1.25;
-  const loadScript = (src) => new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
-  const send = (m) => { m.code = code; m.phone = phone; try { if (ch) ch.send({ type: "broadcast", event: "m", payload: m }); if (bc) bc.postMessage(m); } catch (e) { /* sem canal */ } };
-  const esc = (x) => String(x || "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  // o mesmo celular é sempre o mesmo controle (mesmo abrindo o link de novo em outra aba): não fica "ocupado" por ele mesmo
+  let phone = null; try { phone = localStorage.getItem("controle-id") || sessionStorage.getItem("controle-id"); } catch (e) { /* sem storage */ }
+  if (!phone) { phone = Math.random().toString(36).slice(2, 10); } try { localStorage.setItem("controle-id", phone); sessionStorage.setItem("controle-id", phone); } catch (e) { /* nada */ }
+  let canal = null, paired = false, state = null, notes = {}, ouvido = 0, saiu = false;
+  const send = (m) => { m.code = code; m.phone = phone; if (canal) canal.send(m); };
+
+  /* cada toque vai numerado e é reenviado até o computador dizer "ok" (nada se perde se o sinal piscar) */
+  let seq = Date.now() % 1e9; const pendentes = new Map();
+  function pedir(m, botao) { const n = ++seq; m.n = n; pendentes.set(n, { m, vezes: 0, quando: 0, botao }); if (botao) botao.classList.add("indo"); enviarPendentes(); }
+  function enviarPendentes() { const agora = Date.now();
+    for (const [n, p] of pendentes) { if (agora - p.quando < 700) continue; if (p.vezes > 40) { pendentes.delete(n); if (p.botao) p.botao.classList.remove("indo"); continue; } p.vezes++; p.quando = agora; send({ ...p.m }); } }
+  setInterval(enviarPendentes, 250);
+  // a tela do celular não apaga durante a apresentação (onde o navegador deixa)
+  let trava = null; const travar = async () => { try { if ("wakeLock" in navigator && !trava && document.visibilityState === "visible") { trava = await navigator.wakeLock.request("screen"); trava.addEventListener("release", () => { trava = null; }); } } catch (e) { /* sem wake lock */ } };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { travar(); hello(); } });
+  addEventListener("pointerdown", travar, { passive: true });
+
   function status(kind, text) { $("dot").className = "dot" + (kind ? " " + kind : ""); if (text) $("wK").textContent = text; }
   async function connect() {
     if (!code) { $("gateT").textContent = "Qual é o código?"; $("gateP").textContent = "Ele aparece embaixo do QR code, na tela do computador."; $("gateCode").hidden = false; return; }
     $("gateCode").hidden = true; $("gateT").textContent = "Conectando ao portfólio"; $("gateP").textContent = "Código " + code;
-    let cfg = null; try { const r = await fetch("/api/config", { cache: "no-store" }); if (r.ok) cfg = await r.json(); } catch (e) { /* sem rota */ }
-    if (cfg && cfg.ok) {
-      try {
-        if (!window.supabase) await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
-        const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
-        ch = sb.channel("controle-" + code, { config: { broadcast: { self: false } } });
-        ch.on("broadcast", { event: "m" }, ({ payload }) => onMsg(payload)).subscribe((s) => { if (s === "SUBSCRIBED") hello(); });
-      } catch (e) { ch = null; }
-    }
-    if (!ch && "BroadcastChannel" in window) { bc = new BroadcastChannel("controle-" + code); bc.onmessage = (e) => onMsg(e.data); hello(); }
-    if (!ch && !bc) { $("gateT").textContent = "Este navegador não consegue conectar"; return; }
-    setInterval(() => { if (!paired) hello(); else send({ t: "ping" }); }, paired ? 3000 : 2000);
+    canal = await Canal.abrir(code, onMsg, (s) => { if (s === "on" || s === "voltou") hello(); });
+    if (!canal.ok) { $("gateT").textContent = "Este navegador não consegue conectar"; return; }
+    hello(); travar();
+    // até parear, diz oi a cada 1,5 s; depois manda sinal a cada 2 s
+    setInterval(() => { if (saiu) return; if (!paired) hello(); else send({ t: "ping" }); }, 1500);
+    // sem ouvir o computador por 7 s: avisa e religa o canal (os toques continuam guardados)
+    setInterval(() => { if (saiu || !paired) return; const quieto = Date.now() - ouvido; $("aviso").classList.toggle("on", quieto > 10000); if (quieto > 10000) { status("bad", "Reconectando"); canal.religar(); hello(); } }, 2500);
   }
-  function hello() { send({ t: "hello" }); }
+  function hello() { if (canal && !saiu) send({ t: "hello" }); }
   $("codeGo").addEventListener("click", () => { code = $("codeIn").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (code.length === 6) { location.hash = code; connect(); } });
   function onMsg(m) {
-    if (!m || m.code !== code || m.phone !== phone) return;
-    if (m.t === "paired") { paired = true; $("gate").hidden = true; status("ok", "Conectado"); vib(30); }
-    else if (m.t === "busy") { $("gate").hidden = false; $("gateT").textContent = "Outro celular já está controlando"; $("gateP").textContent = "Só um celular controla por vez. Se o outro desconectar, este entra sozinho."; status("bad"); }
+    if (!m || m.code !== code || m.phone !== phone || saiu) return;
+    ouvido = Date.now(); $("aviso").classList.remove("on");
+    if (m.t === "ok") { const p = pendentes.get(m.n); if (p) { pendentes.delete(m.n); if (p.botao) setTimeout(() => p.botao.classList.remove("indo"), 150); } return; }
+    if (m.t === "pong") { if (!paired) hello(); status("ok", state ? state.g : "Conectado"); return; }
+    if (m.t === "paired") { if (!paired) vib(30); paired = true; $("gate").hidden = true; status("ok", state ? state.g : "Conectado"); enviarPendentes(); }
+    else if (m.t === "busy") { $("gate").hidden = false; $("gateT").textContent = "Outro celular já está controlando"; $("gateP").textContent = "Só um celular controla por vez. Se o outro sair ou ficar sem sinal, este entra sozinho."; status("bad"); }
     else if (m.t === "state") { paired = true; $("gate").hidden = true; state = m; render(); }
   }
   function render() {
-    if (state) { const lb = state.fin === "infinito" ? "Recomeçar" : state.fin === "topo" ? "Terminar" : state.fin ? "…" : "Entrada"; const be = $("bEntry"); if (be.textContent !== lb) be.textContent = lb; }
-    if (!state) return;
-    $("wK").textContent = state.g || "";
-    $("wT").textContent = state.title + (state.sub ? " · " + state.sub : ""); status("ok");
-    $("bBack").disabled = !(state.back || state.panel);
-    $("bMusic").classList.toggle("on", !!state.music);
+    if (!state) return; const cap = state.cap || {};
+    status("ok", state.g || "Conectado");
+    $("wT").textContent = (state.title || "") + (state.sub ? " · " + state.sub : "");
+    $("bBack").disabled = !cap.back; $("bList").disabled = !cap.places; $("bMusic").disabled = !cap.music;
+    $("bMusic").classList.toggle("on", !!state.music); $("bMusic").setAttribute("aria-pressed", String(!!state.music));
+    $("bMapa").hidden = !cap.mapa; $("bCred").hidden = !cap.cred; $("bHome").hidden = !cap.home;
     const n = notes[state.id];
-    $("nBody").innerHTML = n && n.length ? "<ul>" + n.map((x) => `<li>${String(x).replace(/[&<]/g, (c) => (c === "&" ? "&amp;" : "&lt;"))}</li>`).join("") + "</ul>" : `<p class="empty">Sem anotações para este lugar.</p>`;
-    // os botões do momento: um toque e o site faz o caminho (sobe ao mapa, desce, entra...)
-    const ac = state.acoes || [];
-    $("acoes").innerHTML = ac.map((a, i) => `<button type="button" data-a="${esc(a.id)}" class="${ac.length % 2 && i === ac.length - 1 ? "um" : ""}"><b>${esc(a.t)}</b>${a.sub ? `<span>${esc(a.sub)}</span>` : ""}</button>`).join("");
+    $("nBody").innerHTML = n && n.length ? "<ul>" + n.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : `<p class="empty">Sem anotações para este lugar.</p>`;
+    // os botões do momento: um toque e o site faz o caminho inteiro (sobe ao mapa, desce, entra...)
+    // os botões são atualizados no lugar (nunca recriados): um toque no exato momento em que o computador muda de
+    // estado não se perde
+    const ac = state.acoes || [], box = $("acoes"), velhos = new Map([...box.children].map((b) => [b.dataset.a, b]));
+    ac.forEach((a, i) => { let b = velhos.get(a.id); velhos.delete(a.id);
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.a = a.id; b.innerHTML = "<b></b><span></span>"; }
+      const tb = b.querySelector("b"), ts = b.querySelector("span"); if (tb.textContent !== a.t) tb.textContent = a.t; if (ts.textContent !== (a.sub || "")) ts.textContent = a.sub || ""; ts.hidden = !a.sub;
+      b.classList.toggle("um", ac.length % 2 === 1 && i === ac.length - 1);
+      if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null); });
+    for (const b of velhos.values()) b.remove();
+    for (const p of pendentes.values()) if (p.m.t === "acao") { p.botao = box.querySelector(`[data-a="${CSS.escape(p.m.id)}"]`); if (p.botao) p.botao.classList.add("indo"); }
+    $("acoes").classList.toggle("ocupado", !!state.busy);
     $("pad").classList.toggle("oculto", !state.panel);
     let g0 = null;
-    $("list").innerHTML = state.places.map((p) => { const head = p.g !== g0 ? `<h3>${esc(p.g)}</h3>` : ""; g0 = p.g; return head + `<button type="button" data-i="${p.i}" class="${p.i === state.place ? "cur" : ""}"><b>${esc(p.t)}</b>${p.sub ? `<span>${esc(p.sub)}</span>` : ""}</button>`; }).join("");
+    $("list").innerHTML = (state.places || []).map((p, k) => { const head = p.g !== g0 ? `<h3>${esc(p.g)}</h3>` : ""; g0 = p.g; return head + `<button type="button" data-i="${k}" class="${k === state.place ? "cur" : ""}"><b>${esc(p.t)}</b>${p.sub ? `<span>${esc(p.sub)}</span>` : ""}</button>`; }).join("");
   }
   fetch("/cidade/notas.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((j) => { notes = j || {}; render(); }).catch(() => {});
 
   /* botões */
-  const tap = (id, fn) => $(id).addEventListener("click", () => { vib(8); fn(); });
-  // no topo o botão do meio vira Terminar; na tela do fim, Recomeçar
-  tap("bBack", () => send({ t: "back" })); tap("bEntry", () => send(state && (state.fin === "topo" || state.fin === "infinito") ? { t: "fim" } : { t: "home" }));
+  const tap = (id, fn) => $(id).addEventListener("click", (e) => { vib(8); fn(e.currentTarget); });
+  tap("bBack", (b) => pedir({ t: "back" }, b));
   tap("bList", () => $("sheet").classList.add("on")); tap("sheetX", () => $("sheet").classList.remove("on"));
-  $("list").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; vib(8); send({ t: "go", i: +b.dataset.i }); $("sheet").classList.remove("on"); });
-  $("acoes").addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (!b) return; vib(10); send({ t: "acao", id: b.dataset.a }); });
-  tap("bClose", () => { send({ t: "close" }); zoomOn = false; $("bZoom").classList.remove("on"); });
-  let zoomOn = false; tap("bZoom", () => { zoomOn = !zoomOn; $("bZoom").classList.toggle("on", zoomOn); send({ t: "zoom", on: zoomOn }); });
-  let spotOn = false; const setSpot = (v) => { spotOn = v; $("bSpot").classList.toggle("on", v); send({ t: "spot", on: v }); };
-  tap("bSpot", () => setSpot(!spotOn));
-  tap("bMusic", () => send({ t: "music" }));
+  $("list").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; vib(8); const p = state && state.places[+b.dataset.i]; if (p) pedir({ t: "go", i: p.i != null ? p.i : +b.dataset.i }); $("sheet").classList.remove("on"); });
+  $("acoes").addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (!b) return; vib(10); pedir({ t: "acao", id: b.dataset.a }, b); });
+  tap("bMusic", (b) => pedir({ t: "music" }, b));
   tap("bMore", () => $("more").classList.add("on")); tap("moreX", () => $("more").classList.remove("on"));
-  tap("bMapa", () => { send({ t: "mapa" }); $("more").classList.remove("on"); });
-  tap("bCred", () => { send({ t: "creditos" }); $("more").classList.remove("on"); });
-  tap("bHome", () => { send({ t: "home" }); $("more").classList.remove("on"); });
-  tap("bBye", () => { send({ t: "bye" }); paired = false; $("gate").hidden = false; $("gateT").textContent = "Desconectado"; $("gateP").textContent = "Recarregue esta página para conectar de novo."; $("more").classList.remove("on"); });
-  $("speeds").addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (!b) return; speed = +b.dataset.s; [...$("speeds").children].forEach((x) => x.classList.toggle("on", x === b)); });
+  tap("bMapa", () => { pedir({ t: "mapa" }); $("more").classList.remove("on"); });
+  tap("bCred", () => { pedir({ t: "creditos" }); $("more").classList.remove("on"); });
+  tap("bHome", () => { pedir({ t: "home" }); $("more").classList.remove("on"); });
+  tap("bBye", () => { pedir({ t: "bye" }); setTimeout(() => { saiu = true; paired = false; $("gate").hidden = false; $("gateT").textContent = "Desconectado"; $("gateP").textContent = "Recarregue esta página para conectar de novo."; }, 900); $("more").classList.remove("on"); });
 
   /* cronômetro: avisos discretos por vibração 2 minutos antes, na meta e 2 minutos depois */
   let target = 8 * 60, run = false, acc = 0, t0 = 0, warned = {};
@@ -213,47 +221,13 @@ button:disabled { opacity: 0.35; }
   }
   setInterval(tick, 500); tick();
 
-  /* touchpad */
-  const pad = $("pad"), dotT = $("touchDot"); const touches = new Map(); let acc2 = { dx: 0, dy: 0 }, look = { dx: 0, dy: 0 }, scroll = 0;
-  let start = null, moved = 0, long = null, holding = false, pinch0 = 0, two = false;
-  const rect = () => pad.getBoundingClientRect();
-  function showDot(x, y, on) { const r = rect(); dotT.style.left = (x - r.left) + "px"; dotT.style.top = (y - r.top) + "px"; dotT.style.opacity = on ? 1 : 0; pad.style.setProperty("--hx", (x - r.left) + "px"); pad.style.setProperty("--hy", (y - r.top) + "px"); }
-  pad.addEventListener("pointerdown", (e) => {
-    pad.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size === 1) {
-      start = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; two = false; showDot(e.clientX, e.clientY, true);
-      clearTimeout(long); long = setTimeout(() => { if (moved < 10 && touches.size === 1) { holding = true; pad.classList.add("hold"); $("padMode").textContent = "Lanterna"; send({ t: "spot", on: true }); vib(25); } }, 480);
-    } else if (touches.size === 2) { two = true; clearTimeout(long); const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); $("padMode").textContent = "Olhar"; }
-  });
-  pad.addEventListener("pointermove", (e) => {
-    const p = touches.get(e.pointerId); if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (touches.size === 1 && !two) { moved += Math.abs(dx) + Math.abs(dy); scroll += -dy * 2.4; look.dx += Math.abs(dy) * 0.06; showDot(e.clientX, e.clientY, true); }
-    else if (touches.size === 2) {
-      look.dx += dx / 2; look.dy += dy / 2; scroll += dy / 2 * 2.2;
-      const [a, b] = [...touches.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch0 && d / pinch0 > 1.35 && !zoomOn) { zoomOn = true; $("bZoom").classList.add("on"); send({ t: "zoom", on: true }); vib(15); pinch0 = d; }
-      else if (pinch0 && d / pinch0 < 0.72 && zoomOn) { zoomOn = false; $("bZoom").classList.remove("on"); send({ t: "zoom", on: false }); vib(15); pinch0 = d; }
-    }
-  });
-  const up = (e) => {
-    if (!touches.has(e.pointerId)) return; touches.delete(e.pointerId);
-    if (touches.size === 0) {
-      clearTimeout(long); showDot(0, 0, false);
-      if (holding) { holding = false; pad.classList.remove("hold"); send({ t: "spot", on: spotOn }); }
-      /* (sem cursor: tocar no pad não clica em nada) */
-      two = false; $("padMode").textContent = "Cursor";
-    }
-  };
-  pad.addEventListener("pointerup", up); pad.addEventListener("pointercancel", up);
-  // manda o movimento acumulado ~40 vezes por segundo
-  setInterval(() => {
-    if (Math.abs(acc2.dx) + Math.abs(acc2.dy) > 0.0004) { send({ t: "move", dx: +acc2.dx.toFixed(4), dy: +acc2.dy.toFixed(4) }); acc2.dx = acc2.dy = 0; }
-    if (Math.abs(look.dx) + Math.abs(look.dy) > 0.5) {
-      if (state && state.panel) { send({ t: "scroll", dy: Math.round(scroll) }); } else send({ t: "look", dx: Math.round(look.dx * 2), dy: Math.round(look.dy * 2) });
-      look.dx = look.dy = 0; scroll = 0;
-    }
-  }, 25);
+  /* área de rolar: só aparece com um texto aberto no computador; arrastar rola o texto (sem cursor) */
+  const pad = $("pad"), dotT = $("touchDot"); let ultimoY = null, rolar = 0;
+  const mostrar = (x, y, on) => { const r = pad.getBoundingClientRect(); dotT.style.left = (x - r.left) + "px"; dotT.style.top = (y - r.top) + "px"; dotT.style.opacity = on ? 1 : 0; };
+  pad.addEventListener("pointerdown", (e) => { pad.setPointerCapture(e.pointerId); ultimoY = e.clientY; mostrar(e.clientX, e.clientY, true); });
+  pad.addEventListener("pointermove", (e) => { if (ultimoY == null) return; rolar += -(e.clientY - ultimoY) * 2.4; ultimoY = e.clientY; mostrar(e.clientX, e.clientY, true); });
+  const solta = () => { ultimoY = null; mostrar(0, 0, false); }; pad.addEventListener("pointerup", solta); pad.addEventListener("pointercancel", solta);
+  setInterval(() => { if (Math.abs(rolar) >= 2) { send({ t: "scroll", dy: Math.round(rolar) }); rolar = 0; } }, 80);
   addEventListener("contextmenu", (e) => e.preventDefault());
   connect();
 })();

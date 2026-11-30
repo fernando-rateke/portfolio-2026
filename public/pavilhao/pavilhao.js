@@ -379,7 +379,7 @@
   function estado() { const s = paradas[aqui]; const ac = paradas.map((x, k) => ({ id: "sala:" + k, t: x.mat.nome, sub: k === aqui ? "você está aqui" : "" }));
     if (s) [...s.quadros].reverse().forEach((a) => a && ac.unshift({ id: "abrir:" + a.k + ":" + a.j, t: a.ic ? "Ler: Iniciação Científica" : a.nome, sub: a.ic ? "o que significou" : "abrir a atividade" }));
     if (s && s.ic) ac.push({ id: "tela", t: "Entrar na tela", sub: "vai para o futuro" });
-    return { id: s ? s.mat.id : "pavilhao", title: s ? s.mat.nome : "Pavilhão SESI SENAI", sub: "Pavilhão", g: "Pavilhão SESI SENAI", panel: !!aberto, acoes: modo === "sala" ? ac : [] }; }
+    return { place: aqui, id: s ? s.mat.id : "pavilhao", title: s ? s.mat.nome : "Pavilhão SESI SENAI", sub: "Pavilhão", g: "Pavilhão SESI SENAI", back: aqui > 0, panel: !!aberto, acoes: modo === "sala" ? ac : [] }; }
   function fazer(id) { const [k, a, b] = id.split(":"); if (k === "sala") irSala(+a); else if (k === "abrir") { const al = alvos.find((x) => x.k === +a && x.j === +b); if (al) abrir(al); } else if (k === "tela") atravessar(); }
   M2.fazer = fazer; M2.estado = estado;
 
@@ -398,7 +398,10 @@
   const filme = document.getElementById("filme");
   const clock = new T.Clock(); let pronto = false, last = 0;
   function comecarSala(k) { modo = "sala"; aqui = k; const p = pose(k); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; aplicar(cam); ui();
-    if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar, rolar: (dy) => { const c = painel.querySelector(".corpo"); if (c) c.scrollBy(0, dy); } }); }
+    if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar, rolar: (dy) => { const c = painel.querySelector(".corpo"); if (c) c.scrollBy(0, dy); },
+      lugares: () => paradas.filter(Boolean).map((x, k) => ({ i: k, id: "sala:" + k, t: x.mat.nome, g: "Ato 2 · Pavilhão SESI SENAI", sub: x.ic ? "o que significou" : "estande" })),
+      irLugar: (i) => irSala(i), voltar: () => { if (aberto) fechar(); else if (aqui > 0) irSala(aqui - 1); },
+      inicio: () => { location.href = "/"; }, ocupado: () => !!mov || modo !== "sala" }); }
   (async () => {
     resize();
     let videoAcabou = !filme || FILME || Q.has("sala");

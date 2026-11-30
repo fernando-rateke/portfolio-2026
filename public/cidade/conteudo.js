@@ -348,7 +348,7 @@
     const pv = new T.Vector3();
     const postos = [];
     M.ticks.push(() => {
-      const fechado = !aberto && !document.body.classList.contains("apresentando");
+      const fechado = !aberto; // com o celular conectado os nomes continuam na tela: o mouse funciona junto
       const cam = M.dentro ? M.dentro.camera : camera, naSala = !!M.dentro;
       if (naSala) { testaOculto(cam); testaOculto(cam); }
       // do mais perto para o mais longe; um nome que cairia em cima de outro já posto fica escondido

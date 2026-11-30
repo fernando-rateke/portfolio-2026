@@ -761,9 +761,11 @@
     ac.push({ id: "mapa", t: modo === "mapa" ? "Fechar o mapa" : "Abrir o mapa", sub: "ver a cidade de cima" });
     if (P && P.texto && !aberto) ac.unshift({ id: "ler", t: "Ler o texto", sub: P.nome });
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
-    return { id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
+    return { place: aqui, id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", back: modo === "mapa" || aqui > 0, panel: !!aberto,
+      music: !!(musica && !musica.paused), acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
   function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
-  N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // para os testes N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
+  N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // os três primeiros são para os testes
+  N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
      foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */
@@ -801,7 +803,11 @@
     // já no enquadramento da foto: a foto some devagar e a cidade, viva, fica no lugar
     { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0] && PARADAS[k0].id === "creditos") comecarCreditos(); }
     requestAnimationFrame(() => requestAnimationFrame(() => entrada && entrada.classList.add("fim")));
-    if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); } });
+    if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); },
+      lugares: () => PARADAS.map((P, k) => ({ i: k, id: "ir:" + k, t: P.nome, g: "Ato 3 · o futuro", sub: P.kj })),
+      irLugar: (i) => pelo(i), voltar: () => { if (aberto) fecharTexto(); else if (modo === "mapa") N3.mapa(); else if (aqui > 0) pelo(aqui - 1); },
+      musica: () => somBtn.click(), mapa: () => N3.mapa(), creditos: () => pelo(PARADAS.findIndex((P) => P.id === "creditos")),
+      inicio: () => { location.href = "/"; }, ocupado: () => !!mov || (modo !== "parada" && modo !== "mapa") });
   })();
   // resolução automática: se a média de dois segundos passar de 30 ms por quadro, desenha com menos pixels
   let soma = 0, nq = 0, ajustes = 0;

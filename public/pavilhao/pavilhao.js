@@ -344,13 +344,15 @@
       painel.querySelector(".vidro").innerHTML = `<button class="x" type="button" aria-label="Fechar">×</button>
         <div class="cab"><span>06 · Pavilhão SESI SENAI</span><h2>Iniciação Científica em Matemática</h2><p class="sub">Colégio SESI de Florianópolis</p></div>
         <div class="corpo"><h4>O que a Iniciação significou para mim</h4>${ps(IC.ic) || vazio}<h4>O que aprendi com o professor Wagner</h4>${IC.wagner ? `<p>${esc(IC.wagner)}</p>` : vazio}<h4>A equipe</h4>${ps(IC.equipe) || vazio}</div>`; }
-    else { const sec = (t, v) => `<h4>${t}</h4>${v ? `<p>${esc(v)}</p>` : vazio}`;
+    else { const sec = (t, v) => (v ? `<h4>${t}</h4><p>${esc(v)}</p>` : ""); // só aparece o que tem conteúdo
+      const lista = (t, v) => (v && v.length ? `<h4>${t}</h4><ul class="obj">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
       const comp = (at.competencias || []).map(([c, d]) => `<li><b>${esc(c)}</b>${esc(d)}</li>`).join("");
       const links = (at.links || []).map(([n, u]) => `<a href="${esc(/^https?:\/\//.test(u) ? u : "#")}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
       painel.querySelector(".vidro").innerHTML = `<button class="x" type="button" aria-label="Fechar">×</button>
         <div class="cab"><span>${String(a.k + 1).padStart(2, "0")} · ${esc(a.mat.nome)} · atividade ${a.j + 1} de 2</span><h2>${esc(at.titulo)}</h2>${at.subtitulo ? `<p class="sub">${esc(at.subtitulo)}</p>` : ""}</div>
-        <div class="corpo">${at.imagem ? `<img src="${esc(at.imagem)}" alt="">` : ""}${sec("Contexto", at.contexto)}${sec("O que aprendi", at.aprendizagens)}${sec("Por que é importante", at.importancia)}
-        <h4>Competências</h4>${comp ? `<ul>${comp}</ul>` : vazio}${links ? `<div class="links">${links}</div>` : ""}${at.creditos ? `<p class="cred">${esc(at.creditos)}</p>` : ""}</div>`; }
+        <div class="corpo">${at.imagem ? `<img src="${esc(at.imagem)}" alt="">` : ""}${sec("A proposta", at.proposta)}${sec("Como foi", at.comoFoi)}${sec("Sobre o projeto", at.contexto)}${sec("O que aprendi", at.aprendizagens)}${sec("Por que é importante", at.importancia)}
+        ${lista(esc(at.listaTitulo || "Objetivos"), at.objetivos)}${comp ? `<h4>Competências</h4><ul>${comp}</ul>` : ""}${links ? `<div class="links">${links}</div>` : ""}${at.creditos ? `<p class="cred">${esc(at.creditos)}</p>` : ""}
+        ${!at.proposta && !at.contexto && !at.aprendizagens && !comp && !links ? vazio : ""}</div>`; }
     painel.querySelector(".x").onclick = fechar; painel.classList.add("on"); painel.setAttribute("aria-hidden", "false"); setTimeout(() => painel.querySelector(".x").focus({ preventScroll: true }), 50); }
   function fechar() { if (!aberto) return; aberto = null; painel.classList.remove("on"); painel.setAttribute("aria-hidden", "true"); }
   painel.addEventListener("click", (e) => { if (e.target === painel) fechar(); });

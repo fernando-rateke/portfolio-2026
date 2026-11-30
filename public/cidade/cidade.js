@@ -246,13 +246,14 @@
   }
   // lanterna de papel vermelha (chōchin), acesa por dentro
   const chochinMats = {}, chochinTampa = new T.MeshStandardMaterial({ color: "#151212" });
-  function chochin(text) {
+  const balancam = []; // lanternas que balançam no vento
+  function chochin(text, semLuz) {
     if (!chochinMats[text]) { const tex = canvasTex(256, 256, (c, W, Hh) => { c.fillStyle = "#c8281e"; c.fillRect(0, 0, W, Hh); c.fillStyle = "#1a1210"; c.font = `700 92px ${JP}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, W / 2, Hh / 2 + 4); c.strokeStyle = "rgba(0,0,0,0.25)"; for (let y = 10; y < Hh; y += 18) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } });
       chochinMats[text] = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T.Color("#ffb070"), emissiveIntensity: 1.3, roughness: 0.8 }); }
     const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new T.Vector2(0.2 * Math.sin(Math.PI * (0.08 + t * 0.84)) + 0.02, -0.28 + t * 0.56)); }
     const g = new T.Group(); const body = new T.Mesh(new T.LatheGeometry(pts, 20), chochinMats[text]); g.add(body);
     for (const y of [-0.29, 0.29]) { const c = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.05, 12), chochinTampa); c.position.y = y; g.add(c); }
-    const l = new T.PointLight("#ff9a5a", 0.8, 5, 2); g.add(l); return g;
+    if (!semLuz) { const l = new T.PointLight("#ff9a5a", 0.8, 5, 2); g.add(l); } balancam.push({ g, ph: Math.random() * 6.3, k: semLuz ? 1.6 : 1 }); return g;
   }
   // máquina de bebidas: caixa com a frente iluminada, fileiras de latas e botões
   function vending(col) {
@@ -330,6 +331,11 @@
     const span = (a, b, sag, r) => { const pts = []; for (let k = 0; k <= 14; k++) { const t = k / 14; pts.push(a.clone().lerp(b, t).add(V3(0, -Math.sin(t * Math.PI) * sag, 0))); } const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 20, r, 4), wm); m.castShadow = true; cidadeG.add(m); };
     for (const side of [-1, 1]) { const t = tops[side]; for (let i = 0; i < t.length - 1; i++) for (let k = 0; k < 6; k++) { const off = V3(0, -k * 0.28 - (k > 2 ? 0.5 : 0), ((k % 3) - 1) * 0.35); span(t[i].clone().add(off), t[i + 1].clone().add(off), 0.35 + rnd() * 0.5, k > 2 ? 0.018 : 0.011); } }
     for (let i = 0; i < Math.min(tops["-1"].length, tops["1"].length); i += 2) { span(tops["-1"][i].clone().add(V3(0, -0.9, 0)), tops["1"][i].clone().add(V3(0, -0.9, 6)), 0.6, 0.012); span(tops["-1"][i].clone().add(V3(0, -1.3, 0)), tops["1"][i].clone().add(V3(0, -1.2, 6)), 0.8, 0.012); }
+    // varais de lanternas de festival (祭) pendurados nesses fios, balançando com o vento
+    for (let i = 0; i < Math.min(tops["-1"].length, tops["1"].length); i += 2) { const A = tops["-1"][i].clone().add(V3(0, -0.9, 0)), B = tops["1"][i].clone().add(V3(0, -0.9, 6));
+      for (let k = 1; k <= 7; k++) { const u = k / 8, p = A.clone().lerp(B, u).add(V3(0, -Math.sin(u * Math.PI) * 0.6, 0));
+        const piv = new T.Group(); piv.position.copy(p); const l = chochin(k % 2 ? "祭" : "夏", true); l.scale.setScalar(0.55); l.position.y = -0.3; piv.add(l); cidadeG.add(piv);
+        const fio = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.16, 4), wm); fio.position.y = -0.08; piv.add(fio); balancam.push({ g: piv, ph: i * 0.7 + k, k: 1.2 }); } }
     // fios até as fachadas
     for (const B of buildings) if (rnd() < 0.6) { const t = tops[B.side]; if (!t.length) continue; const near = t.reduce((a, b) => (Math.abs(b.z - B.z0) < Math.abs(a.z - B.z0) ? b : a)); span(near.clone().add(V3(0, -1.1, 0)), V3(B.side * (WALL_X - 0.1), 0.12 + H.base + H.dado + 3 * Math.min(2, B.floors) - 0.4, B.z0 - 1.2), 0.3, 0.01); }
     // miudezas: caixas de luz, lixeiras, vasos, engradados, tampas de bueiro
@@ -403,6 +409,21 @@
     let novo = pr; if (media > 1 / 38) novo = Math.max(0.55, pr - 0.1); else if (media < 1 / 55) novo = Math.min(PR_MAX, pr + 0.05);
     if (Math.abs(novo - pr) > 0.01) { pr = novo; renderer.setPixelRatio(pr); resize(); ultimoAjuste = t; }
   }
+  // bandos de pássaros cruzando o céu, batendo as asas (cada um anda e bate as asas no shader, sem custo)
+  const uPassaros = { value: 0 };
+  { const N = 54, geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute([0, 0, 0.18, -0.55, 0, -0.05, 0, 0, -0.18, 0, 0, 0.18, 0.55, 0, -0.05, 0, 0, -0.18], 3));
+    const asa = new Float32Array([0, 1, 0, 0, 1, 0]); geo.setAttribute("asa", new T.BufferAttribute(asa, 1));
+    const m = new T.ShaderMaterial({ side: T.DoubleSide, fog: false, transparent: true, uniforms: { uT: uPassaros },
+      vertexShader: `attribute float asa; attribute vec4 voo; uniform float uT; varying float vA;
+        void main(){ float ang = voo.x + uT * voo.w; float bando = floor(voo.y);
+          vec3 c = vec3(sin(ang) * voo.z, 34. + fract(voo.y) * 14. + sin(uT * .3 + bando) * 3., -40. + cos(ang) * voo.z * .8);
+          vec3 p = position; p.y += asa * sin(uT * 9. + voo.y * 20.) * .35 * sign(p.x) * sign(p.x);
+          float s = sign(voo.w); vec3 fr = normalize(vec3(cos(ang), 0., -sin(ang) * .8)) * s, lado = vec3(-fr.z, 0., fr.x);
+          vec3 w = c + lado * p.x * 1.6 + fr * p.z * 1.6 + vec3(0., p.y, 0.);
+          vA = 1.; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`,
+      fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(.08, .07, .09), .85); }` });
+    const voo = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const b = i % 3; voo.set([b * 2.1 + (Math.random() - 0.5) * 0.08, b + Math.random() * 0.95, 70 + b * 25 + (Math.random() - 0.5) * 6, (b % 2 ? 1 : -1) * (0.035 + b * 0.008)], i * 4); }
+    geo.setAttribute("voo", new T.InstancedBufferAttribute(voo, 4)); const im = new T.InstancedMesh(geo, m, N); im.frustumCulled = false; scene.add(im); }
   const clock = new T.Clock(); let tPrev = 0;
   function frame() {
     const t = clock.getElapsedTime(); if (window.cidadePronta && !Q.has("pausa")) resolucao(t, t - tPrev); tPrev = t;
@@ -410,6 +431,8 @@
     cortaLonge();
     for (const f of ticks) f(t);
     for (const n of norens) n.m.rotation.x = Math.sin(t * 1.3 + n.ph) * 0.06 * (n.k || 1);
+    for (const b of balancam) { if (b.z0 == null) { b.z0 = b.g.rotation.z; b.x0 = b.g.rotation.x; } b.g.rotation.z = b.z0 + Math.sin(t * 1.1 + b.ph) * 0.07 * b.k; b.g.rotation.x = b.x0 + Math.sin(t * 0.8 + b.ph * 1.7) * 0.05 * b.k; }
+    uPassaros.value = t;
     // nada é desenhado enquanto carrega (a tela de abertura cobre tudo): desenhar no meio do carregamento obriga o
     // navegador a compilar e enviar tudo para a placa na hora, e a página para de responder
     if (window.cidadePronta) { if (M.dentro) renderer.render(M.dentro.scene, M.dentro.camera); else renderer.render(scene, camera); }

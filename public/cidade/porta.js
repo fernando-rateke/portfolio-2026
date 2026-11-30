@@ -1,5 +1,5 @@
-/* A porta: o torii do topo da escadaria é o fim do Ato 1. Dentro do vão dele aparece outro céu (o anoitecer acima
-   das nuvens, com luzes azuis e laranja); chegando lá, "Atravessar a porta" leva a câmera através do torii, o céu do
+/* A porta: o torii do topo da escadaria é o fim do Ato 1. Dentro do vão dele há um papel washi aceso por trás
+   (montanhas em aguada e um sol vermelho, como uma pintura sumi-e); chegando lá, "Atravessar a porta" leva a câmera através do torii, o céu do
    outro lado toma a tela e a página do Pavilhão (Ato 2) abre já nesse céu. A página do Pavilhão começa a ser baixada
    assim que se chega à porta, para a passagem não esperar. */
 (() => {
@@ -19,19 +19,20 @@
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * n(p); p *= 2.03; a *= .5; } return s; }
         void main(){ vec2 u = vU; float y = u.y;
-          // o outro lado: noite funda e estrelada, com uma luz dourada morna nascendo no horizonte
-          vec3 c = mix(vec3(1., .86, .58), vec3(.2, .22, .5), smoothstep(.06, .46, y)); c = mix(c, vec3(.03, .05, .14), smoothstep(.34, .95, y));
-          float faixa = exp(-pow((u.x - .5 + (y - .5) * .5) * 4.5, 2.)) * smoothstep(.2, .7, y) * .22; c += vec3(.55, .6, 1.) * faixa * fbm(u * vec2(8., 14.));
-          float st = step(.992, h(floor(u * vec2(260., 320.)))) * smoothstep(.22, .6, y) * (.55 + .45 * sin(uT * 2.4 + u.x * 60. + u.y * 30.));
-          float st2 = step(.9985, h(floor(u * vec2(90., 110.)) + 3.)) * smoothstep(.3, .7, y);
-          c += st * vec3(.95, .95, 1.) + st2 * vec3(1., .95, .8) * 1.6;
-          float nv = fbm(vec2(u.x * 4. + uT * .02, y * 7.)); c = mix(c, vec3(1., .9, .72), smoothstep(.5, .8, nv) * (1. - smoothstep(.02, .2, y)) * .7);
-          float e = min(min(u.x, 1. - u.x), min(u.y, 1. - u.y)); float rim = 1. - smoothstep(0., .05, e);
-          c += rim * vec3(1., .92, .7) * (.75 + .25 * sin(uT * 1.6));
+          // o outro lado é um papel washi aceso por trás: fibras, a luz morna no meio, montanhas em aguada e um sol vermelho
+          vec3 papel = vec3(.93, .87, .76); float fib = n(u * vec2(90., 9.)) * .5 + n(u * vec2(14., 60.) + 3.) * .3 + n(u * 220.) * .2;
+          float luz = 1. - smoothstep(.0, .75, length((u - vec2(.5, .6)) * vec2(1.15, 1.)));
+          vec3 c = papel * (.72 + .42 * luz * (1. + .04 * sin(uT * .9))) * (.93 + .1 * fib);
+          float m1 = smoothstep(.006, -.006, y - (.3 + .08 * sin(u.x * 5.4 + 1.) + .05 * sin(u.x * 13.7))) * (.55 + .45 * smoothstep(.0, .3, y));
+          float m2 = smoothstep(.008, -.008, y - (.18 + .06 * sin(u.x * 7.9 + 4.) + .03 * sin(u.x * 21.)));
+          c = mix(c, vec3(.55, .52, .5) * (.75 + .25 * fib), m1 * .45); c = mix(c, vec3(.3, .29, .3) * (.8 + .2 * fib), m2 * .6);
+          float nevoa = smoothstep(.12, .3, y) * smoothstep(.42, .3, y) * fbm(vec2(u.x * 3. + uT * .03, y * 9.)); c = mix(c, papel * .95, nevoa * .5);
+          float sol = 1. - smoothstep(.068, .074, length((u - vec2(.68, .74)) * vec2(1., 1.18))); c = mix(c, vec3(.78, .2, .12) * (.9 + .1 * fib), sol * .9);
+          float e = min(min(u.x, 1. - u.x), min(u.y, 1. - u.y)); float rim = 1. - smoothstep(0., .035, e); c *= 1. - rim * .35;
           gl_FragColor = vec4(c, uA * (0.92 + rim * .08)); }` });
     const vao = new T.Mesh(new T.PlaneGeometry(3.7, 4.35), ceu); vao.position.set(P.x, P.y + 2.18, P.z - 0.06); vao.renderOrder = 2; scene.add(vao);
-    // um pouco de luz do outro lado, no chão em volta
-    if (M.luzFonte) M.luzFonte(V3(P.x, P.y + 1.6, P.z + 0.8), "#ffb27a", 1.2, 9);
+    // um pouco de luz do outro lado, no chão em volta (morna, de papel aceso)
+    if (M.luzFonte) M.luzFonte(V3(P.x, P.y + 1.6, P.z + 0.8), "#ffd9a8", 1.0, 9);
 
     // o botão de atravessar, só quando se está na porta
     const css = document.createElement("style");

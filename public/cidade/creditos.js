@@ -19,7 +19,6 @@
       { t: "Equipe do AcousticBuild", k: "音", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
       { t: "Iniciação Científica em Matemática", k: "研究", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
       { t: "Amigos", k: "友", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
-      { t: "Arte do jogo Nós", k: "絵", itens: [["", "Luana Lupi Vergara"]] },
       { t: "Modelos 3D e texturas", k: "", itens: [["", "Poly Haven (CC0)"]] },
     ];
 

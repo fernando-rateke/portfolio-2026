@@ -809,7 +809,6 @@
     { t: "Equipe do AcousticBuild", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
     { t: "Amigos", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
-    { t: "Arte do jogo Nós", itens: [["", "Luana Lupi Vergara"]] },
     { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)", "experimentos: JaysonStauffer, KimTsyhanovskyi, topfrank2013, glowbox3d, Smoggybeard, eugen_vahrushin, TiSzma, SfDragonDojo, maxdragon, Proframe_Studios, ChubbyPanda (CC BY)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
   ];
   const cred = document.getElementById("cred");

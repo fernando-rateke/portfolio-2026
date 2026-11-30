@@ -90,7 +90,7 @@
           const s2 = Math.min((w - 60) / img.width, (ih - 50) / img.height); c.drawImage(img, (w - img.width * s2) / 2, (ih - img.height * s2) / 2, img.width * s2, img.height * s2); c.restore(); }
       else { const g = c.createLinearGradient(0, 0, w, ih); g.addColorStop(0, cor); g.addColorStop(1, "#0d1426"); c.fillStyle = g; c.fillRect(0, 0, w, ih);
         c.strokeStyle = "rgba(255,255,255,.14)"; c.lineWidth = 2; for (let x = 40; x < w; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, ih); c.stroke(); } for (let y = 40; y < ih; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-        c.fillStyle = "#ffffff"; c.font = "800 210px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(mat.sigla || "", w / 2, ih * 0.44); c.font = "600 40px Archivo, sans-serif"; c.fillText("imagem em breve", w / 2, ih * 0.78); c.textAlign = "left"; }
+        c.fillStyle = "#ffffff"; c.font = "800 210px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(mat.sigla || "", w / 2, ih * 0.44); c.font = "600 40px Archivo, sans-serif"; c.fillText(mat.nome || "", w / 2, ih * 0.78); c.textAlign = "left"; }
       c.fillStyle = "#ffffff"; c.fillRect(0, ih, w, h - ih); c.fillStyle = cor; c.fillRect(0, ih, w, 12);
       c.textBaseline = "alphabetic"; c.fillStyle = cor; c.font = "700 30px Archivo, sans-serif"; c.fillText(`${(mat.nome || "").toUpperCase()} · ATIVIDADE ${j + 1}`, 50, ih + 66);
       let fs = 66; c.font = `800 ${fs}px Archivo, sans-serif`; let ls = quebrar(c, at.titulo || "", w - 100); while (ls.length > 2 && fs > 36) { fs -= 4; c.font = `800 ${fs}px Archivo, sans-serif`; ls = quebrar(c, at.titulo || "", w - 100); }
@@ -344,15 +344,18 @@
       painel.querySelector(".vidro").innerHTML = `<button class="x" type="button" aria-label="Fechar">×</button>
         <div class="cab"><span>06 · Pavilhão SESI SENAI</span><h2>Iniciação Científica em Matemática</h2><p class="sub">Colégio SESI de Florianópolis</p></div>
         <div class="corpo"><h4>O que a Iniciação significou para mim</h4>${ps(IC.ic) || vazio}<h4>O que aprendi com o professor Wagner</h4>${IC.wagner ? `<p>${esc(IC.wagner)}</p>` : vazio}<h4>A equipe</h4>${ps(IC.equipe) || vazio}</div>`; }
-    else { const sec = (t, v) => (v ? `<h4>${t}</h4><p>${esc(v)}</p>` : ""); // só aparece o que tem conteúdo
-      const lista = (t, v) => (v && v.length ? `<h4>${t}</h4><ul class="obj">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+    else { // todas as atividades no mesmo formato, o do enunciado: contexto, aprendizagens, competências e importância
+      const txt = (v) => (v ? `<p>${esc(v)}</p>` : vazio);
       const comp = (at.competencias || []).map(([c, d]) => `<li><b>${esc(c)}</b>${esc(d)}</li>`).join("");
-      const links = (at.links || []).map(([n, u]) => `<a href="${esc(/^https?:\/\//.test(u) ? u : "#")}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
+      const links = (at.links || []).map(([n, u]) => `<a href="${esc(/^(https?:\/\/|\/)/.test(u) ? u : "#")}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
       painel.querySelector(".vidro").innerHTML = `<button class="x" type="button" aria-label="Fechar">×</button>
         <div class="cab"><span>${String(a.k + 1).padStart(2, "0")} · ${esc(a.mat.nome)} · atividade ${a.j + 1} de 2</span><h2>${esc(at.titulo)}</h2>${at.subtitulo ? `<p class="sub">${esc(at.subtitulo)}</p>` : ""}</div>
-        <div class="corpo">${at.imagem ? `<img src="${esc(at.imagem)}" alt="">` : ""}${sec("A proposta", at.proposta)}${sec("Como foi", at.comoFoi)}${sec("Sobre o projeto", at.contexto)}${sec("O que aprendi", at.aprendizagens)}${sec("Por que é importante", at.importancia)}
-        ${lista(esc(at.listaTitulo || "Objetivos"), at.objetivos)}${comp ? `<h4>Competências</h4><ul>${comp}</ul>` : ""}${links ? `<div class="links">${links}</div>` : ""}${at.creditos ? `<p class="cred">${esc(at.creditos)}</p>` : ""}
-        ${!at.proposta && !at.contexto && !at.aprendizagens && !comp && !links ? vazio : ""}</div>`; }
+        <div class="corpo">${at.imagem ? `<img src="${esc(at.imagem)}" alt="">` : ""}
+        <section class="sec"><h4><i>1</i>Contexto em que foi realizada</h4>${txt(at.contexto)}</section>
+        <section class="sec"><h4><i>2</i>Aprendizagens desenvolvidas</h4>${txt(at.aprendizagens)}</section>
+        <section class="sec"><h4><i>3</i>Competências mobilizadas</h4>${comp ? `<ul class="comp">${comp}</ul>` : vazio}</section>
+        <section class="sec"><h4><i>4</i>Importância na minha formação</h4>${txt(at.importancia)}</section>
+        ${links ? `<div class="links">${links}</div>` : ""}${at.creditos ? `<p class="cred">${esc(at.creditos)}</p>` : ""}</div>`; }
     painel.querySelector(".x").onclick = fechar; painel.classList.add("on"); painel.setAttribute("aria-hidden", "false"); setTimeout(() => painel.querySelector(".x").focus({ preventScroll: true }), 50); }
   function fechar() { if (!aberto) return; aberto = null; painel.classList.remove("on"); painel.setAttribute("aria-hidden", "true"); }
   painel.addEventListener("click", (e) => { if (e.target === painel) fechar(); });

@@ -27,13 +27,14 @@
     ["trem/febic-amigos.jpg", "XI FEBIC · Joinville", "Fim de feira", "Medalhas, troféus e amigos de outro país no encerramento da XI FEBIC."],
   ].map(([img, s, t, r]) => ({ img, s, t, r })) };
   const CERTIFICADOS = { id: "certificados", name: "Certificados", desc: "Feiras e Iniciação Científica", acts: [
-    ["Infomatrix 2025", "Credencial para a MILSET Expo 2026, em Fortaleza", "AcousticBuild"],
+    ["Iniciação Científica 2025", "Declaração do Programa de Iniciação Científica da rede SESI de Santa Catarina: 180 horas, de fevereiro a novembro de 2025", "SESI SENAI · orientação do Prof. Dr. Wagner Santos", "certificados/iniciacao-2025.webp"],
+    ["XII Dual Science Fair 2025", "Participação na Dual International School, em Florianópolis, em 30 de agosto de 2025, com Maria Eduarda Tessari e Sara Rotenski Pereira", "AcousticBuild", "certificados/dual-2025.webp"],
+    ["Infomatrix Brasil 2025", "Finalista no Concurso Brasileiro de Projetos Científicos e Tecnológicos (SOLACYT), de 16 a 19 de setembro de 2025, em Florianópolis, e credencial para a MILSET Expo 2026, em Fortaleza", "AcousticBuild", "certificados/infomatrix-2025.webp"],
     ["XI FEBIC 2026", "2º lugar em Ciências Exatas e da Terra e credencial para a FoCiTeCu 2027, na Argentina", "AcousticBuild"],
-    ["FEBRACE 2026", "Participação na Feira Brasileira de Ciências e Engenharia", "AcousticBuild"],
-    ["DUAL International Fair 2025", "Participação", "AcousticBuild"],
+    ["24ª FEBRACE 2026", "Finalista na Feira Brasileira de Ciências e Engenharia (USP)", "AcousticBuild", "certificados/febrace-2026.webp"],
     ["DUAL International Fair 2026", "Participação", "AcousticBuild"],
-    ["Iniciação Científica", "Pesquisa das normas EN 12354 e do cálculo de ruído", "SESI SENAI"],
-  ].map(([t, s, p]) => ({ t, s, r: `${s}.\nProjeto: ${p}.` })) };
+    ["Programa GrandPrix 2026", "Certificado de participante da JA Brasil (Junior Achievement), 8 horas, em 25 de novembro de 2026", "JA Brasil", "certificados/grandprix-2026.webp"],
+  ].map(([t, s, p, img]) => ({ t, s, r: `${s}.\nProjeto: ${p}.`, img: img ? "/imagens/" + img : undefined })) };
   /* os agradecimentos são um texto só, inteiro, do jeito que o Fernando escreveu (vale-src/textos/agradecimentos.md).
      O mural, as lanternas e os bilhetes abrem o mesmo texto já rolado até o trecho de quem foi tocado (ANCORA). */
   const AGRADECIMENTOS = { id: "agradecimentos", name: "Agradecimentos", desc: "Quem veio junto", acts: [
@@ -393,8 +394,11 @@
           x.fillStyle = "#2a1c14"; let fs = 40; x.font = `700 ${fs}px ${M.JPS}`; while (x.measureText(c.t).width > w - 90 && fs > 22) x.font = `700 ${(fs -= 2)}px ${M.JPS}`; x.fillText(c.t, w / 2, 130);
           x.fillStyle = "#4a3a2e"; x.font = `18px ${M.JPS}`; const pal = c.s.split(" "); let lin = "", y = 180; for (const p of pal) { const t = lin ? lin + " " + p : p; if (x.measureText(t).width > w - 120) { x.fillText(lin, w / 2, y); y += 26; lin = p; } else lin = t; } if (lin) x.fillText(lin, w / 2, y);
           x.fillStyle = "#b5301b"; x.beginPath(); x.arc(w - 82, h - 78, 30, 0, 7); x.fill(); x.fillStyle = "#f4ead6"; x.font = `700 30px ${M.JP}`; x.textBaseline = "middle"; x.fillText("証", w - 82, h - 76); });
-        CERTIFICADOS.acts.forEach((c, i) => { const tex = folha(c); const m = new T.Mesh(new T.PlaneGeometry(1.0, 0.71), new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T.Color("#ffe8c8"), emissiveIntensity: 0.18, roughness: 0.85 }));
-          m.position.set(-1.1 + (i % 3) * 1.1, 2.06 - Math.floor(i / 3) * 0.86, 0.025); m.rotation.z = (((i * 7) % 5) - 2) * 0.006; m.receiveShadow = true; mural.add(m);
+        const NC = CERTIFICADOS.acts.length > 6 ? 4 : 3, FW = NC === 4 ? 0.8 : 1.0, FH = FW * 0.71, DX = FW + 0.06;
+        CERTIFICADOS.acts.forEach((c, i) => { let tex = folha(c); const mat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T.Color("#ffe8c8"), emissiveIntensity: 0.18, roughness: 0.85 });
+          if (c.img) new T.TextureLoader().load(c.img, (t2) => { t2.encoding = T.sRGBEncoding; t2.anisotropy = 8; mat.map = t2; mat.emissiveMap = t2; mat.needsUpdate = true; }); // a foto do certificado de verdade
+          const m = new T.Mesh(new T.PlaneGeometry(FW, FH), mat);
+          m.position.set(-DX * (NC - 1) / 2 + (i % NC) * DX, 2.06 - Math.floor(i / NC) * (FH + 0.16), 0.025); m.rotation.z = (((i * 7) % 5) - 2) * 0.006; m.receiveShadow = true; mural.add(m);
           marca(m, c.t, () => M.abrirAtividade("certificados", i)); });
         // ao lado das folhas, duas tábuas: quem orientou e quem fez o AcousticBuild junto (abrem os agradecimentos)
         pb(0.66, 1.86, 0.06, HK, 2.28, 1.63, -0.02); pb(0.08, 2.9, 0.12, MD, 2.64, 1.45, 0);

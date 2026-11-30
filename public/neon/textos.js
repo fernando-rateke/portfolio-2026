@@ -65,6 +65,10 @@ window.TEXTOS_NEON = {
    "Ao professor Wagner de Sousa Santos, da área de Matemática e orientador da Iniciação Científica, por sua contribuição fundamental para meu desenvolvimento. Durante esse período, tive a oportunidade de aprimorar habilidades que vão muito além do conhecimento técnico, como comunicação, oratória, apresentação em público, pensamento crítico, autonomia, criatividade, organização de ideias e capacidade de trabalhar em equipe. Além disso, seu incentivo e sua orientação me proporcionaram espaço para desenvolver habilidades técnicas, especialmente em programação, pesquisa científica, análise de dados, elaboração de artigos e desenvolvimento de soluções. Sou grato pela confiança, pelas oportunidades e por ter contribuído tanto para minha formação acadêmica e pessoal."
   ],
   [
+   "p",
+   "Aos professores Samuel Santini Fernandes e Willer Davy dos Santos Barros, do curso técnico, por tudo o que me ensinaram sobre desenvolvimento de sistemas."
+  ],
+  [
    "h",
    "À Iniciação Científica"
   ],

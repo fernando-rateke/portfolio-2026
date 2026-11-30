@@ -22,6 +22,8 @@ Agradeço a todos os professores que fizeram parte da minha trajetória escolar 
 
 Ao professor Wagner de Sousa Santos, da área de Matemática e orientador da Iniciação Científica, por sua contribuição fundamental para meu desenvolvimento. Durante esse período, tive a oportunidade de aprimorar habilidades que vão muito além do conhecimento técnico, como comunicação, oratória, apresentação em público, pensamento crítico, autonomia, criatividade, organização de ideias e capacidade de trabalhar em equipe. Além disso, seu incentivo e sua orientação me proporcionaram espaço para desenvolver habilidades técnicas, especialmente em programação, pesquisa científica, análise de dados, elaboração de artigos e desenvolvimento de soluções. Sou grato pela confiança, pelas oportunidades e por ter contribuído tanto para minha formação acadêmica e pessoal.
 
+Aos professores Samuel Santini Fernandes e Willer Davy dos Santos Barros, do curso técnico, por tudo o que me ensinaram sobre desenvolvimento de sistemas.
+
 ### À Iniciação Científica
 
 Agradeço a todos que fizeram parte da Iniciação Científica em Matemática do Colégio SESI de Florianópolis. Foi uma experiência que marcou profundamente minha trajetória, permitindo que eu participasse de uma pesquisa com aplicação prática e potencial de impacto na sociedade. Mais do que os conhecimentos adquiridos, esse período me proporcionou experiências que levarei comigo, desde o contato com a pesquisa científica até as viagens, apresentações e participações em feiras que ampliaram meus horizontes e me permitiram conhecer novas realidades.

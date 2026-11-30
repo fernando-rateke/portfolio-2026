@@ -32,6 +32,19 @@ Ato 2, o Pavilhão SESI SENAI (Sketchfab, CC BY 4.0):
 Logos do SESI e do SENAI (versão 2024): Wikimedia Commons, "SESI logo 2024.png" e "SENAI logo 2024.png", CC BY-SA 4.0.
   Comprimidos para a web. O céu, a praça, o tapete, os banners, as bandeiras, os cartazes e o vídeo da chegada
   (chegada.webm/mp4, gravado da própria cena) foram feitos em código.
+Os experimentos da feira (Sketchfab, CC BY 4.0), comprimidos para a web:
+- "6 Axis Industrial Robot Arm", de JaysonStauffer: https://sketchfab.com/3d-models/3ecc74c22c584b2b8295f17dedcdb89f
+- "Tesla Coil", de KimTsyhanovskyi: https://sketchfab.com/3d-models/13fd21edb4a94195889f9f90e2ed36ba
+- "Telescope", de topfrank2013: https://sketchfab.com/3d-models/7220b6283360440fbbf8ccff08e25a7f
+- "Animated Wind Turbine", de glowbox3d: https://sketchfab.com/3d-models/e0678e6615a74ed29c1376a591262159
+- "Solar System Model (Orrery)", de Smoggybeard: https://sketchfab.com/3d-models/ca0a6f6971a94fcc8d47421342dc6f40
+- "Microscope", de eugen_vahrushin: https://sketchfab.com/3d-models/9562226299a045bab13c3d66f8593208
+- "Dna Double Helix", de TiSzma: https://sketchfab.com/3d-models/6749915e7e1645a18b74a676d4f96eab
+- "Prusa 3D Printer", de SfDragonDojo: https://sketchfab.com/3d-models/2a15897d26c94941bc0132cf130169da
+- "Chemistry Glassware", de maxdragon: https://sketchfab.com/3d-models/b8594f7dc7e8442dbaaae7a11da4a962
+- "Desk Globe", de Proframe_Studios: https://sketchfab.com/3d-models/762984f66eb34f9e9b04959a755d190d
+- "Monstera Deliciosa Potted Mid-Century plant", de ChubbyPanda: https://sketchfab.com/3d-models/1ab9bf841df04c07b1819be596327629
+  Pedestais, bancada, gaiola, faíscas da bobina e plaquinhas feitos em código.
 
 Ato 3, o futuro (Sketchfab, CC BY 4.0), no nível do "Cyber City Orion" de Adrian Red (referência, nada copiado):
 - "Low Poly Night City Building Skyline", de 99.Miles: https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
@@ -40,4 +53,5 @@ Ato 3, o futuro (Sketchfab, CC BY 4.0), no nível do "Cyber City Orion" de Adria
 - "Japanese neon sign set (low poly for background)", de YD Visual: https://sketchfab.com/3d-models/japanese-neon-sign-set-low-poly-for-background-188e5d8dd2cb4f098871b5dd5f6fa990
   Comprimidos para a web. Feitos em código: os arranha-céus do cânion (janelas, faixas de néon, luzes de aviso), a
   passarela, o anel holográfico, os telões com os trabalhos do Fernando, o trânsito no ar, a névoa, a chuva, o piso
-  molhado e o pós-processamento (brilho, aberração de cor, vinheta e granulação).
+  molhado e o pós-processamento (brilho, aberração de cor, vinheta e granulação). O beco da cidade velha (casas,
+  janelas, lojas, riacho de esgoto, lanternas, letreiros, vapor) e a casa do fim também foram feitos em código.

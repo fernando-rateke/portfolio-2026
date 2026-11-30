@@ -145,12 +145,78 @@
     // a fachada: o nome do pavilhão em cima do portão, os logos e luzes
     { const f = new T.Mesh(new T.PlaneGeometry(11, 2.0), new T.MeshBasicMaterial({ map: banner("Pavilhão SESI SENAI"), toneMapped: false, color: new T.Color(1.15, 1.15, 1.15) })); f.position.set(0, 4.05, 0.08); scene.add(f);
       for (const x of [-6.6, 6.6]) { const p = new T.PointLight("#ffe2c0", 1.4, 14, 2); p.position.set(x, 3.5, 2.5); scene.add(p); } }
+    await exposicoes();
+  }
+  /* ---------- a feira de verdade: entre os estandes, mesas e pedestais com experimentos (modelos prontos do Sketchfab,
+     CC BY, ver CREDITOS.txt): braço robótico, bobina de Tesla soltando faíscas, telescópio, turbina eólica girando,
+     bancada de laboratório com microscópio, vidraria e impressora 3D, globo, sistema solar e o DNA suspenso
+     sobre o corredor. Cada um com a sua luz e uma plaquinha. ---------- */
+  const animar = [];
+  const carregarG = (u) => new Promise((ok) => loader.load(u, (g) => ok(g), undefined, () => ok(null)));
+  // põe o modelo com a altura pedida, apoiado em y0 e centrado em x, z
+  function assentar(o, alto, x, y0, z, ry = 0) { const b = new T.Box3().setFromObject(o), s = alto / Math.max(1e-6, b.max.y - b.min.y); o.scale.multiplyScalar(s);
+    o.rotation.y = ry; o.updateMatrixWorld(true); const b2 = new T.Box3().setFromObject(o), c = b2.getCenter(V3(0, 0, 0)); o.position.x += x - c.x; o.position.z += z - c.z; o.position.y += y0 - b2.min.y; scene.add(o); return o; }
+  const grafite = new T.MeshStandardMaterial({ color: "#232833", roughness: 0.45, metalness: 0.35 });
+  function pedestal(x, z, w, h, d, cor) { const p = new T.Mesh(new T.BoxGeometry(w, h, d), grafite); p.position.set(x, h / 2, z); scene.add(p);
+    const fita = new T.Mesh(new T.BoxGeometry(w + 0.01, 0.03, d + 0.01), new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(1.7) })); fita.position.set(x, h - 0.04, z); scene.add(fita); return h; }
+  function plaquinha(x, z, ry, titulo, sub, cor) { const t = tex(640, 260, (c, w, h) => { c.fillStyle = "#0d1322"; c.fillRect(0, 0, w, h); c.fillStyle = cor; c.fillRect(0, 0, 14, h);
+      c.fillStyle = "#ffffff"; c.font = "800 62px Archivo, sans-serif"; c.textBaseline = "alphabetic"; c.fillText(titulo, 46, 112, w - 80); c.fillStyle = "rgba(255,255,255,.72)"; c.font = "500 34px Archivo, sans-serif"; c.fillText(sub, 46, 178, w - 80); });
+    const g = new T.Group(); const haste = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 1.0, 8), grafite); haste.position.y = 0.5; g.add(haste);
+    const pl = new T.Mesh(new T.PlaneGeometry(0.56, 0.23), new T.MeshBasicMaterial({ map: t })); pl.position.y = 1.08; pl.rotation.x = -0.35; g.add(pl); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); }
+  function foco(x, z, alvo, cor = "#fff1dc", i = 2.2, ang = 0.5) { const l = new T.SpotLight(cor, i, 12, ang, 0.6, 1.3); l.position.set(x, 4.3, z); l.target.position.copy(alvo); scene.add(l, l.target); }
+  async function exposicoes() {
+    const nomes = ["robo", "tesla", "telescopio", "turbina", "microscopio", "vidraria", "impressora", "globo", "orrery", "dna", "planta"];
+    const G = Object.fromEntries(await Promise.all(nomes.map(async (n) => [n, await carregarG(`/pavilhao/feira/obj/${n}.glb`)])));
+    const cena = (n) => (G[n] ? G[n].scene : null);
+    const virado = (lado) => (lado < 0 ? Math.PI / 2 : -Math.PI / 2); // de frente para o corredor
+    // braço robótico (Técnico / SENAI): à esquerda, no vão entre Linguagens e Ciências Humanas, mexendo devagar
+    if (cena("robo")) { const h = pedestal(-5.4, -14, 1.3, 0.7, 1.3, LARANJA); const r = assentar(cena("robo"), 1.55, -5.4, h, -14, virado(-1)); const ry0 = r.rotation.y;
+      animar.push((t) => { r.rotation.y = ry0 + Math.sin(t * 0.6) * 0.6; }); plaquinha(-3.95, -12.9, Math.PI / 2 - 0.3, "Robótica industrial", "braço de 6 eixos · SENAI", LARANJA); foco(-3.6, -14, V3(-5.4, 1.4, -14), "#ffe9cf", 2.4); }
+    // bobina de Tesla numa gaiola, à esquerda entre Ciências Humanas e o Técnico, com faíscas
+    if (cena("tesla")) { const t2 = assentar(cena("tesla"), 2.3, -5.6, 0.02, -26); const topo = new T.Box3().setFromObject(t2).max.y;
+      const gaiola = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 2.7, 24, 6, true), new T.MeshStandardMaterial({ color: "#9aa3ad", wireframe: true, metalness: 0.8, roughness: 0.3 })); gaiola.position.set(-5.6, 1.35, -26); scene.add(gaiola);
+      const nf = 6, pts = new Float32Array(nf * 7 * 2 * 3), geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(pts, 3));
+      const raio = new T.LineSegments(geo, new T.LineBasicMaterial({ color: new T.Color(1.6, 1.3, 3.2), toneMapped: false, transparent: true })); scene.add(raio);
+      const brilho = new T.PointLight("#9a7bff", 0, 6, 2); brilho.position.set(-5.6, topo, -26); scene.add(brilho); let prox = 0;
+      animar.push((t) => { if (t < prox) return; prox = t + 0.06 + Math.random() * 0.12; const on = Math.random() < 0.7; raio.visible = on; brilho.intensity = on ? 1.5 + Math.random() * 1.5 : 0; if (!on) return; let k = 0;
+        for (let f = 0; f < nf; f++) { let x = -5.6, y = topo - 0.1, z = -26; const a = Math.random() * Math.PI * 2, el = (Math.random() - 0.3) * 1.2, L = 0.85 + Math.random() * 0.2;
+          for (let s = 0; s < 7; s++) { const u = (s + 1) / 7; const nx = -5.6 + Math.cos(a) * L * u + (Math.random() - 0.5) * 0.12, ny = topo - 0.1 + el * u * 0.6 + (Math.random() - 0.5) * 0.12, nz = -26 + Math.sin(a) * L * u + (Math.random() - 0.5) * 0.12;
+            pts.set([x, y, z, nx, ny, nz], k); k += 6; x = nx; y = ny; z = nz; } }
+        geo.attributes.position.needsUpdate = true; });
+      plaquinha(-4.0, -24.9, Math.PI / 2 - 0.3, "Bobina de Tesla", "alta tensão e ressonância", AZUL); foco(-3.6, -26, V3(-5.6, 1.2, -26), "#cfd8ff", 1.6); }
+    // telescópio, à direita entre Matemática e Ciências da Natureza, apontado para o teto
+    if (cena("telescopio")) { pedestal(5.7, -20, 1.4, 0.12, 1.4, AZUL); assentar(cena("telescopio"), 1.85, 5.7, 0.12, -20, virado(1) + 0.6);
+      plaquinha(4.1, -18.9, -Math.PI / 2 + 0.3, "Telescópio refletor", "astronomia · Ciências da Natureza", VERDE); foco(3.6, -20, V3(5.7, 1.0, -20), "#fff1dc", 2.0); }
+    // a turbina eólica na entrada, à direita, girando com uma plaquinha de energia
+    if (G.turbina) { const tb = assentar(G.turbina.scene, 3.1, 5.6, 0.02, -5.2, virado(1)); if (G.turbina.animations.length) { const mx2 = new T.AnimationMixer(tb); for (const c of G.turbina.animations) mx2.clipAction(c).play(); animar.push((t, dt) => mx2.update(dt)); }
+      plaquinha(4.0, -4.2, -Math.PI / 2 + 0.3, "Energia eólica", "do vento para a tomada", VERDE); foco(3.7, -5.2, V3(5.6, 1.6, -5.2), "#fff1dc", 1.8, 0.6); }
+    // a bancada de laboratório à direita, entre o Técnico e a Iniciação: microscópio, vidraria e impressora 3D
+    { const bx = 5.8, bz = -34.2; const tampo = new T.Mesh(new T.BoxGeometry(1.1, 0.06, 3.0), new T.MeshStandardMaterial({ color: "#e9ecef", roughness: 0.35 })); tampo.position.set(bx, 0.92, bz); scene.add(tampo);
+      const base = new T.Mesh(new T.BoxGeometry(1.0, 0.89, 2.9), grafite); base.position.set(bx, 0.445, bz); scene.add(base);
+      const fita = new T.Mesh(new T.BoxGeometry(0.01, 0.03, 2.9), new T.MeshBasicMaterial({ color: new T.Color(VERDE).multiplyScalar(1.7) })); fita.position.set(bx - 0.51, 0.86, bz); scene.add(fita);
+      if (cena("microscopio")) assentar(cena("microscopio"), 0.42, bx, 0.95, bz - 0.9, virado(1));
+      if (cena("vidraria")) { const vd = assentar(cena("vidraria"), 0.26, bx, 0.95, bz + 0.05, virado(1)); vd.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.emissive = new T.Color(VERDE); o.material.emissiveIntensity = 0.45; } }); }
+      if (cena("impressora")) assentar(cena("impressora"), 0.5, bx, 0.95, bz + 0.95, virado(1));
+      plaquinha(4.55, -32.4, -Math.PI / 2 + 0.3, "Laboratório", "microscopia, química e impressão 3D", VERDE); foco(4.0, bz, V3(bx, 0.95, bz), "#fff6e8", 2.0, 0.6); }
+    // o globo na entrada, à esquerda, girando devagar (Ciências Humanas)
+    if (cena("globo")) { const h = pedestal(-5.4, -2.4, 0.9, 0.85, 0.9, VERDE); const gl = assentar(cena("globo"), 0.75, -5.4, h, -2.4, 0); const ry = gl.rotation.y; animar.push((t) => { gl.rotation.y = ry + t * 0.2; });
+      plaquinha(-4.2, -3.4, Math.PI / 2 - 0.3, "Globo terrestre", "geografia · Ciências Humanas", VERDE); foco(-3.7, -2.4, V3(-5.4, 1.1, -2.4), "#fff1dc", 1.4, 0.55); }
+    // o sistema solar girando ao lado da Iniciação Científica
+    if (cena("orrery")) { const h = pedestal(4.6, -41.4, 1.0, 0.95, 1.0, AZUL); const o = assentar(cena("orrery"), 0.75, 4.6, h, -41.4); const ry = o.rotation.y; animar.push((t) => { o.rotation.y = ry + t * 0.15; });
+      plaquinha(3.6, -39.9, -Math.PI / 2 + 0.5, "Sistema solar", "modelo mecânico (planetário)", AZUL); foco(3.4, -41.4, V3(4.6, 1.2, -41.4), "#fff1dc", 1.6); }
+    // o DNA suspenso sobre o corredor, girando devagar
+    if (cena("dna")) { const d = cena("dna"); const b = new T.Box3().setFromObject(d), L = b.max.z - b.min.z, s = 5.4 / L; d.scale.multiplyScalar(s); d.updateMatrixWorld(true);
+      const piv = new T.Group(); const c = new T.Box3().setFromObject(d).getCenter(V3(0, 0, 0)); d.position.sub(c); piv.add(d); piv.position.set(0, 4.05, -9.1); scene.add(piv);
+      d.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new T.Color("#5f8cff"); o.material.emissiveIntensity = 0.35; } });
+      animar.push((t) => { piv.rotation.z = t * 0.25; }); }
+    // plantas nos cantos dos estandes, para a feira não ficar só de cenário
+    if (cena("planta")) { const base = cena("planta"); for (const [x, z] of [[-6.7, -0.9], [4.1, -9.6], [-4.1, -15.6], [4.1, -21.6], [-4.1, -27.6], [4.1, -30.6], [-2.3, -38.6], [2.3, -38.6]]) assentar(base.clone(true), 1.05, x, 0, z, rnd() * 6); }
   }
   async function estande(modelo, mat, k) {
     if (!modelo) return; const E = ESTANDES[k], cor = CORES[k], g = modelo.clone(true);
     g.traverse((o) => { if (!o.isMesh) return; const n = o.material.name;
       if (/Text00|web_panel|panel_poster|rack_shelves/.test(n)) { o.visible = false; return; }
-      if (/white_contruction|Floor_red|backwall_image|MH_lamp|led_strip/.test(n)) { const m = o.material.clone(); if (m.map) m.map = recolorir(m.map, cor); if (m.emissiveMap) m.emissiveMap = recolorir(m.emissiveMap, cor); if (/Floor_red/.test(n)) { m.map = null; m.emissiveMap = null; m.color = new T.Color(cor).multiplyScalar(0.55); m.roughness = 0.95; } o.material = m; }
+      if (/white_contruction|Floor_red|backwall_image|MH_lamp|led_strip/.test(n)) { const m = o.material.clone(); if (/white_contruction/.test(n)) m.color = new T.Color(cor).lerp(new T.Color("#141a28"), 0.42); if (m.map) m.map = recolorir(m.map, cor); if (m.emissiveMap) m.emissiveMap = recolorir(m.emissiveMap, cor); if (/Floor_red/.test(n)) { m.map = null; m.emissiveMap = null; m.color = new T.Color(cor).multiplyScalar(0.55); m.roughness = 0.95; } o.material = m; }
       if (n === "material") o.userData.tela = true; });
     const x = E.lado * EST_X; g.scale.setScalar(EST_S); g.position.set(x, 0, E.z); g.rotation.y = -E.lado * Math.PI / 2; scene.add(g);
     const st = { mat, k, E, cor, quadros: [], grupo: g }; paradas[k] = st; mat.cor = cor;
@@ -221,6 +287,7 @@
       if (u >= 1) { const f = mov.fim; mov = null; modo = "sala"; f(); } aplicar(cam); }
     else if (modo === "sala" && aqui >= 0) { const p = pose(aqui), k = 1 - Math.exp(-dt * 3); cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.06 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.04 - cam.pitch) * k; aplicar(cam); }
     U.uT.value = t;
+    for (const f of animar) f(t, dt);
     rotulos();
   }
 

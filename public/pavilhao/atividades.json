@@ -11,8 +11,8 @@
      "titulo": "Secos e Molhados: o jogo Nós",
      "subtitulo": "Linguagens · narrativa interativa",
      "imagem": "/vale/nos/capa.jpg",
-     "contexto": "Cartão-atividade avaliativo de Linguagens e Técnico sobre o primeiro álbum dos Secos & Molhados (1973) e o documentário Primavera nos Dentes: criar uma web-narrativa investigativa com 3 personagens, 3 pontos de partida, 3 caminhos e 3 finais, usando as letras como pistas e a ditadura militar como cenário. Era para ser um jogo tranquilo, mas conversei com a professora e transformei em um grande projeto, criado com a Luana Lupi Vergara: o jogo Nós. Liam desperta dentro de uma casa construída pelo próprio coma, sem saber o que aconteceu na noite do incêndio. A abertura já é jogável, sobre um roteiro completo de seis capítulos e quatro finais.",
-     "aprendizagens": "Escrever uma narrativa não linear, em que as escolhas mudam o caminho e o final. Usar letras de música como pistas e ler um álbum dentro do seu contexto histórico. Transformar um roteiro em um jogo de verdade, programado em TypeScript e Canvas, dividindo a criação com a Luana, que fez a arte.",
+     "contexto": "Cartão-atividade avaliativo de Linguagens e Técnico sobre o primeiro álbum dos Secos & Molhados (1973) e o documentário Primavera nos Dentes: criar uma web-narrativa investigativa com 3 personagens, 3 pontos de partida, 3 caminhos e 3 finais, usando as letras como pistas e a ditadura militar como cenário. Era para ser um jogo tranquilo, mas conversei com a professora e transformei em um grande projeto: o jogo Nós. Liam desperta dentro de uma casa construída pelo próprio coma, sem saber o que aconteceu na noite do incêndio. A abertura já é jogável, sobre um roteiro completo de seis capítulos e quatro finais.",
+     "aprendizagens": "Escrever uma narrativa não linear, em que as escolhas mudam o caminho e o final. Usar letras de música como pistas e ler um álbum dentro do seu contexto histórico. Transformar um roteiro em um jogo de verdade, programado em TypeScript e Canvas.",
      "importancia": "Foi o primeiro projeto em que juntei literatura, história e programação num produto meu, e é o começo do caminho que quero seguir: criar jogos. Mostrou que uma atividade da escola pode virar um projeto de verdade, com roteiro, arte e público.",
      "competencias": [],
      "links": [
@@ -24,8 +24,7 @@
        "Ler o roteiro",
        "https://github.com/Rateke/NOS"
       ]
-     ],
-     "creditos": "Arte: Luana Lupi Vergara"
+     ]
     },
     {
      "titulo": "Haketemodu",

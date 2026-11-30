@@ -67,7 +67,19 @@
   /* a música (Close in the Distance, instrumental): o mesmo botão de som da cidade, no alto à direita */
   #som { position: fixed; z-index: 6; right: 22px; top: 22px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(233,243,255,.45); background: rgba(6,10,16,.35); color: var(--tinta); cursor: pointer; display: grid; place-items: center; transition: background .2s; }
   #som:hover, #som:focus-visible { background: rgba(233,243,255,.18); outline: none; } #som svg { width: 20px; height: 20px; } #som[aria-pressed="false"] .onda { opacity: 0; }
-  body.limpo #som, body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }
+  /* o mapa: o botão embaixo à direita e os selos de néon de cada lugar, vistos de cima */
+  #mapa { position: fixed; z-index: 6; right: 22px; bottom: 26px; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border: 1px solid rgba(233,243,255,.45); border-radius: 2px; background: rgba(6,10,16,.45); color: var(--tinta); font: 700 14px "Archivo", sans-serif; letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #mapa:hover, #mapa:focus-visible { background: var(--tinta); color: #060412; outline: none; } #mapa svg { width: 20px; height: 20px; } #mapa kbd { font: 11px "Geist Mono", monospace; opacity: .6; border: 1px solid currentColor; border-radius: 3px; padding: 0 5px; }
+  #marcas { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  .marca { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--tinta); opacity: 0; visibility: hidden; transition: opacity .4s; pointer-events: auto; }
+  .marca.on { opacity: 1; visibility: visible; }
+  .marca i { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 8px; box-sizing: border-box; font: 800 20px "Noto Sans JP", sans-serif; font-style: normal; color: var(--cor); border: 2px solid var(--cor); border-radius: 4px; background: rgba(4,8,14,.7);
+    box-shadow: 0 0 18px var(--cor), inset 0 0 12px color-mix(in srgb, var(--cor) 40%, transparent); animation: pulsa 2.4s ease-in-out infinite; }
+  .marca span { font: 700 14px "Archivo", sans-serif; letter-spacing: .04em; padding: 4px 10px; background: rgba(4,8,14,.75); border-left: 2px solid var(--cor); white-space: nowrap; }
+  .marca:hover i, .marca:focus-visible i { background: var(--cor); color: #060412; } .marca:focus-visible { outline: none; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 30px var(--cor), inset 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); } }
+  body.no-mapa #ler, body.creditos #mapa { opacity: 0 !important; pointer-events: none !important; }
+  body.limpo #mapa, body.limpo #som, body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }
   @media (prefers-reduced-motion: reduce) { #texto { transition: opacity .2s; } }
 </style>
 </head>
@@ -79,6 +91,8 @@
 <aside id="texto" role="dialog" aria-hidden="true"></aside>
 <div id="cred" aria-hidden="true"></div>
 <div id="entrada" aria-hidden="true"></div>
+<div id="marcas"></div>
+<button id="mapa" type="button" title="Ver a cidade de cima (tecla M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Mapa</span><kbd>M</kbd></button>
 <button id="som" type="button" aria-pressed="false" aria-label="Música" title="Ligar a música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path class="onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 <script src="/vale/three.min.js"></script>
 <script src="/vale/gltf.js"></script>

@@ -84,6 +84,11 @@ Não inventar nada: o que não veio dele fica em branco.
   luzes vermelhas piscando, skyline pronto ao fundo (99.Miles), chuva que acompanha a câmera.
 - Paradas: **O futuro** (atrás do carro, hologramas 2027 · Estados Unidos · Jogos), **Agradecimentos** (o letreiro
   "OBRIGADO" numa fachada) e **Créditos** (a câmera sobe olhando o anel e o céu). Textos completos em "Ler o texto".
+- Refeito em 30/11, pelo pedido do Fernando: **sem spoiler na chegada** (só a cidade; cada lugar acende quando se
+  chega nele), um **mapa** como o do Ato 1 (botão "Mapa" ou tecla M: a câmera sobe acima do cânion e mostra um selo de
+  néon por lugar), o **controle pelo celular** com "Abrir o mapa" e os lugares, e **mais coisas se mexendo**: os textos do
+  futuro passam como faixas puxadas por carros voadores (desaceleram na frente da câmera para dar tempo de ler), um trem
+  suspenso, drones, holofotes varrendo o céu, o OBRIGADO acendendo como néon velho e a faixa de nomes correndo.
 
 ## Como fica leve
 

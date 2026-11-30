@@ -159,13 +159,13 @@
       const circulos = (cor) => { for (let i = 0; i < 7; i++) { c.strokeStyle = cor; c.globalAlpha = 0.25 + i * 0.08; c.lineWidth = 3; c.beginPath(); c.arc(W * 0.42, H * 0.38, 20 + i * 18, 0, 7); c.stroke(); } c.globalAlpha = 1; };
       cartaz(0, () => { foto(nos); titulo("NÓS", "um jogo de Fernando Rateke", "#ff4f9a"); });
       cartaz(1, () => { foto(hd); titulo("HOLLOW DEPTHS", "game design e matemática", "#46e8ff"); });
-      cartaz(2, () => { grad("#05202a", "#0a5a6a"); circulos("#46e8ff"); kata("未来", "#46e8ff"); titulo("2027", "transição e preparação", "#46e8ff"); });
-      cartaz(3, () => { grad("#2a0518", "#7a0f45"); c.fillStyle = "#ff4f9a"; for (let i = 0; i < 9; i++) c.fillRect(20, 30 + i * 26, 60 + i * 18, 10); kata("夢", "#ffd0e6"); titulo("ESTADOS UNIDOS", "universidade", "#ff4f9a"); });
-      cartaz(4, () => { grad("#1a1500", "#6a5200"); circulos("#ffe14a"); kata("ゲーム", "#ffe14a"); titulo("JOGOS", "a carreira", "#ffe14a"); });
+      cartaz(2, () => { grad("#05202a", "#0a5a6a"); circulos("#46e8ff"); kata("未来", "#46e8ff"); titulo("NEO", "transporte aéreo", "#46e8ff"); });
+      cartaz(3, () => { grad("#2a0518", "#7a0f45"); c.fillStyle = "#ff4f9a"; for (let i = 0; i < 9; i++) c.fillRect(20, 30 + i * 26, 60 + i * 18, 10); kata("夜", "#ffd0e6"); titulo("HOLO", "telas que flutuam", "#ff4f9a"); });
+      cartaz(4, () => { grad("#1a1500", "#6a5200"); circulos("#ffe14a"); kata("電気", "#ffe14a"); titulo("DATA", "a rede da cidade", "#ffe14a"); });
       cartaz(5, () => { grad("#001a12", "#00664a"); c.fillStyle = "#3dffb0"; c.font = "800 120px Archivo, sans-serif"; c.fillText("R", 40, 200); kata("ラテケ", "#3dffb0"); titulo("RATEKE", "portfólio · 3º ano", "#3dffb0"); });
       cartaz(6, () => { grad("#0a0a24", "#2b2a8a"); c.strokeStyle = "#8a8cff"; c.lineWidth = 4; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(0, 40 + i * 22); c.lineTo(W, 20 + i * 26 + Math.sin(i) * 20); c.stroke(); } titulo("ACOUSTICBUILD", "desenvolvimento web", "#8a8cff"); });
       cartaz(7, () => { grad("#1a0a00", "#7a3200"); circulos("#ff8a3a"); titulo("HACKATHON", "técnico", "#ff8a3a"); });
-      cartaz(8, () => { grad("#001018", "#004a6a"); c.fillStyle = "#46e8ff"; c.font = "800 70px 'Noto Sans JP', sans-serif"; c.fillText("感謝", 30, 150); titulo("OBRIGADO", "a quem veio junto", "#46e8ff"); });
+      cartaz(8, () => { grad("#001018", "#004a6a"); c.fillStyle = "#46e8ff"; c.font = "800 70px 'Noto Sans JP', sans-serif"; c.fillText("雨", 30, 150); titulo("SETOR 27", "bem-vindo", "#46e8ff"); });
       cartaz(9, () => { grad("#160020", "#5a0a7a"); kata("学校", "#e0a0ff"); c.fillStyle = "#e0a0ff"; c.font = "800 52px Archivo, sans-serif"; c.fillText("SESI", 24, 120); c.fillText("SENAI", 24, 176); titulo("FLORIANÓPOLIS", "colégio SESI", "#e0a0ff"); });
       cartaz(10, () => { grad("#00140a", "#005a2a"); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(61,255,176,${0.2 + (i % 5) * 0.15})`; c.fillRect((i * 53) % W, (i * 97) % (H - 100), 30, 6); } titulo("INICIAÇÃO", "científica em matemática", "#3dffb0"); });
       cartaz(11, () => { grad("#200010", "#600030"); c.fillStyle = "#ff4f9a"; c.font = "800 90px Archivo, sans-serif"; c.fillText("◢◤", 40, 200); kata("夜", "#ff4f9a"); titulo("NEON", "o futuro é agora", "#ff4f9a"); });
@@ -198,10 +198,10 @@
     return g; }
 
   /* ---------- letreiros e hologramas: texto com brilho desenhado no canvas, linhas de varredura e falhas ---------- */
-  const holoMat = (map, k = 1) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { map: { value: map }, uT: U.uT, uA: { value: k }, uS: { value: rnd() * 10 } },
+  const holoMat = (map, k = 1) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { map: { value: map }, uT: U.uT, uA: { value: k }, uS: { value: rnd() * 10 }, uR: { value: 0 } },
     vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `uniform sampler2D map; uniform float uT, uA, uS; varying vec2 vU; float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
-      void main(){ float g = step(.988, h(floor(uT * 7. + uS))); vec2 u = vU + vec2(g * (h(floor(vU.y * 30.) + uT) - .5) * .03, 0.);
+    fragmentShader: `uniform sampler2D map; uniform float uT, uA, uS, uR; varying vec2 vU; float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
+      void main(){ float g = step(.988, h(floor(uT * 7. + uS))); vec2 u = vU + vec2(g * (h(floor(vU.y * 30.) + uT) - .5) * .03, 0.); u.x = uR > 0. ? fract(u.x + uT * uR) : u.x;
         vec4 c = texture2D(map, u); float sl = .86 + .14 * sin(vU.y * 300. - uT * 3.); float fl = .94 + .06 * sin(uT * 11. + uS) - g * .35;
         gl_FragColor = vec4(c.rgb * c.a * sl * fl * uA * .95, 1.); }` });
   const claro = (c) => "#" + new T.Color(c).lerp(new T.Color("#ffffff"), 0.55).getHexString();
@@ -259,6 +259,43 @@
     for (let i = 0; i < N; i++) { const faixa = i % 7; const x = [-26, -20, 24, 30, -60, 58, 0][faixa] + (rnd() - 0.5) * 3, y = [14, 28, 18, 34, 40, 22, 52][faixa] + (rnd() - 0.5) * 4; via.set([x, y, rnd() * 520, (faixa % 2 ? 1 : -1) * (14 + rnd() * 10)], i * 4); }
     geo.setAttribute("via", new T.InstancedBufferAttribute(via, 4)); transito = new T.InstancedMesh(geo, m, N); transito.frustumCulled = false; scene.add(transito); }
 
+  /* ---------- o trem suspenso: corre ao longo do cânion, num trilho entre a passarela e os prédios ---------- */
+  let trem = null;
+  function montarTrem() { const aco = new T.MeshStandardMaterial({ color: "#1c262e", roughness: 0.5, metalness: 0.7 });
+    const trilho = new T.Mesh(new T.BoxGeometry(0.7, 0.5, 300), aco); trilho.position.set(13, 6.6, -80); scene.add(trilho);
+    for (let z = 40; z > -220; z -= 24) { const p = new T.Mesh(new T.BoxGeometry(0.5, 40, 0.5), aco); p.position.set(13, -13.6, z); scene.add(p); }
+    const luz = new T.MeshBasicMaterial({ color: new T.Color("#46e8ff").multiplyScalar(1.8) }); { const f = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 300), luz); f.position.set(12.62, 6.4, -80); scene.add(f); }
+    const vagao = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, {}]),
+      vertexShader: `varying vec3 vL; varying vec3 vN;
+        #include <fog_pars_vertex>
+        void main(){ vL = position; vN = normal; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `varying vec3 vL; varying vec3 vN;
+        #include <fog_pars_fragment>
+        void main(){ vec3 c = vec3(.08, .1, .12); if (abs(vN.x) > .5) { float jan = step(.15, fract(vL.z * .9)) * step(.25, vL.y + .7) * step(vL.y + .7, .95); c = mix(c, vec3(1., .86, .6) * 1.4, jan); c += vec3(.27, .9, 1.) * step(abs(vL.y + .78), .04) * 1.6; }
+          gl_FragColor = vec4(c, 1.);
+          #include <fog_fragment>
+        }` });
+    trem = new T.Group(); for (let i = 0; i < 5; i++) { const v = new T.Mesh(new T.BoxGeometry(1.5, 1.7, 7), vagao); v.position.set(0, 0, i * 7.4); trem.add(v); }
+    trem.position.set(13, 7.8, 0); scene.add(trem); }
+  /* ---------- drones: luzinhas que passeiam pelo cânion, piscando ---------- */
+  let drones = null;
+  function montarDrones() { const N = 46, geo = new T.SphereGeometry(0.16, 6, 4);
+    const m = new T.ShaderMaterial({ uniforms: { uT: U.uT }, vertexShader: `attribute vec4 dd; uniform float uT; varying float vA; varying float vC;
+        void main(){ vec3 c = vec3(dd.x + sin(uT * .13 + dd.w * 6.) * 6., dd.y + sin(uT * .21 + dd.w * 9.) * 3., dd.z + cos(uT * .1 + dd.w * 4.) * 10.);
+          vA = .3 + .7 * step(.6, fract(uT * 1.3 + dd.w)); vC = dd.w; gl_Position = projectionMatrix * viewMatrix * vec4(c + position, 1.); }`,
+      fragmentShader: `varying float vA; varying float vC; void main(){ vec3 c = vC > .5 ? vec3(3., .3, .25) : vec3(.6, 1.8, 3.); gl_FragColor = vec4(c * vA, 1.); }` });
+    const dd = new Float32Array(N * 4); for (let i = 0; i < N; i++) dd.set([(rnd() - 0.5) * 30, 8 + rnd() * 50, 10 - rnd() * 160, rnd()], i * 4);
+    geo.setAttribute("dd", new T.InstancedBufferAttribute(dd, 4)); drones = new T.InstancedMesh(geo, m, N); drones.frustumCulled = false; scene.add(drones); }
+  /* ---------- holofotes: feixes de luz varrendo o céu a partir dos prédios do fundo ---------- */
+  const holofotes = [];
+  function montarHolofotes() { const geo = new T.ConeGeometry(9, 180, 24, 1, true); geo.translate(0, -90, 0); geo.rotateX(Math.PI);
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false,
+      vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying vec2 vU; void main(){ float a = (1. - vU.y) * .08 * smoothstep(0., .1, vU.y); gl_FragColor = vec4(vec3(.6, .85, 1.) * a, 1.); }` });
+    for (const [x, z, f] of [[-90, -170, 0], [80, -190, 2], [-20, -260, 4]]) { const c = new T.Mesh(geo, m); c.position.set(x, 60, z); scene.add(c); holofotes.push({ c, f }); } }
+
   /* ---------- a neblina: camadas que passam devagar entre os prédios e escondem o fundo do cânion ---------- */
   const nevoaMat = (cor, forca) => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Color(cor) }, uK: { value: forca }, uS: { value: rnd() * 50 } },
     vertexShader: `varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
@@ -282,11 +319,14 @@
     chuva = new T.LineSegments(g, m); chuva.frustumCulled = false; scene.add(chuva); chuva.userData.m = m; }
 
   /* ---------- montar a cidade ---------- */
+  // a chegada (atrás do carro) não mostra nada do conteúdo; cada lugar só se revela quando se chega nele
+  const CHEGADA = { p: V3(0, 2.1, 9), yaw: 0, pitch: 0.06, fov: 62 };
   const PARADAS = [
-    { id: "futuro", nome: "O futuro", cor: "#46e8ff", p: V3(0, 2.1, 9), yaw: 0, pitch: 0.06, fov: 62, texto: "futuro", titulo: "O futuro" },
-    { id: "agradecimentos", nome: "Agradecimentos", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos" },
-    { id: "creditos", nome: "Créditos", cor: "#3dffb0", p: V3(0, 1.8, -24), yaw: 0, pitch: 0.42, fov: 66 },
+    { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro", marca: V3(0, 2, -36) },
+    { id: "agradecimentos", nome: "Agradecimentos", kj: "感謝", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos", marca: V3(-20, 8, -18) },
+    { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(0, 46, -10), yaw: 0, pitch: -0.06, fov: 66, marca: V3(0, 46, -60) },
   ];
+  const MAPA = { p: V3(0, 175, 28), yaw: 0, pitch: -1.2, fov: 58 };
   let carro = null;
   async function montar() {
     const [sky, asia, car, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/carro.glb"), carregar("/neon/modelos/placas-jp.glb"),
@@ -322,7 +362,7 @@
         const l1 = new T.PointLight("#9ad8ff", 4, 11, 1.6); l1.position.set(0, 3.6, 7); scene.add(l1); const l2 = new T.PointLight("#b06cff", 1.4, 7, 1.8); l2.position.set(0, 0.4, 2); scene.add(l2); } }
 
     // o anel holográfico grande, sobre a praça, com o texto do futuro girando, e a coluna de luz no meio
-    anel(0, 10.5, -36, 8.5, "#3dffb0", "  BEM-VINDO AO FUTURO  ·  FERNANDO RATEKE NETO  ·  2027  ·  ESTADOS UNIDOS  ·  JOGOS  ·  ", 1400);
+    anel(0, 10.5, -36, 8.5, "#3dffb0", "  CIDADE DO FUTURO  ·  未来都市  ·  SETOR 27  ·  ", 1400);
     { const feixe = new T.Mesh(new T.CylinderGeometry(1.4, 2.2, 14, 32, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, uniforms: { uT: U.uT },
         vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
         fragmentShader: `uniform float uT; varying vec2 vU; void main(){ float a = (1. - vU.y) * .5 * (.7 + .3 * sin(vU.y * 60. - uT * 4.)); gl_FragColor = vec4(vec3(.25, 1., .75) * a * .35, 1.); }` }));
@@ -362,22 +402,29 @@
     // a neblina entre os prédios e no fundo do cânion (que fica escondido)
     nevoa(0, -30, -60, 400, 400, "#5b8199", 0.75, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6b91a8", 0.45, -Math.PI / 2);
     for (const [z, w, y, k] of [[-70, 120, 30, 0.35], [-120, 200, 40, 0.4], [-190, 320, 50, 0.45], [-280, 500, 60, 0.5]]) nevoa(0, y, z, w, y * 2.4, "#6a8ea3", k);
-    montarTransito();
+    montarTransito(); montarTrem(); montarDrones(); montarHolofotes();
 
-    // o conteúdo: o futuro em três hologramas grandes na frente da praça (do texto futuro.md)
-    const f = PARADAS[0];
-    f.placas = [por(placa([["2027", 330, 800], ["transição e preparação", 85, 500]], "#46e8ff", 4.2, 2.5), -5.2, 3.4, -24.5, 0.3), por(placa([["ESTADOS UNIDOS", 220, 800], ["universidade", 85, 500]], "#ff4f9a", 4.4, 2.5), 0, 3.9, -25.5),
-      por(placa([["JOGOS", 330, 800], ["a carreira", 85, 500]], "#ffe14a", 4.2, 2.5), 5.2, 3.4, -24.5, -0.3)];
-    f.placas.forEach(fundoEscuro);
-    f.placas.forEach((m, i) => { const mo = moldura(m.geometry.parameters.width + 0.1, m.geometry.parameters.height + 0.1, ["#46e8ff", "#ff4f9a", "#ffe14a"][i]); mo.position.copy(m.position); mo.rotation.copy(m.rotation); mo.translateZ(-0.005); scene.add(mo); m.userData.mo = mo; });
+    // o futuro: três carros voadores passam pelo cânion, cada um puxando uma faixa holográfica (do texto futuro.md).
+    // Só existem quando se está no lugar "O futuro"
+    const f = PARADAS[0]; f.placas = []; f.voos = [];
+    const faixas = [[["2027", 330, 800], ["transição e preparação", 85, 500]], [["ESTADOS UNIDOS", 220, 800], ["universidade", 85, 500]], [["JOGOS", 330, 800], ["a carreira", 85, 500]]], coresF = ["#46e8ff", "#ff4f9a", "#ffe14a"];
+    faixas.forEach((ls, i) => { const g = new T.Group(); scene.add(g); g.visible = false;
+      if (car) { const c2 = car.clone(true); c2.position.set(0, 0, 0); c2.rotation.set(0, Math.PI, 0); g.add(c2); }
+      const pl = placa(ls, coresF[i], 4.4, 2.6); pl.position.set(0, -2.4, 3.2); g.add(pl); fundoEscuro(pl); g.add(pl.userData.fundo); pl.userData.fundo.position.set(0, -2.4, 3.19);
+      const mo = moldura(4.5, 2.7, coresF[i]); mo.position.set(0, -2.4, 3.18); g.add(mo); pl.userData.mo = mo;
+      for (const sx of [-1.7, 1.7]) { const cabo = new T.Mesh(new T.BoxGeometry(0.02, 1.4, 0.02), new T.MeshBasicMaterial({ color: coresF[i] })); cabo.position.set(sx, -0.6, 2.4); cabo.rotation.x = 0.5; g.add(cabo); }
+      f.placas.push(pl); f.voos.push({ g, x: [-2.2, 2.2, 0][i], y: [5.8, 6.4, 7.2][i], fase: i / 3 }); });
     // os agradecimentos: um letreiro enorme na fachada à esquerda da passarela
     const a = PARADAS[1];
     const muro = lista.find(([x, z]) => x < 0 && z < -6 && z > -40) || [-24, -18, 16, 16];
     const ax = muro[0] + muro[2] / 2 + 0.25;
-    const ax2 = Math.max(ax, -21); a.placas = [por(placa([["OBRIGADO", 900, 800], ["a quem veio junto", 220, 500]], "#ff4f9a", 18, 7.6, "16px", 1, 160), ax2, 9.5, -18, Math.PI / 2), por(placa([["família · professores · iniciação científica · amigos", 150, 600]], "#46e8ff", 18, 2, null, 1, 160), ax2, 4.6, -18, Math.PI / 2)];
+    const ax2 = Math.max(ax, -21); a.placas = [por(placa([["OBRIGADO", 900, 800], ["a quem veio junto", 220, 500]], "#ff4f9a", 18, 7.6, "16px", 1, 160), ax2, 9.5, -18, Math.PI / 2), por(placa([["família  ·  professores  ·  iniciação científica  ·  amigos  ·  ", 150, 600]], "#46e8ff", 18, 2, null, 1, 160), ax2, 4.6, -18, Math.PI / 2)];
     a.placas.forEach(fundoEscuro);
+    a.placas[1].material.uniforms.uR.value = 0.045; // a faixa de baixo corre como um letreiro de rodapé
     { const mo = moldura(18.4, 10.4, "#ff4f9a"); mo.position.set(ax2 - 0.02, 8.4, -18); mo.rotation.y = Math.PI / 2; scene.add(mo); a.placas[0].userData.mo = mo; }
     PARADAS[2].placas = [];
+    // nada de cada lugar aparece antes de chegar nele: tudo começa apagado
+    for (const P of PARADAS) for (const m of P.placas) { m.material.uniforms.uA.value = 0; if (m.userData.mo) m.userData.mo.userData.m.opacity = 0; if (m.userData.fundo) m.userData.fundo.material.opacity = 0; }
   }
 
   /* ---------- o brilho do néon (bloom): a cena vai para uma imagem, o que é claro vaza um pouco em volta ---------- */
@@ -416,32 +463,59 @@
   /* ---------- a câmera: poucos passos pela rua e um olhar para cima; começa e termina devagar ---------- */
   const cam = { p: V3(0, 1.55, 2.3), yaw: 0, pitch: 1.0, fov: 66 };
   let modo = "chegada", aqui = -1, mov = null, mx = 0, my = 0;
-  const pose = (k) => { const P = PARADAS[k]; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add(V3(0, 7 * av, -6 * av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
+  const pose = (k) => { if (k === -2) return { p: MAPA.p.clone(), yaw: MAPA.yaw, pitch: MAPA.pitch, fov: camera.aspect < 0.8 ? MAPA.fov + 18 : MAPA.fov };
+    const P = PARADAS[k] || CHEGADA; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add(V3(0, 10 * av, -14 * av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
   const aplicar = () => { camera.position.copy(cam.p); camera.rotation.set(cam.pitch, cam.yaw, 0); if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } };
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
-  function ir(k, dur) { if (!PARADAS[k] || mov || (modo !== "parada" && modo !== "chegada") || (k === aqui && modo === "parada")) return; fecharTexto(); if (aqui === 2 && k !== 2) pararCreditos();
-    const de = { p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }, para = pose(k);
-    mov = { de, para, t: null, dur: dur || 1.0 + de.p.distanceTo(para.p) * 0.22 + Math.abs(para.pitch - de.pitch) * 0.45, fim: () => { aqui = k; modo = "parada"; ui(); if (PARADAS[k].id === "creditos") comecarCreditos(); } };
-    modo = "andando"; aqui = k; ui(); }
-  N3.ir = ir;
+  let chegouEm = 0;
+  function ir(k, dur) { if (!(PARADAS[k] || k === -2 || k === -1) || mov || (modo !== "parada" && modo !== "mapa") || (k === aqui && modo === "parada")) return; fecharTexto(); if (aqui === 2 && k !== 2) pararCreditos();
+    const de = { p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }, para = pose(k), d = de.p.distanceTo(para.p);
+    mov = { de, para, t: null, dur: dur || Math.min(3.4, 1.0 + d * (d > 60 ? 0.016 : 0.07) + Math.abs(para.pitch - de.pitch) * 0.45),
+      fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
+    modo = "andando"; ui(); }
+  // ir a um lugar "pelo mapa" (o índice, o mapa e o celular): sobe ao mapa e desce no lugar, como no Ato 1
+  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
+  function abrirMapa(depois) { if (mov || modo !== "parada") return; ir(-2, 2.2); const f = mov.fim; mov.fim = () => { f(); aqui = -2; if (depois) depois(); }; }
+  function fecharMapa() { if (modo !== "mapa" || mov) return; const k = ultimo; ir(k >= 0 ? k : -1); }
+  let ultimo = -1;
+  N3.ir = ir; N3.mapa = () => (modo === "mapa" ? fecharMapa() : abrirMapa());
   function tick(t, dt) {
     if (mov) { if (mov.t == null) mov.t = t; const u = cl((t - mov.t) / mov.dur), e = 0.5 - 0.5 * Math.cos(Math.PI * u);
       cam.p.copy(mov.de.p).lerp(mov.para.p, e); cam.p.y += Math.sin(e * Math.PI) * 0.03; cam.yaw = mov.de.yaw + (mov.para.yaw - mov.de.yaw) * e; cam.pitch = mov.de.pitch + (mov.para.pitch - mov.de.pitch) * e; cam.fov = mov.de.fov + (mov.para.fov - mov.de.fov) * e;
       if (u >= 1) { const f = mov.fim; mov = null; f(); } }
-    else if (modo === "parada" && aqui >= 0) { const p = pose(aqui), k = 1 - Math.exp(-dt * 2.5);
+    else if (modo === "parada" || modo === "mapa") { const p = pose(modo === "mapa" ? -2 : aqui), k = 1 - Math.exp(-dt * 2.5); if (modo === "parada") ultimo = aqui;
       cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.07 + Math.sin(t * 0.13) * 0.01 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.05 + Math.sin(t * 0.17) * 0.005 - cam.pitch) * k; cam.fov += (p.fov - cam.fov) * k; }
     aplicar(); U.uT.value = t;
+    { const alto = cl((camera.position.y - 30) / 120); scene.fog.density = 0.0062 * (1 - alto * 0.72); }
+    // os carros do futuro: passam por cima da câmera e seguem cânion adentro, um a cada 6 s
+    for (const v of PARADAS[0].voos || []) { const vis = PARADAS[0].placas[0].material.uniforms.uA.value > 0.02; v.g.visible = vis; if (!vis) continue;
+      // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
+      const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
+    if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
+    for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }
+    marcasMapa();
     for (const a of aneis) { a.g.rotation.y += a.v * dt; if (a.g.userData.faixa) a.g.userData.faixa.rotation.y -= a.v * 2.2 * dt; }
     if (carro) { const dy = Math.sin(t * 1.3) * 0.06; carro.position.y = 0.75 + dy; carro.rotation.z = Math.sin(t * 0.9) * 0.012; if (carro.userData.lanternas) carro.userData.lanternas.position.y = dy; }
     chuva.userData.m.uniforms.uC.value.copy(camera.position);
-    for (const [k, P] of PARADAS.entries()) for (const m of P.placas || []) { const alvo = aqui === k || (modo === "chegada" && k === 0) ? 1 : 0.12; const un = m.material.uniforms.uA; un.value += (alvo - un.value) * Math.min(1, dt * 2); if (m.userData.mo) m.userData.mo.userData.m.opacity = cl(un.value); if (m.userData.fundo) m.userData.fundo.material.opacity = 0.62 * cl(un.value * 1.4); }
+    const pisca = t - chegouEm < 1.6 ? (Math.random() < 0.55 ? 1 : 0.08) : 1; // o letreiro acende piscando, como néon velho
+    for (const [k, P] of PARADAS.entries()) for (const m of P.placas || []) { const alvo = aqui === k && modo === "parada" ? (P.id === "agradecimentos" ? pisca : 1) : 0; const un = m.material.uniforms.uA; un.value = P.id === "agradecimentos" && alvo > 0 && t - chegouEm < 1.6 ? alvo : un.value + (alvo - un.value) * Math.min(1, dt * 2.2); if (m.userData.mo) m.userData.mo.userData.m.opacity = cl(un.value); if (m.userData.fundo) m.userData.fundo.material.opacity = 0.62 * cl(un.value * 1.4); }
   }
 
   /* ---------- o índice, o botão de ler e a coluna de texto ---------- */
   const indice = document.getElementById("indice"), lerBtn = document.getElementById("ler"), texto = document.getElementById("texto");
   indice.innerHTML = `<span class="tit">O futuro</span><ol>${PARADAS.map((p, k) => `<li><button type="button" data-k="${k}" style="--cor:${p.cor}"><i>${String(k + 1).padStart(2, "0")}</i>${esc(p.nome)}</button></li>`).join("")}</ol>`;
-  indice.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => ir(+el.dataset.k)));
+  indice.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => pelo(+el.dataset.k)));
+  /* ---------- o mapa: a câmera sobe acima do cânion e mostra a cidade; um selo de néon em cada lugar ---------- */
+  const mapaBtn = document.getElementById("mapa"), marcas = document.getElementById("marcas");
+  marcas.innerHTML = PARADAS.map((P, k) => `<button type="button" class="marca" data-k="${k}" style="--cor:${P.cor}"><i>${esc(P.kj)}</i><span>${esc(P.nome)}</span></button>`).join("");
+  marcas.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); ir(+el.dataset.k); }));
+  mapaBtn.addEventListener("click", (e) => { e.stopPropagation(); N3.mapa(); });
+  const pm = new T.Vector3();
+  function marcasMapa() { const ver = modo === "mapa" && !mov; document.body.classList.toggle("no-mapa", modo === "mapa" || (mov && mov.para.p.y > 100));
+    marcas.querySelectorAll("[data-k]").forEach((el) => { const P = PARADAS[+el.dataset.k]; pm.copy(P.marca).project(camera);
+      el.style.transform = `translate(${((pm.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pm.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`; el.classList.toggle("on", ver && pm.z < 1); }); }
   function ui() { indice.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", +el.dataset.k === aqui));
+    mapaBtn.querySelector("span").textContent = modo === "mapa" ? "Voltar" : "Mapa";
     const P = PARADAS[aqui]; lerBtn.classList.toggle("on", !!P && !!P.texto && modo === "parada" && !aberto);
     document.body.classList.toggle("chegando", modo === "chegada"); document.body.classList.toggle("creditos", !!P && P.id === "creditos" && modo === "parada"); }
   let aberto = null;
@@ -453,9 +527,11 @@
   function fecharTexto() { if (!aberto) return; aberto = null; texto.classList.remove("on"); texto.setAttribute("aria-hidden", "true"); ui(); }
   lerBtn.addEventListener("click", abrirTexto);
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (aberto) fecharTexto(); return; }
-    if (aberto || modo !== "parada") return; const n = PARADAS.length;
-    if (e.key === "Enter" && PARADAS[aqui] && PARADAS[aqui].texto) { e.preventDefault(); abrirTexto(); }
-    else if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) ir(Math.min(n - 1, aqui + 1)); else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) ir(Math.max(0, aqui - 1)); });
+    if (aberto) return; const n = PARADAS.length;
+    if (e.key === "m" || e.key === "M") { N3.mapa(); return; }
+    if (modo !== "parada" && modo !== "mapa") return; const base = modo === "mapa" ? ultimo : aqui;
+    if (e.key === "Enter" && PARADAS[aqui] && PARADAS[aqui].texto && modo === "parada") { e.preventDefault(); abrirTexto(); }
+    else if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) pelo(Math.min(n - 1, base + 1)); else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) && base > 0) pelo(base - 1); });
   const rc = new T.Raycaster(), pt = new T.Vector2(); let down = null;
   canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10 || modo !== "parada") return; pt.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); rc.setFromCamera(pt, camera);
@@ -484,11 +560,12 @@
   function rolarCreditos() { if (credT == null || credT < 0) return; const u = (performance.now() - credT) / 1000 / DUR_C; rolo.style.transform = `translate(-50%, ${(-u * (rolo.offsetHeight - innerHeight * 0.3)).toFixed(1)}px)`; if (u >= 1) acabarCreditos(); }
 
   /* ---------- o controle pelo celular ---------- */
-  function estado() { const P = PARADAS[aqui]; const ac = PARADAS.map((p, k) => ({ id: "ir:" + k, t: p.nome, sub: k === aqui ? "você está aqui" : "" }));
+  function estado() { const P = PARADAS[aqui]; const ac = PARADAS.map((p, k) => ({ id: "ir:" + k, t: p.nome, sub: k === aqui ? "você está aqui" : "pelo mapa" }));
+    ac.push({ id: "mapa", t: modo === "mapa" ? "Fechar o mapa" : "Abrir o mapa", sub: "ver a cidade de cima" });
     if (P && P.texto && !aberto) ac.unshift({ id: "ler", t: "Ler o texto", sub: P.nome });
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
-    return { id: P ? P.id : "neon", title: P ? P.nome : "O futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" ? ac : [] }; }
-  function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") ir(+a); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
+    return { id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
+  function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
   N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
@@ -523,9 +600,9 @@
     if (ext) { const t1 = performance.now(); while (performance.now() - t1 < 15000 && renderer.info.programs.some((p) => !gl.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 40)); }
     desenhar();
     pronto = true; window.neonPronto = true; last = clock.getElapsedTime();
-    const k0 = Q.has("parada") ? cl(+Q.get("parada") || 0, 0, PARADAS.length - 1) : 0;
+    const k0 = Q.has("parada") ? cl(+Q.get("parada") || 0, 0, PARADAS.length - 1) : -1;
     // já no enquadramento da foto: a foto some devagar e a cidade, viva, fica no lugar
-    { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0].id === "creditos") comecarCreditos(); }
+    { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0] && PARADAS[k0].id === "creditos") comecarCreditos(); }
     requestAnimationFrame(() => requestAnimationFrame(() => entrada && entrada.classList.add("fim")));
     if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); } });
   })();

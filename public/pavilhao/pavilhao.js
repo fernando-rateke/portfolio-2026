@@ -353,7 +353,7 @@
         <div class="corpo">${at.imagem ? `<img src="${esc(at.imagem)}" alt="">` : ""}
         <section class="sec"><h4><i>1</i>Contexto em que foi realizada</h4>${txt(at.contexto)}</section>
         <section class="sec"><h4><i>2</i>Aprendizagens desenvolvidas</h4>${txt(at.aprendizagens)}</section>
-        <section class="sec"><h4><i>3</i>Competências mobilizadas</h4>${comp ? `<ul class="comp">${comp}</ul>` : vazio}</section>
+        <section class="sec"><h4><i>3</i>Competências e habilidades mobilizadas</h4>${comp ? `<ul class="comp">${comp}</ul>` : `<p class="breve">Códigos a confirmar.</p>`}</section>
         <section class="sec"><h4><i>4</i>Importância na minha formação</h4>${txt(at.importancia)}</section>
         ${links ? `<div class="links">${links}</div>` : ""}${at.creditos ? `<p class="cred">${esc(at.creditos)}</p>` : ""}</div>`; }
     painel.querySelector(".x").onclick = fechar; painel.classList.add("on"); painel.setAttribute("aria-hidden", "false"); setTimeout(() => painel.querySelector(".x").focus({ preventScroll: true }), 50); }

@@ -14,20 +14,7 @@
      "contexto": "Cartão-atividade avaliativo de Linguagens e Técnico sobre o primeiro álbum dos Secos & Molhados (1973) e o documentário Primavera nos Dentes: criar uma web-narrativa investigativa com 3 personagens, 3 pontos de partida, 3 caminhos e 3 finais, usando as letras como pistas e a ditadura militar como cenário. Era para ser um jogo tranquilo, mas conversei com a professora e transformei em um grande projeto, criado com a Luana Lupi Vergara: o jogo Nós. Liam desperta dentro de uma casa construída pelo próprio coma, sem saber o que aconteceu na noite do incêndio. A abertura já é jogável, sobre um roteiro completo de seis capítulos e quatro finais.",
      "aprendizagens": "Escrever uma narrativa não linear, em que as escolhas mudam o caminho e o final. Usar letras de música como pistas e ler um álbum dentro do seu contexto histórico. Transformar um roteiro em um jogo de verdade, programado em TypeScript e Canvas, dividindo a criação com a Luana, que fez a arte.",
      "importancia": "Foi o primeiro projeto em que juntei literatura, história e programação num produto meu, e é o começo do caminho que quero seguir: criar jogos. Mostrou que uma atividade da escola pode virar um projeto de verdade, com roteiro, arte e público.",
-     "competencias": [
-      [
-       "Literatura e história",
-       "Ler o álbum de 1973, a poesia de João Apolinário e Vinicius de Moraes e a ditadura militar como base da história."
-      ],
-      [
-       "Letramento digital",
-       "Criar uma narrativa hipertextual não linear, com inícios, caminhos e finais diferentes."
-      ],
-      [
-       "Autoria e programação",
-       "Escrever o roteiro e programar o jogo em TypeScript e Canvas."
-      ]
-     ],
+     "competencias": [],
      "links": [
       [
        "Jogar a demonstração",
@@ -49,16 +36,12 @@
      "importancia": "O projeto ganhou destaque entre os jogos da turma. Foi onde aprendi a desenhar um jogo do zero, com regras, equilíbrio e teste com outras pessoas, a mesma base que voltou depois em Hollow Depths.",
      "competencias": [
       [
-       "H19 · H7",
-       "Habilidades de Linguagens trabalhadas no projeto Classic Games."
+       "H19",
+       ""
       ],
       [
-       "Texto injuntivo",
-       "Escrever o manual de regras do jogo."
-      ],
-      [
-       "Classicismo",
-       "Relacionar as Grandes Navegações à exploração do jogo e usar autores do período nos monstros."
+       "H7",
+       ""
       ]
      ],
      "links": [
@@ -90,12 +73,12 @@
        "Aplicar o pensamento probabilístico para quantificar e fazer previsões em situações aplicadas a diferentes áreas do conhecimento e da vida cotidiana."
       ],
       [
-       "H30",
+       "C5 - H30",
        "Identificar dados, regularidades e relações numa situação que envolva o raciocínio combinatório, utilizando os processos de contagem."
       ],
       [
-       "H31",
-       "Reconhecer fenômenos e eventos de caráter aleatório, compreendendo o significado e a importância da probabilidade como meio de prever resultados."
+       "C5 - H31",
+       "Reconhecer fenômenos e eventos (naturais, científicos, tecnológicos e/ou sociais) de caráter aleatório, compreendendo o significado e a importância da probabilidade como meio de prever resultados."
       ]
      ],
      "links": [
@@ -107,29 +90,20 @@
      "creditos": ""
     },
     {
-     "titulo": "Ciclos Trigonométricos",
-     "subtitulo": "Matemática · mobilidade urbana em São Paulo",
-     "imagem": "/pavilhao/img/atividades/ciclo.webp",
-     "contexto": "Trabalho de Matemática feito com a Luana Lupi Vergara sobre a mobilidade urbana em São Paulo: mais de 12 milhões de habitantes, 8 milhões de veículos, vias a 98% da capacidade nos picos e 2h42 perdidas no trânsito por dia. Com dados oficiais (IBGE, CET, EMTU e Detran-SP), montamos uma matriz e um sistema linear para relacionar o investimento em transporte, os carros nas ruas, o tempo perdido e os passageiros, e propusemos soluções.",
-     "aprendizagens": "Organizar dados reais numa matriz e calcular o determinante para garantir que o sistema tem solução. Resolver um sistema linear em que cada variável é uma decisão da cidade, como os R$ 950 milhões para o metrô. Transformar o resultado em propostas: expansão do metrô, 150 km de corredores de ônibus, 500 km de ciclovias e controle de tráfego inteligente.",
-     "importancia": "Foi quando a matemática virou ferramenta de decisão: os números mostraram onde e quanto agir para melhorar a mobilidade de uma cidade inteira.",
-     "competencias": [
-      [
-       "Modelagem matemática",
-       "Transformar um problema real em matriz, determinante e sistema linear."
-      ],
-      [
-       "Leitura de dados",
-       "Selecionar e organizar dados de fontes oficiais, mostrando a relação de causa e efeito."
-      ],
-      [
-       "Argumentação",
-       "Defender propostas com base nos cálculos, não em achismos."
-      ]
-     ],
+     "titulo": "Desafio 360°: o ciclo trigonométrico",
+     "subtitulo": "Matemática · roleta trigonométrica + quiz no celular",
+     "imagem": "/pavilhao/img/atividades/desafio360.webp",
+     "contexto": "Desafio 360° · Matemática que Transforma: construir um ciclo trigonométrico interativo que seria doado e usado como recurso pedagógico por estudantes de uma escola pública. Precisava mostrar circunferência e centro, eixos, quadrantes, graus e radianos, ângulos notáveis, seno, cosseno e tangente e os sinais em cada quadrante, com ideação, protótipo reciclado, produto final, uma proposta de atividade para o professor e a apresentação. Com a Luana Lupi Vergara, criei a roleta trigonométrica: um disco de MDF cortado a laser que, girado até o ângulo, mostra na janela o seno, o cosseno e a tangente dos 16 ângulos notáveis, ligada a um quiz no celular, o Desafio 360, em que os grupos jogam em revezamento.",
+     "aprendizagens": "Partir de uma dificuldade real da turma (decorar a tabela dos ângulos notáveis, um conceito abstrato e pouco engajamento) e transformá-la em um objeto para pegar na mão. Desenhar as peças no Onshape e adaptá-las para a cortadora a laser: 3 chapas de MDF de 30 × 30 cm, 18 peças, montadas só com cola. Prototipar primeiro em papelão e testar. Programar o jogo no celular, com sala criada pelo professor, entrada por QR code sem login, pontuação pela rapidez, placar e pódio. Revisar a matemática: graus e radianos, sinais por quadrante e a tangente que não existe em 90° e 270°.",
+     "importancia": "Foi a primeira vez que um trabalho meu saiu da sala de aula para ensinar outras pessoas: o material foi feito para ser doado e usado por estudantes de outra escola. Juntou matemática, fabricação digital e programação de jogos para tornar a trigonometria algo que se vê e se experimenta.",
+     "competencias": [],
      "links": [
       [
-       "Primeira entrega",
+       "Jogar o Desafio 360",
+       "https://desafio-360-five.vercel.app/"
+      ],
+      [
+       "A ideação (primeira entrega)",
        "https://docs.google.com/document/d/1Kh-wt6uXERAjjy_TMkD96lUzQQyyXM9IbQ-WgV8MpOM/edit?usp=sharing"
       ],
       [
@@ -137,7 +111,7 @@
        "https://docs.google.com/presentation/d/1C5tirNrluHT4uJOc0n9bKmIKjgLpUub3/edit?usp=sharing&ouid=106372047686361440571&rtpof=true&sd=true"
       ]
      ],
-     "creditos": ""
+     "creditos": "Fernando Rateke Neto e Luana Lupi Vergara"
     }
    ]
   },
@@ -160,7 +134,7 @@
        "Interpretar dados e informações referentes aos aspectos políticos, econômicos, sociais e culturais da sociedade contemporânea."
       ],
       [
-       "H26",
+       "C4 - H26",
        "Comparar pontos de vista e ações sobre práticas do indivíduo ou grupo social em diferentes contextos."
       ]
      ],
@@ -181,15 +155,15 @@
      "importancia": "Debater um tema histórico em público, com regras e tempo, é o tipo de situação que se repete fora da escola: defender uma ideia com argumentos e respeitar quem pensa diferente.",
      "competencias": [
       [
-       "H30",
+       "C5 - H30",
        "Analisar as lutas sociais e conquistas obtidas no que se refere às mudanças nas legislações ou nas políticas públicas."
       ],
       [
-       "H27",
+       "C4 - H27",
        "Analisar hipóteses e questões ambientais, sociais, econômicas, políticas e culturais, a partir de leituras e debates."
       ],
       [
-       "H26",
+       "C4 - H26",
        "Comparar pontos de vista e ações sobre práticas do indivíduo ou grupo social em diferentes contextos."
       ]
      ],
@@ -213,11 +187,15 @@
      "importancia": "Foi a última atividade do Ensino Médio e juntou ciência, comunicação e desenvolvimento de jogos: mostrou que um jogo pode conscientizar sem dar sermão.",
      "competencias": [
       [
-       "H18",
+       "C3",
+       "Determinar os impactos das ações humanas nos ambientes, identificando suas causas e propondo soluções para a sua redução."
+      ],
+      [
+       "C3 - H18",
        "Identificar situações de risco ambiental na cidade onde reside."
       ],
       [
-       "H15",
+       "C3 - H15",
        "Comparar propostas de intervenção ambiental aplicando conhecimentos científicos e tecnológicos, observando os riscos e benefícios de sua implementação."
       ],
       [
@@ -242,16 +220,20 @@
      "importancia": "Aprendi que um experimento que não dá o resultado esperado também ensina: explicar o porquê com dados é tão importante quanto acertar.",
      "competencias": [
       [
-       "Experimentação",
-       "Planejar, montar e registrar um experimento, com materiais, procedimento e resultados."
+       "C5",
+       "Determinar as características das tecnologias associadas às Ciências da Natureza aplicadas em diferentes serviços ou contextos."
       ],
       [
-       "Análise de resultados",
-       "Comparar o resultado com a literatura e explicar por que o óleo não se separou."
+       "C5 - H24",
+       "Descrever as propriedades físicas, químicas e/ou biológicas dos materiais relacionando-os às finalidades às quais se destinam."
       ],
       [
-       "Química orgânica",
-       "Identificar funções orgânicas e relacionar estrutura, interações e propriedades."
+       "C5 - H25",
+       "Identificar matérias-primas e etapas de transformação nos processos produtivos, descrevendo os processos geológicos, físicos, químicos e/ou biológicos relacionados às diferentes etapas de produção ou reciclagem de materiais."
+      ],
+      [
+       "H12",
+       "Relacionar informações para construir modelos em Ciência e Tecnologia."
       ]
      ],
      "links": [
@@ -280,15 +262,15 @@
      "competencias": [
       [
        "H1",
-       "Reconhecer requisitos de qualidade, integridade, usabilidade e segurança da informação (interface responsiva, validação, JWT, hash Bcrypt e integridade)."
+       "Reconhecer requisitos de qualidade, integridade, usabilidade e segurança da informação."
       ],
       [
        "H4",
-       "Selecionar linguagem de programação de acordo com os requisitos (React/JS para interface, Python/FastAPI para servidor, SQLite e CSS Modules)."
+       "Selecionar linguagem de programação de acordo com os requisitos."
       ],
       [
        "H6",
-       "Aplicar linguagem de programação por meio de APIs, bibliotecas e frameworks na construção de rotinas de software (React, FastAPI, Axios, React Router, SQLAlchemy, JWT, Bcrypt)."
+       "Aplicar linguagem de programação por meio de APIs, bibliotecas e frameworks na construção de rotinas de software."
       ]
      ],
      "links": [
@@ -324,23 +306,18 @@
      "subtitulo": "Mundo SENAI × NSC TV · Desafio Florianópolis",
      "imagem": "/pavilhao/img/atividades/hackathon.webp",
      "contexto": "Hackathon Mundo SENAI × NSC TV, Desafio Florianópolis, em novembro de 2026: como conectar os interesses dos jovens às marcas que poderiam patrocinar conteúdos de tecnologia e inovação na televisão? A Equipe Vagalume (vaga = oportunidade, lume = luz) propôs o \"Desafio Vagalume\": desafios de tecnologia patrocinados dentro do Tech SC, em que a marca lança o desafio na TV, o jovem participa pelo celular com um QR code e os finalistas aparecem no programa e ganham estágio ou mentoria.",
-     "aprendizagens": "Fazer uma pesquisa exploratória de verdade: pesquisa desk sobre o programa e o mercado e um questionário com 23 jovens (74% nunca assistem TV aberta, 57% pulam toda propaganda, 96% participariam de um desafio e 91% dizem que a maior barreira é a falta de experiência). Usar ferramentas de negócio: mapa da empatia, proposta de valor, Business Model Canvas e 5W2H. Reconhecer os limites da própria pesquisa, como a amostra pequena.",
+     "aprendizagens": "Fazer uma pesquisa exploratória de verdade: pesquisa desk sobre o programa e o mercado e um questionário com 23 jovens (74% nunca assistem TV aberta, 57% pulam toda propaganda, 96% participariam de um desafio e 91% dizem que a maior barreira é a falta de experiência). Usar as ferramentas do design thinking e de negócio: mapa da empatia, proposta de valor, Business Model Canvas e 5W2H. Prototipar a solução: um storyboard da jornada e uma página funcional com duas visões, \"Sou jovem\" (desafio, formulário de ideias com LGPD e autorização para menores) e \"Sou marca\" (painel com ideias, escolas e finalistas). Reconhecer os limites da própria pesquisa, como a amostra pequena.",
      "importancia": "Foi trabalhar como uma equipe de inovação: partir do problema de uma empresa real, ouvir o público e propor uma solução viável em pouco tempo. Mostrou que tecnologia também é entender pessoas.",
-     "competencias": [
-      [
-       "Pesquisa e dados",
-       "Planejar um questionário, cruzar com a pesquisa de mercado e tirar conclusões com cuidado."
-      ],
-      [
-       "Modelagem de negócio",
-       "Mapa da empatia, proposta de valor, Business Model Canvas e 5W2H."
-      ],
-      [
-       "Prototipação",
-       "Planejar o piloto: página do desafio, formulário de ideias e painel da marca, com LGPD e autorização para menores."
-      ]
-     ],
+     "competencias": [],
      "links": [
+      [
+       "Protótipo (storyboard e telas)",
+       "/pavilhao/docs/hackathon/prototipo.pdf"
+      ],
+      [
+       "Protótipo online",
+       "https://claude.ai/artifact/Fjzo77DGLFrJHxUpsg5ojE"
+      ],
       [
        "Pesquisa exploratória",
        "/pavilhao/docs/hackathon/pesquisa-exploratoria.pdf"

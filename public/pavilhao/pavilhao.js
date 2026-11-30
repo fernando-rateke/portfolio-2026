@@ -124,7 +124,9 @@
     { const perfil = [[0, 3], [1, 3.79], [2, 4.11], [3, 4.38], [4, 4.6], [5, 4.78], [6, 4.9], [7, 4.98], [8, 5], [9, 4.98], [10, 4.9], [11, 4.78], [12, 4.6], [13, 4.38], [14, 4.11], [15, 3.79], [16, 3]];
       const arco = new T.CatmullRomCurve3(perfil.map(([x, y]) => V3(x - HX, y - 0.14, 0))), geo = new T.TubeGeometry(arco, 64, 0.035, 6, false);
       const mA = new T.MeshBasicMaterial({ color: new T.Color("#5f8cff").multiplyScalar(1.6), fog: false }), mL = new T.MeshBasicMaterial({ color: new T.Color("#ff8a3a").multiplyScalar(1.6), fog: false });
-      for (let z = -1.5, i = 0; z > -45; z -= 4.5, i++) { const a = new T.Mesh(geo, i % 3 === 1 ? mL : mA); a.position.z = z; scene.add(a); }
+      // cada arco com o seu material: uma onda de luz corre pelo teto, da entrada até a Iniciação, sem parar
+      for (let z = -1.5, i = 0; z > -45; z -= 4.5, i++) { const m = (i % 3 === 1 ? mL : mA).clone(), base = m.color.clone(); const a = new T.Mesh(geo, m); a.position.z = z; scene.add(a);
+        animar.push((t) => { const w = Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 - i * 0.75), 4); m.color.copy(base).multiplyScalar(0.5 + 1.1 * w); }); }
       const led = new T.MeshBasicMaterial({ color: new T.Color("#7fb0ff").multiplyScalar(1.4) });
       for (const x of [-1.75, 1.75]) { const f = new T.Mesh(new T.BoxGeometry(0.04, 0.012, HL - 4), led); f.position.set(x, 0.012, -HL / 2 + 1); scene.add(f); } }
     // refletores: cada estande aceso de cima, como numa feira
@@ -146,6 +148,21 @@
     { const f = new T.Mesh(new T.PlaneGeometry(11, 2.0), new T.MeshBasicMaterial({ map: banner("Pavilhão SESI SENAI"), toneMapped: false, color: new T.Color(1.15, 1.15, 1.15) })); f.position.set(0, 4.05, 0.08); scene.add(f);
       for (const x of [-6.6, 6.6]) { const p = new T.PointLight("#ffe2c0", 1.4, 14, 2); p.position.set(x, 3.5, 2.5); scene.add(p); } }
     await exposicoes();
+    // poeira subindo devagar na luz dos refletores (pontinhos, tudo no shader)
+    { const N = 700, pos = new Float32Array(N * 3), fase = new Float32Array(N); for (let i = 0; i < N; i++) { pos.set([(rnd() - 0.5) * 15, rnd() * 4.4, -rnd() * 44], i * 3); fase[i] = rnd(); }
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("fase", new T.BufferAttribute(fase, 1));
+      const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: U.uT },
+        vertexShader: `attribute float fase; uniform float uT; varying float vA; void main(){ vec3 p = position; p.y = mod(p.y + uT * (.05 + fase * .08), 4.4); p.x += sin(uT * .3 + fase * 30.) * .3; p.z += cos(uT * .25 + fase * 20.) * .3;
+          vec4 mv = modelViewMatrix * vec4(p, 1.); vA = (.35 + .65 * fase) * smoothstep(0., .6, p.y) * smoothstep(4.4, 3.6, p.y); gl_PointSize = min(5., (1. + fase * 1.6) * 18. / -mv.z); vA *= smoothstep(1., 3., -mv.z); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(1., .86, .62) * vA * smoothstep(.5, 0., d) * .45, 1.); }` });
+      const pts = new T.Points(g, m); pts.frustumCulled = false; scene.add(pts); }
+    // feixes de luz varrendo o pavilhão a partir do teto, como numa abertura de feira
+    { const geo = new T.ConeGeometry(0.9, 4.4, 20, 1, true); geo.translate(0, -2.2, 0);
+      const fm = (cor) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uC: { value: new T.Color(cor) } },
+        vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        fragmentShader: `uniform vec3 uC; varying vec2 vU; void main(){ float a = vU.y * .16 * smoothstep(0., .25, vU.y); gl_FragColor = vec4(uC * a, 1.); }` });
+      [[-1.2, -6, "#7fb0ff"], [1.2, -15, "#ffb36a"], [-1.2, -24, "#9fe06a"], [1.2, -33, "#7fb0ff"], [0, -39, "#ffffff"]].forEach(([x, z, cor], i) => {
+        const c = new T.Mesh(geo, fm(cor)); c.position.set(x, 4.55, z); scene.add(c); animar.push((t) => { c.rotation.set(0.38 * Math.sin(t * 0.45 + i * 1.3), 0, 0.42 * Math.cos(t * 0.37 + i * 2.1)); }); }); }
   }
   /* ---------- a feira de verdade: entre os estandes, mesas e pedestais com experimentos (modelos prontos do Sketchfab,
      CC BY, ver CREDITOS.txt): braço robótico, bobina de Tesla soltando faíscas, telescópio, turbina eólica girando,

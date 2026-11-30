@@ -36,6 +36,4 @@ Também gostaria de reconhecer meus colegas da Iniciação Científica: Ana Mari
 
 Por fim, agradeço a Cauã Canova, Ana Maria Clara Alves Bittencourt e Luana Lupi Vergara, pela amizade, pelo companheirismo, pelas ideias e por terem tornado essa jornada, especialmente as experiências e viagens que compartilhamos, muito mais leve e divertida. São pessoas que fizeram parte de momentos importantes e que contribuíram para que essa trajetória fosse além das responsabilidades e dos desafios acadêmicos.
 
-Em especial, gostaria de agradecer à Luana Lupi Vergara, que teve uma participação muito importante no desenvolvimento de um dos projetos mais significativos para mim. Suas ideias, sua criatividade e sua contribuição na parte artística foram fundamentais para dar forma a algo que eu idealizava. Sou grato por sua disposição em colaborar, por compartilhar suas perspectivas e por ter feito parte de uma criação que tem um significado tão especial para mim.
-
 A todos vocês, meu sincero agradecimento. Cada pessoa mencionada teve uma participação diferente nessa caminhada, mas todas contribuíram, de alguma maneira, para que eu chegasse até aqui.

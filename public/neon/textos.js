@@ -94,10 +94,6 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "Em especial, gostaria de agradecer à Luana Lupi Vergara, que teve uma participação muito importante no desenvolvimento de um dos projetos mais significativos para mim. Suas ideias, sua criatividade e sua contribuição na parte artística foram fundamentais para dar forma a algo que eu idealizava. Sou grato por sua disposição em colaborar, por compartilhar suas perspectivas e por ter feito parte de uma criação que tem um significado tão especial para mim."
-  ],
-  [
-   "p",
    "A todos vocês, meu sincero agradecimento. Cada pessoa mencionada teve uma participação diferente nessa caminhada, mas todas contribuíram, de alguma maneira, para que eu chegasse até aqui."
   ]
  ]

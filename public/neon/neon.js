@@ -727,14 +727,15 @@
   function ir(k, dur) { if (!(PARADAS[k] || k === -2 || k === -1) || mov || (modo !== "parada" && modo !== "mapa") || (k === aqui && modo === "parada")) return; fecharTexto(); if (PARADAS[aqui] && PARADAS[aqui].id === "creditos" && k !== aqui) pararCreditos();
     const de = { p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }, para = pose(k), d = de.p.distanceTo(para.p);
     mov = { de, para, t: null, dur: dur || Math.min(3.4, 1.0 + d * (d > 60 ? 0.016 : 0.07) + Math.abs(para.pitch - de.pitch) * 0.45),
-      fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
+      fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); chegouMs = performance.now(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
     modo = "andando"; ui(); }
   // ir a um lugar "pelo mapa" (o índice, o mapa e o celular): sobe ao mapa e desce no lugar, como no Ato 1
-  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
+  let pendente = null, chegouMs = 0; // um pedido feito durante um voo espera a câmera parar (o mouse nunca "falha")
+  function pelo(k) { if (mov || (modo !== "parada" && modo !== "mapa")) { pendente = () => pelo(k); return; } if (k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
   function abrirMapa(depois) { if (mov || modo !== "parada") return; ir(-2, 2.2); const f = mov.fim; mov.fim = () => { f(); aqui = -2; if (depois) depois(); }; }
   function fecharMapa() { if (modo !== "mapa" || mov) return; const k = ultimo; ir(k >= 0 ? k : -1); }
   let ultimo = -1;
-  N3.ir = ir; N3.mapa = () => (modo === "mapa" ? fecharMapa() : abrirMapa());
+  N3.ir = ir; N3.mapa = () => { if (mov || (modo !== "parada" && modo !== "mapa")) { pendente = () => N3.mapa(); return; } return modo === "mapa" ? fecharMapa() : abrirMapa(); };
   function tick(t, dt) {
     if (mov) { if (mov.t == null) mov.t = t; const u = cl((t - mov.t) / mov.dur), e = 0.5 - 0.5 * Math.cos(Math.PI * u);
       cam.p.copy(mov.de.p).lerp(mov.para.p, e); cam.p.y += Math.sin(e * Math.PI) * 0.03; cam.yaw = mov.de.yaw + (mov.para.yaw - mov.de.yaw) * e; cam.pitch = mov.de.pitch + (mov.para.pitch - mov.de.pitch) * e; cam.fov = mov.de.fov + (mov.para.fov - mov.de.fov) * e;
@@ -748,6 +749,7 @@
     for (const v of PARADAS[0].voos || []) { const vis = PARADAS[0].placas[0].material.uniforms.uA.value > 0.02; v.g.visible = vis; if (!vis) continue;
       // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
       const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
+    if (pendente && !mov && (modo === "parada" || modo === "mapa") && performance.now() - chegouMs > 600) { const f = pendente; pendente = null; f(); }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
     for (const f of frota) { const L = 340, u = ((t * f.v / L + f.fase) % 1), z = f.sent > 0 ? -280 + u * L : 60 - u * L; f.g.position.set(f.x + Math.sin(t * 0.4 + f.fase * 9) * 0.8, f.y + Math.sin(t * 0.9 + f.fase * 5) * 0.3, z); f.g.rotation.z = Math.sin(t * 0.7 + f.fase * 7) * 0.06; }
     for (const k of koi) { const a2 = t * 0.45 + k.f, rx = 1.2, rz = 2.2, x = BECO.x + Math.cos(a2) * rx, z = k.z0 + Math.sin(a2) * rz, y = BECO.y + 2.9 + Math.sin(t * 0.8 + k.f * 2) * 0.45;
@@ -771,7 +773,7 @@
   /* ---------- o mapa: a câmera sobe acima do cânion e mostra a cidade; um selo de néon em cada lugar ---------- */
   const mapaBtn = document.getElementById("mapa"), marcas = document.getElementById("marcas");
   marcas.innerHTML = PARADAS.map((P, k) => `<button type="button" class="selo" data-k="${k}" style="--cor:${P.cor}"><i>${esc(P.kj)}</i><span>${esc(P.nome)}</span></button>`).join("");
-  marcas.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); ir(+el.dataset.k); }));
+  marcas.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); pelo(+el.dataset.k); }));
   mapaBtn.addEventListener("click", (e) => { e.stopPropagation(); N3.mapa(); });
   const pm = new T.Vector3();
   function marcasMapa() { const ver = modo === "mapa" && !mov; document.body.classList.toggle("no-mapa", modo === "mapa" || (mov && mov.para.p.y > 100));
@@ -798,7 +800,7 @@
   const rc = new T.Raycaster(), pt = new T.Vector2(); let down = null;
   canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10 || modo !== "parada") return; pt.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); rc.setFromCamera(pt, camera);
-    for (const [k, P] of PARADAS.entries()) if ((P.placas || []).some((m) => rc.intersectObject(m).length)) { if (k === aqui) abrirTexto(); else ir(k); return; } });
+    for (const [k, P] of PARADAS.entries()) if ((P.placas || []).some((m) => m.material.uniforms.uA.value > 0.3 && rc.intersectObject(m).length)) { if (k === aqui) abrirTexto(); else pelo(k); return; } });
 
   /* ---------- os créditos, como num jogo: olhando para o céu, os nomes sobem; no fim, a logo e o nome ---------- */
   const BLOCOS = [

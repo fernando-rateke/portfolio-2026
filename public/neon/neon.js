@@ -25,8 +25,8 @@
   const NEON = ["#ff2f8e", "#36e2ff", "#ff6a2a", "#b04dff", "#ffd24a", "#ff3b3b", "#4dffb8"];
   scene.fog = new T.FogExp2("#1d0f33", 0.011);
   /* ---------- a cor do ar: uma névoa azul-petróleo, como a da referência (o Cyber City Orion); tudo some nela ---------- */
-  const NEVOA = new T.Color("#476a7f");
-  scene.fog = new T.FogExp2(NEVOA, 0.0062);
+  const NEVOA = new T.Color("#2b1747"); // noite roxa: o néon da cidade tingindo a neblina
+  scene.fog = new T.FogExp2(NEVOA, 0.0058);
 
   /* ---------- o céu: azul de chuva, mais claro no horizonte (a luz da cidade batendo nas nuvens) ---------- */
   const ceu = new T.Mesh(new T.SphereGeometry(800, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: U.uT },
@@ -36,15 +36,16 @@
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * n(p); p *= 2.03; a *= .5; } return s; }
       void main(){ vec3 d = normalize(vD); float e = max(d.y, 0.);
-        vec3 c = mix(vec3(.30, .44, .53), vec3(.15, .25, .34), smoothstep(0., .35, e)); c = mix(c, vec3(.05, .09, .14), smoothstep(.3, .95, e));
-        vec2 p = d.xz / (d.y + .2) * 1.2 + vec2(uT * .006, uT * .002); float nv = fbm(p);
-        c += vec3(.22, .32, .38) * smoothstep(.42, .85, nv) * (1. - smoothstep(.05, .8, e)) * .7;
-        c = mix(c, vec3(.28, .42, .5), smoothstep(.02, -.1, d.y));
+        vec3 c = mix(vec3(.55, .14, .42), vec3(.16, .06, .3), smoothstep(0., .22, e)); c = mix(c, vec3(.03, .02, .09), smoothstep(.2, .85, e));
+        c += vec3(.9, .35, .1) * exp(-e * 14.) * .35; // o laranja da cidade colado no horizonte
+        vec2 p = d.xz / (d.y + .2) * 1.2 + vec2(uT * .01, uT * .003); float nv = fbm(p);
+        c += mix(vec3(.6, .12, .45), vec3(.15, .5, .7), smoothstep(.3, .7, fbm(p * .5 + 9.))) * smoothstep(.42, .85, nv) * (1. - smoothstep(.05, .7, e)) * .55;
+        c = mix(c, vec3(.38, .1, .32), smoothstep(.02, -.1, d.y));
         gl_FragColor = vec4(c, 1.); }` }));
   ceu.frustumCulled = false; ceu.renderOrder = -10; scene.add(ceu);
 
   /* ---------- luz: pouca luz geral; quem ilumina são os telões, os anéis e as faixas de néon ---------- */
-  scene.add(new T.HemisphereLight("#7fa6c0", "#0c1620", 0.55));
+  scene.add(new T.HemisphereLight("#a07cff", "#1a0820", 0.5));
   const luzes = [["#38f0d0", 0, 5, -36, 1.6, 26], ["#8a5cff", 0, 1.2, -2, 1.4, 9], ["#ff4f9a", -9, 8, -14, 1.0, 22], ["#46c8ff", 9, 10, -24, 1.0, 22]];
   for (const [c, x, y, z, i, d] of luzes) { const l = new T.PointLight(c, i, d, 1.6); l.position.set(x, y, z); scene.add(l); }
 
@@ -111,27 +112,32 @@
     fragmentShader: `uniform float uT; varying vec3 vL; varying vec3 vN; varying vec4 vC; varying vec3 vS;
       #include <fog_pars_fragment>
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      void main(){ vec3 c = vec3(.035, .05, .065);
+      void main(){ vec3 c = vec3(.012, .012, .026);
         if (abs(vN.y) < .5) { vec2 f = vec2((abs(vN.x) > .5 ? vL.z * vS.z : vL.x * vS.x), vL.y * vS.y);
           // painéis da fachada
-          vec2 pa = fract(f / vec2(3.2, 3.6)); c += vec3(.012, .018, .022) * step(.06, pa.x) * step(.06, pa.y);
-          // as janelas: pontinhos de luz
-          vec2 cel = floor(f / vec2(1.1, 1.5)), g = fract(f / vec2(1.1, 1.5)); float jan = step(.4, g.x) * step(g.x, .6) * step(.42, g.y) * step(g.y, .58);
-          float acesa = step(.86 - vC.w * .1, h(cel + floor(vC.w * 997. + .5))); vec3 cj = mix(vec3(1., .82, .55), vec3(.6, .85, 1.), step(.55, h(cel * 1.3 + 7.)));
-          c += jan * acesa * cj * .9;
-          // faixas horizontais de néon em alguns prédios (verdes, amarelas, ciano)
-          float faixa = step(.96, fract(f.y / 4.8)) * step(.62, vC.w) * step(.08, fract(f.x / 3.2)) * step(fract(f.x / 3.2), .92);
-          c += vC.rgb * faixa * 1.1;
+          vec2 pa = fract(f / vec2(3.2, 3.6)); c += vec3(.01, .01, .02) * step(.06, pa.x) * step(.06, pa.y);
+          // as janelas: pontinhos de luz âmbar, ciano, magenta e branca; algumas piscam devagar
+          float sd = floor(vC.w * 997. + .5);
+          vec2 cel = floor(f / vec2(1.1, 1.5)), g = fract(f / vec2(1.1, 1.5)); float jan = step(.36, g.x) * step(g.x, .64) * step(.4, g.y) * step(g.y, .6);
+          float k = h(cel + sd), acesa = step(.7 - vC.w * .12, k) * (.75 + .25 * step(.15, fract(uT * .05 + h(cel * 1.7 + sd) * 8.)));
+          float q = h(cel * 1.3 + 7. + sd); vec3 cj = q < .4 ? vec3(1., .6, .28) : q < .62 ? vec3(.35, .9, 1.) : q < .8 ? vec3(1., .35, .85) : vec3(1., .95, .9);
+          c += jan * acesa * cj * 1.5;
+          // faixas horizontais de néon em muitos prédios, com uma luz que corre por elas
+          float faixa = step(.955, fract(f.y / 4.8)) * step(.32, vC.w) * step(.06, fract(f.x / 3.2)) * step(fract(f.x / 3.2), .94);
+          float corre = .55 + .45 * smoothstep(.6, 1., sin(f.x * .35 - uT * 2.2 + vC.w * 30.));
+          c += vC.rgb * faixa * 2.2 * corre;
+          // faixas verticais acesas em alguns prédios, como letreiros
+          c += vC.rgb * step(.86, vC.w) * step(.97, fract(f.x / 5.5)) * step(4., f.y) * 1.8;
           // quinas acesas
-          float borda = abs(vN.x) > .5 ? (.5 - abs(vL.z)) * vS.z : (.5 - abs(vL.x)) * vS.x; float q = 1. - smoothstep(.05, .25, borda); c += vC.rgb * q * .8 * step(.7, vC.w); }
+          float borda = abs(vN.x) > .5 ? (.5 - abs(vL.z)) * vS.z : (.5 - abs(vL.x)) * vS.x; float qn = 1. - smoothstep(.05, .25, borda); c += vC.rgb * qn * 1.4 * step(.45, vC.w); }
         else c = vec3(.03, .04, .05);
         gl_FragColor = vec4(c, 1.);
         #include <fog_fragment>
       }` });
-  const CORES_T = ["#3dffb0", "#ffe14a", "#46e8ff", "#3dffb0", "#ff4f9a", "#8a5cff"];
+  const CORES_T = ["#ff2fb4", "#36e2ff", "#ff7a1a", "#b04dff", "#ff3b6b", "#3dffb0", "#ffd24a"];
   function torres(lista) {
     const geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-    const im = new T.InstancedMesh(geo, torreMat, lista.length), M4 = new T.Matrix4(), cor = new Float32Array(lista.length * 4), c = new T.Color();
+    torreMat.uniforms.uT = U.uT; const im = new T.InstancedMesh(geo, torreMat, lista.length), M4 = new T.Matrix4(), cor = new Float32Array(lista.length * 4), c = new T.Color();
     lista.forEach(([x, z, w, d, base, alto], k) => { M4.makeScale(w, alto - base, d).setPosition(x, base, z); im.setMatrixAt(k, M4); c.set(CORES_T[k % CORES_T.length]); cor.set([c.r, c.g, c.b, rnd()], k * 4); });
     geo.setAttribute("cor", new T.InstancedBufferAttribute(cor, 4)); im.frustumCulled = false; scene.add(im); return im;
   }
@@ -241,7 +247,7 @@
 
   /* ---------- o trânsito no ar: carrinhos voando em faixas, com farol branco na frente e lanterna vermelha atrás ---------- */
   let transito = null;
-  function montarTransito() { const N = 70, geo = new T.BoxGeometry(1.6, 0.5, 3.4);
+  function montarTransito() { const N = 320, geo = new T.BoxGeometry(1.6, 0.5, 3.4);
     const m = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: U.uT }]),
       vertexShader: `attribute vec4 via; uniform float uT; varying vec3 vL;
         #include <fog_pars_vertex>
@@ -251,12 +257,13 @@
         }`,
       fragmentShader: `varying vec3 vL;
         #include <fog_pars_fragment>
-        void main(){ vec3 c = vec3(.04, .05, .06); if (vL.z < -1.6) c = vec3(3., 2.8, 2.4); if (vL.z > 1.6) c = vec3(3., .2, .15);
+        void main(){ vec3 c = vec3(.04, .03, .07); if (abs(vL.y) < .06 && abs(vL.x) > .7) c = vec3(.4, .2, .9); if (vL.z < -1.6) c = vec3(3., 2.8, 2.4); if (vL.z > 1.6) c = vec3(3.2, .55, .12);
           gl_FragColor = vec4(c, 1.);
           #include <fog_fragment>
         }` });
     const via = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) { const faixa = i % 7; const x = [-26, -20, 24, 30, -60, 58, 0][faixa] + (rnd() - 0.5) * 3, y = [14, 28, 18, 34, 40, 22, 52][faixa] + (rnd() - 0.5) * 4; via.set([x, y, rnd() * 520, (faixa % 2 ? 1 : -1) * (14 + rnd() * 10)], i * 4); }
+    const XS = [-26, -20, 24, 30, -60, 58, 0, -9, 9, -16, 17, -40, 42, -6, 7], YS = [14, 28, 18, 34, 40, 22, 52, 17, 12, 21, 14, 26, 30, 62, 70];
+    for (let i = 0; i < N; i++) { const faixa = i % XS.length; const x = XS[faixa] + (rnd() - 0.5) * 3, y = YS[faixa] + (rnd() - 0.5) * 4; via.set([x, y, rnd() * 520, (faixa % 2 ? 1 : -1) * (16 + rnd() * 14)], i * 4); }
     geo.setAttribute("via", new T.InstancedBufferAttribute(via, 4)); transito = new T.InstancedMesh(geo, m, N); transito.frustumCulled = false; scene.add(transito); }
 
   /* ---------- o trem suspenso: corre ao longo do cânion, num trilho entre a passarela e os prédios ---------- */
@@ -521,7 +528,7 @@
     while (REF.length < 10) REF.push([999, 0, 0]);
     agua.uniforms.uR.value = REF.slice(0, 10).map(([z, k, f]) => new T.Vector4(z, k, f, 0)); facMat.uniforms.uR.value = agua.uniforms.uR.value; facMat.uniforms.uT = U.uT;
   }
-  let carro = null;
+  let carro = null; const frota = [];
   async function montar() {
     const [sky, asia, car, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/carro.glb"), carregar("/neon/modelos/placas-jp.glb"),
       montarAtlas(), document.fonts ? Promise.all(["800 120px Archivo", "500 60px Archivo", "600 40px Archivo", "800 60px 'Noto Sans JP'"].map((f) => document.fonts.load(f).catch(() => 0))) : 0]);
@@ -594,9 +601,32 @@
     if (placasJP && tJP) { const esc = Math.min(0.006, (tJP[3] - 2) / 3940); placasJP.scale.setScalar(esc); placasJP.position.set(tJP[0] + tJP[2] / 2 + 0.3, Math.min(22, tJP[5] - 4 - 500 * esc), tJP[1]); placasJP.rotation.y = Math.PI / 2; placasJP.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.5; } }); scene.add(placasJP); }
 
     // a neblina entre os prédios e no fundo do cânion (que fica escondido)
-    nevoa(0, -30, -60, 400, 400, "#5b8199", 0.75, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6b91a8", 0.45, -Math.PI / 2);
-    for (const [z, w, y, k] of [[-70, 120, 30, 0.35], [-120, 200, 40, 0.4], [-190, 320, 50, 0.45], [-280, 500, 60, 0.5]]) nevoa(0, y, z, w, y * 2.4, "#6a8ea3", k);
+    nevoa(0, -30, -60, 400, 400, "#3a1d5e", 0.8, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6a2a78", 0.4, -Math.PI / 2);
+    for (const [z, w, y, k] of [[-70, 120, 30, 0.35], [-120, 200, 40, 0.4], [-190, 320, 50, 0.45], [-280, 500, 60, 0.5]]) nevoa(0, y, z, w, y * 2.4, z < -150 ? "#7a2f6e" : "#4a2a7a", k);
     montarTransito(); montarTrem(); montarDrones(); montarHolofotes();
+    // carros voadores de verdade (o mesmo modelo do carro pousado) cruzando o cânion em faixas, com lanterna e farol
+    if (car) { const lv = new T.MeshBasicMaterial({ color: new T.Color(3.2, 0.5, 0.1), toneMapped: false }), fv = new T.MeshBasicMaterial({ color: new T.Color(2.6, 2.5, 2.2), toneMapped: false });
+      const FAIXAS = [[8, 10, 1], [-9, 17, -1], [15, 13, -1], [-15, 20, 1], [6, 24, -1], [-6, 28, 1], [20, 18, 1], [-20, 24, -1], [11, 32, 1], [-12, 36, -1], [3, 42, -1], [25, 30, 1]];
+      FAIXAS.forEach(([x, y, sent], i) => { const g = new T.Group(); const c2 = car.clone(true); c2.position.set(0, 0, 0); c2.rotation.set(0, sent > 0 ? 0 : Math.PI, 0); g.add(c2);
+        const bb = new T.Box3().setFromObject(c2), tz = sent > 0 ? bb.min.z - 0.02 : bb.max.z + 0.02, hz = sent > 0 ? bb.max.z + 0.02 : bb.min.z - 0.02, ty = bb.min.y + (bb.max.y - bb.min.y) * 0.55;
+        for (const sx of [-0.45, 0.45]) { const t = new T.Mesh(new T.BoxGeometry(0.42, 0.1, 0.04), lv); t.position.set(sx, ty, tz); g.add(t); const f = new T.Mesh(new T.BoxGeometry(0.3, 0.08, 0.04), fv); f.position.set(sx * 1.1, ty - 0.1, hz); g.add(f); }
+        scene.add(g); frota.push({ g, x, y, sent, v: 16 + (i % 5) * 4, fase: (i * 0.37) % 1 }); }); }
+    // letreiros saindo das fachadas, pendurados no cânion e virados para quem vem pela passarela (como na referência)
+    { const LS = [["INOVAÇÃO", "#ffb347", 0], ["未来", "#ff2fb4", 1], ["NEON 27", "#36e2ff", 0], ["夢", "#b04dff", 1], ["ARCADE", "#3dffb0", 0], ["電気", "#ff3b6b", 1], ["CYBER", "#ff2fb4", 0], ["ゲーム", "#36e2ff", 1], ["HOTEL", "#ffd24a", 0], ["ラーメン", "#ff7a1a", 1]];
+      const lados = lista.slice(0, nCanion).filter(([x, z]) => z < -2 && z > -125).sort((a, b) => b[1] - a[1]);
+      let k = 0; const porLado = { "-1": 0, "1": 0 }; lados.forEach(([x, z, w, d], i) => { const ld = x > 0 ? 1 : -1; if (porLado[ld] >= 6 || (ld > 0 && i % 2)) return; porLado[ld]++; const lado = x > 0 ? 1 : -1, face = x - lado * w / 2; if (x < 0 && Math.abs(z + 18) < d / 2 + 5) return; // longe do OBRIGADO
+        // à direita só verticais (o trem e as faixas de carros passam perto dessa fachada); à esquerda, horizontais grandes
+        const vert = lado > 0 ? 1 : 0, op = LS.filter((e) => e[2] === vert); const [t, c] = op[k++ % op.length]; const m = vert ? vertical(t, c, [...t].length * 1.4 + 0.6) : placa([[t, 200, 800]], c, 8.4, 2.5, "8px", 1, 100);
+        if (vert) m.scale.setScalar(1.9); const larg = vert ? 1.75 : 8.4, y = vert ? 9 + (k % 3) * 2 : 4.5 + (k % 4) * 1.6;
+        por(m, face - lado * (larg / 2 + 0.35), y, z + (k % 2 ? 0.25 : -0.25) * d); fundoEscuro(m); m.userData.fundo.material.opacity = 0.75;
+        const braco = new T.Mesh(new T.BoxGeometry(larg + 0.4, 0.08, 0.08), new T.MeshStandardMaterial({ color: "#20242c", metalness: 0.6, roughness: 0.5 })); braco.position.set(face - lado * (larg / 2 + 0.2), y + (vert ? m.geometry.parameters.height * 0.95 + 0.1 : 1.35), m.position.z); scene.add(braco); }); }
+    // letreiros de néon no alto dos prédios do cânion, de frente para quem vem pela passarela
+    { const PAL = [["未来", "#ff2fb4"], ["INOVAÇÃO", "#36e2ff"], ["夢", "#ff7a1a"], ["SETOR 27", "#b04dff"], ["ゲーム", "#3dffb0"], ["FUTURO", "#ff3b6b"], ["ラテケ", "#ffd24a"], ["2027", "#36e2ff"], ["電脳", "#ff2fb4"]];
+      lista.slice(0, nCanion).filter(([x, z, w, d, b, a]) => z < -30 && z > -175 && a < 95).filter((_, i) => i % 2 === 0).slice(0, PAL.length).forEach(([x, z, w, d, b, a], i) => {
+        const [t, c] = PAL[i], larg = Math.min(w * 0.9, 16), alt = larg * 0.28; const m = placa([[t, 190, 800]], c, larg, alt, "8px", 1, 90);
+        por(m, x, a + alt / 2 + 0.6, z + d / 2 - 0.5); fundoEscuro(m); m.userData.fundo.material.opacity = 0.7;
+        const viga = new T.Mesh(new T.BoxGeometry(larg, 0.25, 0.25), new T.MeshStandardMaterial({ color: "#1a1d24", metalness: 0.6, roughness: 0.5 })); viga.position.set(x, a + 0.35, z + d / 2 - 0.5); scene.add(viga);
+      }); }
 
     // o futuro: três carros voadores passam pelo cânion, cada um puxando uma faixa holográfica (do texto futuro.md).
     // Só existem quando se está no lugar "O futuro"
@@ -635,7 +665,7 @@
     mFinal = new T.ShaderMaterial({ uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, uT: U.uT }, vertexShader: vs,
       fragmentShader: `uniform sampler2D t, b1, b2; uniform float uT; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         void main(){ vec2 d = (vU - .5) * .0035; // aberração de cor: o vermelho e o azul se separam um pouco nas bordas
-          vec3 c = vec3(texture2D(t, vU + d).r, texture2D(t, vU).g, texture2D(t, vU - d).b) + texture2D(b1, vU).rgb * .6 + texture2D(b2, vU).rgb * .85;
+          vec3 c = vec3(texture2D(t, vU + d).r, texture2D(t, vU).g, texture2D(t, vU - d).b) + texture2D(b1, vU).rgb * .8 + texture2D(b2, vU).rgb * 1.15;
           c *= 1. - .35 * smoothstep(.45, .95, length(vU - .5) * 1.25); // vinheta
           c += (h(vU * 900. + fract(uT) * 37.) - .5) * .035; // granulação de filme
           gl_FragColor = vec4(c, 1.);
@@ -681,12 +711,13 @@
     else if (modo === "parada" || modo === "mapa") { const p = pose(modo === "mapa" ? -2 : aqui), k = 1 - Math.exp(-dt * 2.5); if (modo === "parada") ultimo = aqui;
       cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.07 + Math.sin(t * 0.13) * 0.01 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.05 + Math.sin(t * 0.17) * 0.005 - cam.pitch) * k; cam.fov += (p.fov - cam.fov) * k; }
     aplicar(); U.uT.value = t;
-    { const alto = cl((camera.position.y - 30) / 120); scene.fog.density = 0.0062 * (1 - alto * 0.72); }
+    { const alto = cl((camera.position.y - 30) / 120); scene.fog.density = 0.0058 * (1 - alto * 0.72); }
     // os carros do futuro: passam por cima da câmera e seguem cânion adentro, um a cada 6 s
     for (const v of PARADAS[0].voos || []) { const vis = PARADAS[0].placas[0].material.uniforms.uA.value > 0.02; v.g.visible = vis; if (!vis) continue;
       // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
       const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
+    for (const f of frota) { const L = 340, u = ((t * f.v / L + f.fase) % 1), z = f.sent > 0 ? -280 + u * L : 60 - u * L; f.g.position.set(f.x + Math.sin(t * 0.4 + f.fase * 9) * 0.8, f.y + Math.sin(t * 0.9 + f.fase * 5) * 0.3, z); f.g.rotation.z = Math.sin(t * 0.7 + f.fase * 7) * 0.06; }
     if (porta) { const P = PARADAS[aqui]; const uc = credT == null ? 0 : credT < 0 ? 1 : (performance.now() - credT) / 1000 / DUR_C; porta.alvo = P && P.id === "creditos" && modo === "parada" && uc > 0.8 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
       for (const f of porta.folhas) f.f.position.x = f.x0 + f.sx * porta.k * 1.15; }
     for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }

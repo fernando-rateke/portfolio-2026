@@ -38,7 +38,7 @@
     {
      "titulo": "Haketemodu",
      "subtitulo": "O modelo físico de Hollow Depths",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/haketemodu.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",
@@ -110,7 +110,7 @@
     {
      "titulo": "Ciclo Trigonométrico",
      "subtitulo": "",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/ciclo.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",
@@ -138,7 +138,7 @@
     {
      "titulo": "Era Vargas: galeria de fotos",
      "subtitulo": "",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/vargas.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",
@@ -208,7 +208,7 @@
     {
      "titulo": "Vozes pelo Ambiente",
      "subtitulo": "Jogo e teaser",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/vozes.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",
@@ -238,7 +238,7 @@
     {
      "titulo": "Extração de óleos essenciais",
      "subtitulo": "Química Orgânica · 3º ano",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/oleos.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",
@@ -271,7 +271,7 @@
     {
      "titulo": "AcousticBuild",
      "subtitulo": "Desenvolvimento Web Full-Stack · 2º Trimestre",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/acoustic.webp",
      "contexto": "O AcousticBuild é um projeto full-stack desenvolvido no curso técnico integrado à Iniciação Científica de Matemática, voltado à análise e previsão do desempenho acústico de edificações.",
      "aprendizagens": "Construímos uma interface moderna e responsiva com React no frontend, API RESTful com Python e FastAPI no backend, banco SQLite via SQLAlchemy, autenticação JWT e criptografia de senhas com Bcrypt, tornando cálculos de engenharia acústica acessíveis para arquitetos e projetistas.",
      "importancia": "",
@@ -320,7 +320,7 @@
     {
      "titulo": "Hackathon",
      "subtitulo": "",
-     "imagem": "",
+     "imagem": "/pavilhao/img/atividades/hackathon.webp",
      "contexto": "",
      "aprendizagens": "",
      "importancia": "",

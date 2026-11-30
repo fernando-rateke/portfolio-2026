@@ -89,6 +89,9 @@ Não inventar nada: o que não veio dele fica em branco.
   néon por lugar), o **controle pelo celular** com "Abrir o mapa" e os lugares, e **mais coisas se mexendo**: os textos do
   futuro passam como faixas puxadas por carros voadores (desaceleram na frente da câmera para dar tempo de ler), um trem
   suspenso, drones, holofotes varrendo o céu, o OBRIGADO acendendo como néon velho e a faixa de nomes correndo.
+- 30/11, mais tarde: o **beco da cidade velha** (casas de muitas janelas, riacho de esgoto, lanternas, letreiros, vapor)
+  e a **casa do fim**. Os **créditos acontecem no beco**: os nomes sobem enquanto a câmera anda devagar da entrada até
+  a casa; a porta de papel corre e a câmera entra na sala acesa, onde aparece o fim.
 
 ## Como fica leve
 

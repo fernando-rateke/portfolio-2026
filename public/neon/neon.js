@@ -5,8 +5,8 @@
    piso de grade molhado (reflexo de verdade) e brilho do néon com granulação e aberração de cor.
    Modelos prontos (Sketchfab, CC BY): "Low Poly Night City Building Skyline" e "Asian Themed Low Poly Night City
    Buildings" (99.Miles), "Cyber Vehicle" (Alt), "Japanese neon sign set" (YD Visual). O resto é feito aqui.
-   Três paradas: o futuro (atrás do carro, olhando a praça), os agradecimentos (o letreiro na fachada) e os créditos
-   (olhando para o céu). A chegada é direta: a câmera do Pavilhão entra numa TV que já mostra esta cena. */
+   Três paradas: o futuro (atrás do carro, olhando a praça), os agradecimentos (o letreiro na fachada) e os créditos,
+   que passam enquanto a câmera anda pelo beco da cidade velha até a casa do fim. A chegada é direta: a câmera do Pavilhão entra numa TV que já mostra esta cena. */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const N3 = (window.NEON = {});
@@ -324,8 +324,9 @@
   const PARADAS = [
     { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro", marca: V3(3, 2, -30) },
     { id: "agradecimentos", nome: "Agradecimentos", kj: "感謝", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos", marca: V3(-20, 8, -18) },
-    { id: "beco", nome: "O beco", kj: "路地", cor: "#ffb347", p: V3(-13, -22.3, -19), yaw: 0, pitch: 0.04, fov: 64, marca: V3(-13, -17, -58) },
-    { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(-13, -22.5, -83), yaw: 0, pitch: 0.06, fov: 58, marca: V3(-13, -16, -93), anda: V3(0, 0.15, -10.6) },
+    // os créditos andam pelo beco: começam na entrada, os nomes sobem enquanto a câmera caminha entre as casas,
+    // e acabam na casa do fim, com a porta correndo e a câmera entrando na sala acesa
+    { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(-13, -22.3, -19), yaw: 0, pitch: 0.05, fov: 62, marca: V3(-13, -17, -58), anda: V3(0, -0.05, -74.6) },
   ];
   const MAPA = { p: V3(0, 175, 28), yaw: 0, pitch: -1.2, fov: 58 };
   /* ---------- o beco: lá embaixo, sob a passarela, a cidade velha. Um corredor estreito entre casas de muitas janelas,
@@ -668,7 +669,7 @@
       fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
     modo = "andando"; ui(); }
   // ir a um lugar "pelo mapa" (o índice, o mapa e o celular): sobe ao mapa e desce no lugar, como no Ato 1
-  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); const no = (i) => PARADAS[i] && ["beco", "creditos"].includes(PARADAS[i].id); if (modo === "parada" && no(aqui) && no(k)) return ir(k, 3.2); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
+  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
   function abrirMapa(depois) { if (mov || modo !== "parada") return; ir(-2, 2.2); const f = mov.fim; mov.fim = () => { f(); aqui = -2; if (depois) depois(); }; }
   function fecharMapa() { if (modo !== "mapa" || mov) return; const k = ultimo; ir(k >= 0 ? k : -1); }
   let ultimo = -1;
@@ -686,7 +687,7 @@
       // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
       const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
-    if (porta) { const P = PARADAS[aqui]; porta.alvo = P && P.id === "creditos" && modo === "parada" && credT != null && t - chegouEm > 1 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
+    if (porta) { const P = PARADAS[aqui]; const uc = credT == null ? 0 : credT < 0 ? 1 : (performance.now() - credT) / 1000 / DUR_C; porta.alvo = P && P.id === "creditos" && modo === "parada" && uc > 0.8 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
       for (const f of porta.folhas) f.f.position.x = f.x0 + f.sx * porta.k * 1.15; }
     for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }
     marcasMapa();
@@ -741,14 +742,14 @@
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
     { t: "Amigos", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
     { t: "Arte do jogo Nós", itens: [["", "Luana Lupi Vergara"]] },
-    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
+    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)", "experimentos: JaysonStauffer, KimTsyhanovskyi, topfrank2013, glowbox3d, Smoggybeard, eugen_vahrushin, TiSzma, SfDragonDojo, maxdragon, Proframe_Studios, ChubbyPanda (CC BY)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
   ];
   const cred = document.getElementById("cred");
   cred.innerHTML = `<div class="faixa"></div><div class="rolo"><div class="abre"></div>${BLOCOS.map((b) => `<section><h3>${esc(b.t)}</h3>${b.itens.map(([papel, ...nomes]) => `<div class="it">${papel ? `<small>${esc(papel)}</small>` : ""}${nomes.map((n) => `<span${n.length > 40 ? ' class="mini"' : ""}>${esc(n)}</span>`).join("")}</div>`).join("")}</section>`).join("")}<div style="height:40vh"></div></div>
     <div class="fim" role="status"><div class="marca"><img src="/rateke-icone.svg" alt="">Fernando Rateke Neto</div><small>Portfólio · 3º ano · Colégio SESI</small><a href="/">Voltar ao começo</a></div>
     <button class="pular" type="button">Pular</button>`;
   const rolo = cred.querySelector(".rolo"), fimC = cred.querySelector(".fim");
-  let credT = null; const DUR_C = Q.has("rapido") ? 6 : 36;
+  let credT = null; const DUR_C = Q.has("rapido") ? 8 : 48; // o tempo de andar o beco inteiro, devagar
   function comecarCreditos() { cred.classList.add("on"); cred.classList.remove("acabou"); fimC.classList.remove("on"); cred.querySelector(".faixa").style.opacity = 1; credT = performance.now(); }
   function pararCreditos() { credT = null; cred.classList.remove("on"); fimC.classList.remove("on"); }
   function acabarCreditos() { credT = -1; cred.classList.add("acabou"); fimC.classList.add("on"); rolo.style.transform = `translate(-50%, ${-rolo.offsetHeight}px)`; cred.querySelector(".faixa").style.opacity = 0.4; }
@@ -762,7 +763,7 @@
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
     return { id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
   function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
-  N3.cena = () => scene; N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
+  N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // para os testes N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
      foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */

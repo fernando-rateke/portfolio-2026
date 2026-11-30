@@ -53,7 +53,7 @@
   #cred .it { margin: 0 0 14px; } #cred .it small { display: block; font: 400 12.5px "Archivo", sans-serif; letter-spacing: .04em; opacity: .6; margin-bottom: 3px; }
   #cred .it span { display: block; font: 500 20px/1.45 "Archivo", sans-serif; }
   #cred .it span.mini { font-size: 14px; opacity: .8; }
-  #cred .fim { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; opacity: 0; transition: opacity 1.6s; }
+  #cred .fim { background: radial-gradient(ellipse at center, rgba(12,7,3,.55), rgba(12,7,3,0) 62%); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; opacity: 0; transition: opacity 1.6s; }
   #cred .fim.on { opacity: 1; pointer-events: auto; }
   #cred .fim .marca { display: flex; align-items: center; gap: 18px; font: 800 clamp(26px, 4vw, 48px) "Archivo", sans-serif; letter-spacing: -.01em; }
   #cred .fim img { width: 1.4em; height: 1.4em; border-radius: 22%; box-shadow: 0 6px 30px rgba(0,0,0,.5); }
@@ -71,12 +71,12 @@
   #mapa { position: fixed; z-index: 6; right: 22px; bottom: 26px; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border: 1px solid rgba(233,243,255,.45); border-radius: 2px; background: rgba(6,10,16,.45); color: var(--tinta); font: 700 14px "Archivo", sans-serif; letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #mapa:hover, #mapa:focus-visible { background: var(--tinta); color: #060412; outline: none; } #mapa svg { width: 20px; height: 20px; } #mapa kbd { font: 11px "Geist Mono", monospace; opacity: .6; border: 1px solid currentColor; border-radius: 3px; padding: 0 5px; }
   #marcas { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
-  .marca { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--tinta); opacity: 0; visibility: hidden; transition: opacity .4s; pointer-events: auto; }
-  .marca.on { opacity: 1; visibility: visible; }
-  .marca i { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 8px; box-sizing: border-box; font: 800 20px "Noto Sans JP", sans-serif; font-style: normal; color: var(--cor); border: 2px solid var(--cor); border-radius: 4px; background: rgba(4,8,14,.7);
+  .selo { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--tinta); opacity: 0; visibility: hidden; transition: opacity .4s; pointer-events: auto; }
+  .selo.on { opacity: 1; visibility: visible; }
+  .selo i { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 8px; box-sizing: border-box; font: 800 20px "Noto Sans JP", sans-serif; font-style: normal; color: var(--cor); border: 2px solid var(--cor); border-radius: 4px; background: rgba(4,8,14,.7);
     box-shadow: 0 0 18px var(--cor), inset 0 0 12px color-mix(in srgb, var(--cor) 40%, transparent); animation: pulsa 2.4s ease-in-out infinite; }
-  .marca span { font: 700 14px "Archivo", sans-serif; letter-spacing: .04em; padding: 4px 10px; background: rgba(4,8,14,.75); border-left: 2px solid var(--cor); white-space: nowrap; }
-  .marca:hover i, .marca:focus-visible i { background: var(--cor); color: #060412; } .marca:focus-visible { outline: none; }
+  .selo span { font: 700 14px "Archivo", sans-serif; letter-spacing: .04em; padding: 4px 10px; background: rgba(4,8,14,.75); border-left: 2px solid var(--cor); white-space: nowrap; }
+  .selo:hover i, .selo:focus-visible i { background: var(--cor); color: #060412; } .selo:focus-visible { outline: none; }
   @keyframes pulsa { 50% { box-shadow: 0 0 30px var(--cor), inset 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); } }
   body.no-mapa #ler, body.creditos #mapa { opacity: 0 !important; pointer-events: none !important; }
   body.limpo #mapa, body.limpo #som, body.limpo #indice, body.limpo #ler, body.limpo #entrada { display: none !important; }

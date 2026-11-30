@@ -117,7 +117,7 @@
           vec2 pa = fract(f / vec2(3.2, 3.6)); c += vec3(.012, .018, .022) * step(.06, pa.x) * step(.06, pa.y);
           // as janelas: pontinhos de luz
           vec2 cel = floor(f / vec2(1.1, 1.5)), g = fract(f / vec2(1.1, 1.5)); float jan = step(.4, g.x) * step(g.x, .6) * step(.42, g.y) * step(g.y, .58);
-          float acesa = step(.86 - vC.w * .1, h(cel + vC.w * 31.)); vec3 cj = mix(vec3(1., .82, .55), vec3(.6, .85, 1.), step(.55, h(cel * 1.3 + 7.)));
+          float acesa = step(.86 - vC.w * .1, h(cel + floor(vC.w * 997. + .5))); vec3 cj = mix(vec3(1., .82, .55), vec3(.6, .85, 1.), step(.55, h(cel * 1.3 + 7.)));
           c += jan * acesa * cj * .9;
           // faixas horizontais de néon em alguns prédios (verdes, amarelas, ciano)
           float faixa = step(.96, fract(f.y / 4.8)) * step(.62, vC.w) * step(.08, fract(f.x / 3.2)) * step(fract(f.x / 3.2), .92);
@@ -322,11 +322,204 @@
   // a chegada (atrás do carro) não mostra nada do conteúdo; cada lugar só se revela quando se chega nele
   const CHEGADA = { p: V3(0, 2.1, 9), yaw: 0, pitch: 0.06, fov: 62 };
   const PARADAS = [
-    { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro", marca: V3(0, 2, -36) },
+    { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro", marca: V3(3, 2, -30) },
     { id: "agradecimentos", nome: "Agradecimentos", kj: "感謝", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos", marca: V3(-20, 8, -18) },
-    { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(0, 46, -10), yaw: 0, pitch: -0.06, fov: 66, marca: V3(0, 46, -60) },
+    { id: "beco", nome: "O beco", kj: "路地", cor: "#ffb347", p: V3(-13, -22.3, -19), yaw: 0, pitch: 0.04, fov: 64, marca: V3(-13, -17, -58) },
+    { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(-13, -22.5, -83), yaw: 0, pitch: 0.06, fov: 58, marca: V3(-13, -16, -93), anda: V3(0, 0.15, -10.6) },
   ];
   const MAPA = { p: V3(0, 175, 28), yaw: 0, pitch: -1.2, fov: 58 };
+  /* ---------- o beco: lá embaixo, sob a passarela, a cidade velha. Um corredor estreito entre casas de muitas janelas,
+     com um riacho de esgoto no meio, letreiros, lanternas, cabos e vapor; no fim, uma casa com a porta acesa. É ela que
+     leva ao final do portfólio: nos créditos a porta corre e a câmera entra na luz. Tudo com a própria semente, para não
+     mexer no resto da cidade. ---------- */
+  const BECO = { x: -13, y: -24, z0: -16, z1: -92, larg: 4 };
+  let porta = null;
+  function montarBeco() {
+    const lerp = (a, b, t) => a + (b - a) * t;
+    let s2 = 77; const r = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+    const { x: BX, y: BY, z0: Z0, z1: Z1, larg: BL } = BECO, xe = BX - BL / 2, xd = BX + BL / 2, comp = Z0 - Z1;
+    const g = new T.Group(); g.name = "beco"; scene.add(g);
+    // as casas: blocos empilhados dos dois lados, cada um com a sua cor desbotada, o seu tamanho de janela e a sua altura
+    const casas = []; const CORES = ["#8fa89a", "#b9a98f", "#a38f96", "#8d97a6", "#a9a37f", "#9c8a7a", "#7f9aa0"];
+    for (const lado of [-1, 1]) { let z = Z0 + 3; while (z > Z1 + 1.5) { const d = Math.min(3.6 + r() * 3.4, z - Z1 + 0.5), w = lado < 0 ? 6 : 5.2, x = lado < 0 ? xe - w / 2 : xd + w / 2;
+        const topo = lado < 0 ? -9 + r() * 9.5 : -12 + r() * 9.4; casas.push([x, z - d / 2, w, d, BY - 12, Math.min(topo, lado < 0 ? 0.6 : -2.2), lado]); z -= d + (r() < 0.25 ? 0.5 : 0); } }
+    // atrás da casa do fim, dos dois lados dela, o quarteirão continua (sem entrar na casa)
+    casas.push([BX - 3.4 - 2.3, Z1 - 5.5, 4.6, 13, BY - 12, -5, -2], [BX + 3.4 + 1.9, Z1 - 5.5, 3.8, 13, BY - 12, -7, 2]);
+    const facMat = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 }, uR: { value: [] } }]),
+      vertexShader: `attribute vec4 cor; attribute vec2 jan; varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec2 vJ;
+        #include <fog_pars_vertex>
+        void main(){ vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; vN = normal; vC = cor; vJ = jan;
+          vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform float uT; uniform vec4 uR[10]; varying vec3 vW; varying vec3 vN; varying vec4 vC; varying vec2 vJ;
+        #include <fog_pars_fragment>
+        vec3 cor(float k){ return k < .5 ? vec3(1., .3, .6) : k < 1.5 ? vec3(.3, .9, 1.) : k < 2.5 ? vec3(1., .75, .35) : vec3(.3, 1., .6); }
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main(){ float sd = floor(vC.w * 97. + .5); // inteiro: a semente não pode variar de pixel para pixel
+          if (vN.y > .5) { gl_FragColor = vec4(vec3(.025, .03, .035), 1.);
+            #include <fog_fragment>
+            return; }
+          float u = (abs(vN.x) > .5 ? vW.z : vW.x) + sd, y = vW.y + 24.;
+          float fl = floor(y / 2.7), fy = fract(y / 2.7) * 2.7;
+          // a parede: concreto desbotado na cor da casa, com escorridos de sujeira e a laje de cada andar
+          vec3 c = vC.rgb * .03; float suj = n(vec2(u * 2.2, y * .12 + sd)) * .6 + n(vec2(u * 7., y * .5)) * .4; float esc = n(vec2(u * 1.3, y * .03 + sd * .37)); c *= (.35 + .9 * suj) * (.5 + .8 * smoothstep(.2, .7, esc));
+          c *= 1. - .5 * smoothstep(.15, 0., fy); c += vC.rgb * .012 * smoothstep(2.45, 2.6, fy);
+          // poças de luz: as lanternas vermelhas (uma a cada 3 m) e os letreiros pintam as paredes
+          float dzl = mod(vW.z + 14., 3.) - 1.5; float dl2 = dzl * dzl + (y - 4.4) * (y - 4.4) + 2.2; c += vec3(.6, .1, .04) * .16 / (1. + dl2 * 1.2);
+          for (int i = 0; i < 10; i++) { vec4 q = uR[i]; float dd2 = (vW.z - q.x) * (vW.z - q.x) + (y - 6.5) * (y - 6.5) * .3 + 1.; c += cor(q.y) * q.z * .05 / (1. + dd2 * .5); }
+          c += vec3(.02, .012, .012) * smoothstep(5., 0., y);
+          float lj = vJ.x, cel = floor(u / lj); vec2 fj = vec2(fract(u / lj), fy);
+          if (fl < 1.) {
+            // o térreo: porta de enrolar fechada, ou uma loja acesa
+            float loja = step(.58, h(vec2(cel, sd)));
+            float vao = step(.14, fj.x) * step(fj.x, .86) * step(.95, fy) * step(fy, 2.15);
+            vec3 dentro = mix(vec3(1., .66, .36), vec3(.5, .85, 1.), step(.7, h(vec2(cel, sd + 3.)))) * (.08 + .3 * smoothstep(0., 2.1, fy)) * (.6 + .4 * n(vec2(u * 4., fy * 3.)));
+            dentro *= 1. - .8 * step(fy, .9) * step(.3, fract(u * 2.3)) * step(fract(u * 2.3), .9); // prateleiras e balcão contra a luz
+            // prateleiras com coisas contra a luz, os montantes da vitrine e a faixa acesa do nome da loja
+            float prat = step(.5, h(vec2(floor(u * 5.), floor(fy * 3.)) + sd)) * step(fract(fy * 3.), .55) * step(fy, 1.7);
+            dentro *= 1. - .7 * prat; dentro *= 1. - .9 * step(.94, fract(fj.x * 3.)) - .8 * step(abs(fy - 1.36), .025);
+            dentro = mix(dentro, cor(floor(h(vec2(cel, sd + 5.)) * 4.)) * .8, step(1.8, fy) * step(fy, 2.1));
+            vec3 grade = vec3(.035, .038, .04) * (.6 + .4 * smoothstep(.3, .7, fract(fy * 7.))) * (.6 + .5 * suj);
+            c = mix(c, loja > .5 ? dentro : grade, vao);
+          } else {
+            // as janelas: muitas, pequenas, cada uma com a sua luz, cortina e às vezes grade
+            float jx = step(.18, fj.x) * step(fj.x, .82), jy = step(.75, fy) * step(fy, 1.95), j = jx * jy;
+            float k = h(vec2(cel, fl) + sd), acesa = step(.42, k);
+            vec3 luz = k > .86 ? vec3(.45, .7, 1.) * (.75 + .25 * sin(uT * 9. + cel * 3.) * step(.5, fract(uT * .7 + k * 5.))) : k > .8 ? vec3(1., .45, .7) : mix(vec3(1., .74, .44), vec3(1., .9, .75), h(vec2(fl, cel) + 2.));
+            float cort = smoothstep(.6, 1.2, fy - .75 + (fj.x - .5) * (h(vec2(cel, fl + 9.)) - .5) * 1.4) * step(.5, h(vec2(cel + 4., fl)));
+            float teto = exp(-pow((fj.x - .5) * 3.5, 2.)) * smoothstep(1.1, 1.95, fy);
+            vec3 vid = acesa > .5 ? luz * (.32 + .55 * teto) * (1. - cort * .75) * (.75 + .25 * n(vec2(u * 3., y * 3.))) : vec3(.012, .018, .025) + vec3(.03, .04, .05) * smoothstep(.75, 1.95, fy);
+            vid *= 1. - .85 * step(fy, 1.08) * step(.5, h(vec2(cel, fl + 3.))) * step(.25, fract(fj.x * 3.)); // vasos e caixas no parapeito
+            float barras = step(.55, vJ.y) * smoothstep(.8, .9, fract(u * 6.));
+            vid = mix(vid, vec3(.05), barras * .9);
+            float caixilho = step(.48, abs(fj.x - .5)) + step(.56, abs(fy - 1.35));
+            c = mix(c, vid, j); c = mix(c, vec3(.07, .07, .075), (1. - j) * step(.14, fj.x) * step(fj.x, .86) * step(.71, fy) * step(fy, 1.99));
+            c += vec3(.05, .048, .045) * step(.68, fy) * step(fy, .74) * jx; // o peitoril
+          }
+          gl_FragColor = vec4(c, 1.);
+          #include <fog_fragment>
+        }` });
+    { const geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0); const im = new T.InstancedMesh(geo, facMat, casas.length), M4 = new T.Matrix4(), cor = new Float32Array(casas.length * 4), jan = new Float32Array(casas.length * 2), c = new T.Color();
+      casas.forEach(([x, z, w, d, b, a], k) => { M4.makeScale(w, a - b, d).setPosition(x, b, z); im.setMatrixAt(k, M4); c.set(CORES[k % CORES.length]); cor.set([c.r, c.g, c.b, r()], k * 4); jan.set([1.25 + r() * 0.6, r()], k * 2); });
+      geo.setAttribute("cor", new T.InstancedBufferAttribute(cor, 4)); geo.setAttribute("jan", new T.InstancedBufferAttribute(jan, 2)); im.frustumCulled = false; g.add(im); }
+    // o chão: duas calçadas de pedra molhada e, no meio, o canal do esgoto
+    const pedra = new T.MeshStandardMaterial({ color: "#1b1f24", roughness: 0.26, metalness: 0.35 });
+    for (const sx of [-1, 1]) { const cal = new T.Mesh(new T.BoxGeometry(BL / 2 - 0.65, 0.4, comp + 8), pedra); cal.position.set(BX + sx * (BL / 4 + 0.325), BY - 0.2, (Z0 + Z1) / 2 - 2); g.add(cal);
+      const meio = new T.Mesh(new T.BoxGeometry(0.12, 0.55, comp + 8), new T.MeshStandardMaterial({ color: "#2a2f33", roughness: 0.6 })); meio.position.set(BX + sx * 0.66, BY - 0.3, (Z0 + Z1) / 2 - 2); g.add(meio); }
+    // o riacho de esgoto: água turva esverdeada correndo, espuma suja, e o néon dos letreiros refletido e tremendo
+    const REF = []; const agua = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: U.uT, uR: { value: [] } }]),
+      vertexShader: `varying vec3 vW;
+        #include <fog_pars_vertex>
+        void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform float uT; uniform vec4 uR[10]; varying vec3 vW;
+        #include <fog_pars_fragment>
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        vec3 cor(float k){ return k < .5 ? vec3(1., .3, .6) : k < 1.5 ? vec3(.3, .9, 1.) : k < 2.5 ? vec3(1., .75, .35) : vec3(1., .2, .15); }
+        void main(){ vec2 p = vec2(vW.x * 7., vW.z * 2.2 + uT * 1.6); float a = n(p) * .6 + n(p * 2.7 + 4.) * .4;
+          vec3 c = mix(vec3(.005, .009, .008), vec3(.014, .026, .02), a);
+          float esp = smoothstep(.7, .85, n(vec2(vW.x * 7., vW.z * 2.2 + uT * 1.1) + a)); c = mix(c, vec3(.12, .12, .09), esp * .45);
+          float dz = (a - .5) * 1.1; vec3 r = vec3(0.);
+          // o reflexo se quebra nas ondinhas: só as cristas pegam a luz
+          float crista = smoothstep(.45, .85, n(vec2(vW.x * 16., vW.z * 1.4 - uT * 1.3))) * smoothstep(.3, .8, n(vec2(vW.x * 5. + 3., vW.z * .5 - uT * .6)));
+          for (int i = 0; i < 10; i++) { vec4 q = uR[i]; float e = exp(-pow((vW.z + dz - q.x) * .7, 2.)); r += cor(q.y) * e * q.z * .9 * crista; }
+          float lant = pow(.5 + .5 * cos((vW.z + dz * .6 + 17.) * 2.0944), 8.) * .7; r += vec3(1., .22, .12) * lant * crista;
+          vec3 v = normalize(cameraPosition - vW); float fr = mix(.25, 1., pow(1. - max(v.y, 0.), 3.));
+          c += r * fr * (1. - esp * .7) + vec3(.01, .05, .03) * a * .3;
+          gl_FragColor = vec4(c, 1.);
+          #include <fog_fragment>
+        }` });
+    { const m = new T.Mesh(new T.PlaneGeometry(1.2, comp + 8), agua); m.rotation.x = -Math.PI / 2; m.position.set(BX, BY - 0.42, (Z0 + Z1) / 2 - 2); g.add(m); }
+    // pontinhos de travessia sobre o canal
+    for (const z of [-34, -58, -79]) { const pt = new T.Mesh(new T.BoxGeometry(1.5, 0.12, 0.9), pedra); pt.position.set(BX, BY - 0.06, z); g.add(pt); }
+    // aparelhos de ar-condicionado, canos e varandinhas presos nas fachadas que dão para o beco
+    const metal = new T.MeshStandardMaterial({ color: "#2c3136", roughness: 0.6, metalness: 0.5 });
+    const arc = [], canos = [], varandas = [];
+    for (const [x, z, w, d, b, a, lado] of casas) { if (Math.abs(lado) > 1) continue; const fx = lado < 0 ? xe : xd, s = -lado; const andares = Math.floor((a - BY) / 2.7);
+      for (let f = 1; f < andares; f++) { if (r() < 0.55) arc.push([fx + s * 0.25, BY + f * 2.7 + 0.35 + r() * 0.3, z + (r() - 0.5) * (d - 1.2)]); if (r() < 0.16) varandas.push([fx + s * 0.32, BY + f * 2.7 + 0.1, z, d * 0.6]); }
+      if (r() < 0.6) canos.push([fx + s * 0.1, z + (r() - 0.5) * d * 0.8, a]); }
+    const inst = (geo, mat, itens, set) => { const im = new T.InstancedMesh(geo, mat, itens.length), M4 = new T.Matrix4(); itens.forEach((it, i) => { set(M4, it); im.setMatrixAt(i, M4); }); im.frustumCulled = false; g.add(im); return im; };
+    inst(new T.BoxGeometry(0.5, 0.55, 0.85), metal, arc, (M4, [x, y, z]) => M4.makeTranslation(x, y, z));
+    inst(new T.CylinderGeometry(0.06, 0.06, 1, 6), new T.MeshStandardMaterial({ color: "#3a3f44", roughness: 0.5, metalness: 0.6 }), canos, (M4, [x, z, a]) => M4.makeScale(1, a - BY, 1).setPosition(x, (a + BY) / 2, z));
+    inst(new T.BoxGeometry(0.6, 0.08, 1), new T.MeshStandardMaterial({ color: "#2b3034", roughness: 0.6, metalness: 0.5 }), varandas, (M4, [x, y, z, l]) => M4.makeScale(1, 1, l).setPosition(x, y, z));
+    inst(new T.BoxGeometry(0.03, 0.9, 1), new T.MeshStandardMaterial({ color: "#2b3034", roughness: 0.6, metalness: 0.5 }), varandas, (M4, [x, y, z, l]) => M4.makeScale(1, 1, l).setPosition(x + (x < BX ? 0.28 : -0.28), y + 0.45, z));
+    // toldos de lona sobre algumas lojas
+    { const cores = ["#3d1016", "#10283a", "#33290e", "#14301f", "#2e1538"]; casas.forEach(([x, z, w, d, b, a, lado], k) => { if (Math.abs(lado) > 1 || r() < 0.45) return; const fx = lado < 0 ? xe : xd, s = -lado;
+        const t2 = new T.Mesh(new T.BoxGeometry(1.1, 0.05, d * 0.8), new T.MeshStandardMaterial({ color: cores[k % cores.length], roughness: 0.8 })); t2.position.set(fx + s * 0.5, BY + 2.55, z); t2.rotation.z = s * -0.35; g.add(t2); }); }
+    // cabos cruzando o beco, caídos entre um lado e o outro
+    { const pts = []; for (let i = 0; i < 46; i++) { const z = Z0 - r() * comp, za = z + (r() - 0.5) * 3, y0 = BY + 6 + r() * 12, y1 = y0 + (r() - 0.5) * 3, cai = 0.4 + r() * 1.2;
+        for (let k = 0; k < 10; k++) { const u0 = k / 10, u1 = (k + 1) / 10, f = (u) => [lerp(xe, xd, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * cai, lerp(z, za, u)]; pts.push(...f(u0), ...f(u1)); } }
+      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(pts, 3)); g.add(new T.LineSegments(geo, new T.LineBasicMaterial({ color: "#0b0d10", fog: true }))); }
+    // lanternas de papel vermelhas penduradas num fio, ao longo do beco
+    const lm = new T.ShaderMaterial({ uniforms: { uT: U.uT }, toneMapped: false, vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
+        fragmentShader: `uniform float uT; varying vec3 vL; void main(){ float aro = step(.82, fract(vL.y * 7.)); float m = 1. - smoothstep(.0, .5, abs(vL.y)); vec3 c = vec3(1.7, .22, .1) * (.5 + .6 * m) * (1. - aro * .5); if (abs(vL.y) > .42) c = vec3(.05); gl_FragColor = vec4(c, 1.); }` });
+    const ls = []; for (let z = Z0 - 2; z > Z1 + 4; z -= 3) ls.push([BX + (Math.round(z) % 2 ? -0.55 : 0.55), BY + 4.4 + Math.sin(z) * 0.25, z]);
+    { inst(new T.SphereGeometry(0.5, 14, 10), lm, ls, (M4, [x, y, z]) => M4.makeScale(0.36, 0.5, 0.36).setPosition(x, y, z));
+      const fio = []; for (let k = 0; k < ls.length - 1; k++) fio.push(...ls[k].map((v, i) => (i === 1 ? v + 0.25 : v)), ...ls[k + 1].map((v, i) => (i === 1 ? v + 0.25 : v)));
+      const gf = new T.BufferGeometry(); gf.setAttribute("position", new T.Float32BufferAttribute(fio, 3)); g.add(new T.LineSegments(gf, new T.LineBasicMaterial({ color: "#111" }))); }
+    // letreiros: verticais saindo da parede (vistos de frente por quem anda pelo beco) e horizontais em cima das lojas
+    const VERT = [["ラーメン", "#ffb347", 1], ["占い", "#ff4f9a", 0], ["電脳", "#46e8ff", 1], ["薬局", "#3dffb0", 3], ["修理", "#46e8ff", 1], ["居酒屋", "#ff6a2a", 2], ["カラオケ", "#b04dff", 0], ["質屋", "#ffe14a", 2]];
+    VERT.forEach(([t, c, kc], i) => { const lado = i % 2 ? 1 : -1, z = Z0 - 6 - i * (comp - 14) / VERT.length, x = (lado < 0 ? xe : xd) - lado * 0.75, hgt = [...t].length * 0.9 + 0.5;
+      const m = vertical(t, c, hgt); m.scale.setScalar(0.9); m.position.set(x, BY + 5.6 + (i % 3) * 1.6, z); g.add(m);
+      const fundo = new T.Mesh(new T.BoxGeometry(0.85, hgt * 0.9, 0.1), new T.MeshBasicMaterial({ color: "#05070a" })); fundo.position.copy(m.position); fundo.position.z -= 0.08; g.add(fundo);
+      const braco = new T.Mesh(new T.BoxGeometry(0.75, 0.05, 0.05), metal); braco.position.set((lado < 0 ? xe : xd) - lado * 0.37, m.position.y + hgt * 0.4, z); g.add(braco); REF.push([z, kc, 0.7]); });
+    // vapor saindo das grades do chão
+    { const vm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT: U.uT, uS: { value: 0 } },
+        vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        fragmentShader: `uniform float uT, uS; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+          void main(){ vec2 p = vec2(vU.x * 3. + uS, vU.y * 2. - uT * .5); float f = n(p) * .6 + n(p * 2.3) * .4; float a = smoothstep(.35, .8, f) * smoothstep(0., .15, vU.y) * smoothstep(1., .3, vU.y) * smoothstep(0., .3, vU.x) * smoothstep(1., .7, vU.x);
+            gl_FragColor = vec4(vec3(.75, .8, .85), a * .32); }` });
+      for (const [z, sx] of [[-27, -1], [-49, 1], [-69, -1]]) { const m2 = vm.clone(); m2.uniforms.uT = U.uT; m2.uniforms.uS.value = z; const v = new T.Mesh(new T.PlaneGeometry(1.6, 4.5), m2); v.position.set(BX + sx * 1.3, BY + 2.2, z); g.add(v); } }
+    // o portal de entrada do beco, lá em cima: um arco de cano com um letreiro
+    { const arco = new T.Mesh(new T.TorusGeometry(BL / 2 + 0.2, 0.08, 6, 24, Math.PI), metal); arco.position.set(BX, BY + 6.5, Z0 - 0.5); g.add(arco);
+      const pl = placa([["裏通り", 180, 800]], "#ffb347", 2.6, 0.9); pl.position.set(BX, BY + 8.7, Z0 - 0.5); g.add(pl); }
+
+    // a casa do fim do beco: de madeira escura, com o andar de cima aceso por trás do papel, uma noren com o ensō e a porta
+    const zc = Z1 - 0.2, lc = 6.6;
+    const fachada = tex(1024, 1024, (c, w, h) => { c.fillStyle = "#1a120d"; c.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 18) { c.fillStyle = x % 36 ? "#22170f" : "#1d140e"; c.fillRect(x, 0, 16, h); }
+      // andar de cima: janela de papel acesa, com a treliça
+      const jx = 150, jy = 120, jw = 724, jh = 300; const gr = c.createLinearGradient(0, jy, 0, jy + jh); gr.addColorStop(0, "#a8763e"); gr.addColorStop(1, "#7a4f26"); c.fillStyle = gr; c.fillRect(jx, jy, jw, jh);
+      c.strokeStyle = "#2a1a10"; c.lineWidth = 7; for (let x = jx; x <= jx + jw; x += jw / 12) { c.beginPath(); c.moveTo(x, jy); c.lineTo(x, jy + jh); c.stroke(); } for (let y = jy; y <= jy + jh; y += jh / 4) { c.beginPath(); c.moveTo(jx, y); c.lineTo(jx + jw, y); c.stroke(); }
+      c.lineWidth = 16; c.strokeRect(jx, jy, jw, jh);
+      // térreo: treliça de madeira (kōshi) dos lados da porta, com luz morna atrás
+      for (const [x0, x1] of [[60, 380], [644, 964]]) { const g2 = c.createLinearGradient(0, 560, 0, 1000); g2.addColorStop(0, "#c98a4a"); g2.addColorStop(1, "#5a3618"); c.fillStyle = g2; c.fillRect(x0, 560, x1 - x0, 440); c.fillStyle = "#1a110b"; for (let x = x0; x < x1; x += 22) c.fillRect(x, 560, 12, 440); c.fillRect(x0, 560, x1 - x0, 14); }
+      c.clearRect(392, 520, 240, 504); }); // o vão da porta fica vazado: atrás dele está a sala acesa
+    const casa = new T.Mesh(new T.PlaneGeometry(lc, lc), new T.MeshBasicMaterial({ map: fachada, fog: true, transparent: true, alphaTest: 0.5 })); casa.position.set(BX, BY + lc / 2, zc); g.add(casa);
+    const corpo = new T.Mesh(new T.BoxGeometry(lc, lc, 6), new T.MeshStandardMaterial({ color: "#140e0a", roughness: 0.8 })); corpo.position.set(BX, BY + lc / 2, zc - 3.02); g.add(corpo);
+    // os beirais de telha
+    const telha = new T.MeshStandardMaterial({ color: "#20252b", roughness: 0.5, metalness: 0.3 });
+    for (const [y, l] of [[BY + 4.25, lc + 0.6], [BY + lc + 0.15, lc + 1]]) { const b = new T.Mesh(new T.BoxGeometry(l, 0.14, 1.3), telha); b.position.set(BX, y, zc + 0.45); b.rotation.x = 0.32; g.add(b); }
+    // a noren (cortina curta) sobre a porta, com o ensō pintado
+    const noren = tex(512, 256, (c, w, h) => { c.fillStyle = "#1c2a4a"; c.fillRect(0, 0, w, h); c.fillStyle = "#0e1628"; c.fillRect(w / 2 - 3, 40, 6, h);
+      c.fillStyle = "#efe6d6"; c.font = "700 150px 'Shippori Mincho', 'Noto Serif JP', serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("家", w / 2, h * 0.56); });
+    { const nr = new T.Mesh(new T.PlaneGeometry(2, 1), new T.MeshBasicMaterial({ map: noren, fog: true, side: T.DoubleSide })); nr.position.set(BX, BY + 3.15, zc + 0.12); g.add(nr); }
+    // a porta: duas folhas de papel acesas que correm para os lados nos créditos; atrás, a sala cheia de luz morna
+    const folha = tex(256, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#ffe7bf"); gr.addColorStop(1, "#ffc27c"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#2a1a10"; c.lineWidth = 6; for (let x = 0; x <= w; x += w / 3) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y <= h; y += h / 6) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.lineWidth = 18; c.strokeRect(0, 0, w, h); });
+    const fm = new T.MeshBasicMaterial({ map: folha, toneMapped: false, color: new T.Color(1.25, 1.25, 1.25) });
+    porta = { folhas: [], k: 0, alvo: 0 };
+    for (const sx of [-1, 1]) { const f = new T.Mesh(new T.PlaneGeometry(1.17, 2.45), fm); f.position.set(BX + sx * 0.59, BY + 1.24, zc + 0.04); g.add(f); porta.folhas.push({ f, x0: f.position.x, sx }); }
+    // a sala: papel e madeira, com a luz morna vindo do fundo (é onde o portfólio termina)
+    { const sala = new T.Mesh(new T.BoxGeometry(6.2, 4, 6), new T.ShaderMaterial({ side: T.BackSide, toneMapped: false, vertexShader: `varying vec3 vL; varying vec3 vN; void main(){ vL = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        fragmentShader: `varying vec3 vL; varying vec3 vN; void main(){ float fundo = smoothstep(1., -3., vL.z); vec2 f = abs(vN.z) > .5 ? vL.xy : vL.zy;
+          float trelica = step(.93, fract(f.x * 1.6)) + step(.93, fract(f.y * 1.6)); vec3 papel = vec3(1.05, .74, .42) * (.45 + .55 * fundo) * (.75 + .25 * smoothstep(-2., 2., vL.y));
+          vec3 c = mix(papel, vec3(.16, .09, .05), min(1., trelica) * .8); if (vN.y > .5) c = vec3(.32, .22, .11) * (.5 + .5 * fundo); if (vN.y < -.5) c = vec3(.12, .08, .05);
+          gl_FragColor = vec4(c, 1.); }` }));
+      sala.position.set(BX, BY + 2, zc - 3.1); g.add(sala); }
+    // as lanternas dos dois lados da porta
+    for (const sx of [-1, 1]) { const lt = new T.Mesh(new T.SphereGeometry(0.5, 14, 10), lm); lt.scale.set(0.42, 0.6, 0.42); lt.position.set(BX + sx * 1.7, BY + 2.55, zc + 0.4); g.add(lt); }
+    const lp = new T.PointLight("#ffb36a", 3.2, 16, 1.6); lp.position.set(BX, BY + 2.4, zc + 2.2); g.add(lp);
+    for (const [c, z, i] of [["#ff4f9a", -34, 1.8], ["#46e8ff", -56, 1.6], ["#ffcf8a", -22, 1.2], ["#ff6a2a", -74, 1.4]]) { const l = new T.PointLight(c, i, 13, 1.6); l.position.set(BX, BY + 3.4, z); g.add(l); }
+    REF.push([zc + 1, 2, 1.6]);
+    while (REF.length < 10) REF.push([999, 0, 0]);
+    agua.uniforms.uR.value = REF.slice(0, 10).map(([z, k, f]) => new T.Vector4(z, k, f, 0)); facMat.uniforms.uR.value = agua.uniforms.uR.value; facMat.uniforms.uT = U.uT;
+  }
   let carro = null;
   async function montar() {
     const [sky, asia, car, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/carro.glb"), carregar("/neon/modelos/placas-jp.glb"),
@@ -375,7 +568,7 @@
     // nenhum prédio entra no outro: cada um só entra se não encostar nos que já estão (com uma folga de 2 m)
     // os prédios prontos ocupam estes terrenos (x, z, largura, profundidade); os feitos aqui não entram neles
     const SKY = [[-150, -200, 0.3, 1.4], [150, -230, -0.4, 1.5], [0, -330, 0, 1.8], [-230, 40, 1.4, 1.4], [230, 0, -1.5, 1.4]];
-    const bloqueios = SKY.map(([x, z, ry, sc]) => [x - 23 * sc, z + 17 * sc, 200 * sc, 200 * sc]).concat([[0, -380, 600, 240]]);
+    const bloqueios = SKY.map(([x, z, ry, sc]) => [x - 23 * sc, z + 17 * sc, 200 * sc, 200 * sc]).concat([[0, -380, 600, 240], [BECO.x, (BECO.z0 + BECO.z1) / 2 - 4, 20, BECO.z0 - BECO.z1 + 26]]);
     const livre = (x, z, w, d) => !lista.concat(bloqueios).some(([x2, z2, w2, d2]) => Math.abs(x - x2) < (w + w2) / 2 + 2 && Math.abs(z - z2) < (d + d2) / 2 + 2) && !(Math.abs(x) < w / 2 + 12 && z > -60 && z < 30);
     for (const lado of [-1, 1]) { let z = 30; while (z > -170) { const w = 12 + rnd() * 10, d = 12 + rnd() * 8; lista.push([lado * (22 + w / 2 + rnd() * 6), z - d / 2, w, d, -160, (z > -110 ? 38 : 18) + Math.pow(rnd(), 1.2) * 80]); z -= d + 2.5 + rnd() * 5; } }
     const nCanion = lista.length;
@@ -422,7 +615,8 @@
     a.placas.forEach(fundoEscuro);
     a.placas[1].material.uniforms.uR.value = 0.045; // a faixa de baixo corre como um letreiro de rodapé
     { const mo = moldura(18.4, 10.4, "#ff4f9a"); mo.position.set(ax2 - 0.02, 8.4, -18); mo.rotation.y = Math.PI / 2; scene.add(mo); a.placas[0].userData.mo = mo; }
-    PARADAS[2].placas = [];
+    montarBeco();
+    for (const P of PARADAS) P.placas = P.placas || [];
     // nada de cada lugar aparece antes de chegar nele: tudo começa apagado
     for (const P of PARADAS) for (const m of P.placas) { m.material.uniforms.uA.value = 0; if (m.userData.mo) m.userData.mo.userData.m.opacity = 0; if (m.userData.fundo) m.userData.fundo.material.opacity = 0; }
   }
@@ -464,17 +658,17 @@
   const cam = { p: V3(0, 1.55, 2.3), yaw: 0, pitch: 1.0, fov: 66 };
   let modo = "chegada", aqui = -1, mov = null, mx = 0, my = 0;
   const pose = (k) => { if (k === -2) return { p: MAPA.p.clone(), yaw: MAPA.yaw, pitch: MAPA.pitch, fov: camera.aspect < 0.8 ? MAPA.fov + 18 : MAPA.fov };
-    const P = PARADAS[k] || CHEGADA; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add(V3(0, 10 * av, -14 * av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
+    const P = PARADAS[k] || CHEGADA; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add((P.anda || V3(0, 0, 0)).clone().multiplyScalar(av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
   const aplicar = () => { camera.position.copy(cam.p); camera.rotation.set(cam.pitch, cam.yaw, 0); if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } };
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
   let chegouEm = 0;
-  function ir(k, dur) { if (!(PARADAS[k] || k === -2 || k === -1) || mov || (modo !== "parada" && modo !== "mapa") || (k === aqui && modo === "parada")) return; fecharTexto(); if (aqui === 2 && k !== 2) pararCreditos();
+  function ir(k, dur) { if (!(PARADAS[k] || k === -2 || k === -1) || mov || (modo !== "parada" && modo !== "mapa") || (k === aqui && modo === "parada")) return; fecharTexto(); if (PARADAS[aqui] && PARADAS[aqui].id === "creditos" && k !== aqui) pararCreditos();
     const de = { p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }, para = pose(k), d = de.p.distanceTo(para.p);
     mov = { de, para, t: null, dur: dur || Math.min(3.4, 1.0 + d * (d > 60 ? 0.016 : 0.07) + Math.abs(para.pitch - de.pitch) * 0.45),
       fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
     modo = "andando"; ui(); }
   // ir a um lugar "pelo mapa" (o índice, o mapa e o celular): sobe ao mapa e desce no lugar, como no Ato 1
-  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
+  function pelo(k) { if (mov || k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); const no = (i) => PARADAS[i] && ["beco", "creditos"].includes(PARADAS[i].id); if (modo === "parada" && no(aqui) && no(k)) return ir(k, 3.2); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
   function abrirMapa(depois) { if (mov || modo !== "parada") return; ir(-2, 2.2); const f = mov.fim; mov.fim = () => { f(); aqui = -2; if (depois) depois(); }; }
   function fecharMapa() { if (modo !== "mapa" || mov) return; const k = ultimo; ir(k >= 0 ? k : -1); }
   let ultimo = -1;
@@ -492,6 +686,8 @@
       // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
       const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
+    if (porta) { const P = PARADAS[aqui]; porta.alvo = P && P.id === "creditos" && modo === "parada" && credT != null && t - chegouEm > 1 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
+      for (const f of porta.folhas) f.f.position.x = f.x0 + f.sx * porta.k * 1.15; }
     for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }
     marcasMapa();
     for (const a of aneis) { a.g.rotation.y += a.v * dt; if (a.g.userData.faixa) a.g.userData.faixa.rotation.y -= a.v * 2.2 * dt; }
@@ -507,7 +703,7 @@
   indice.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => pelo(+el.dataset.k)));
   /* ---------- o mapa: a câmera sobe acima do cânion e mostra a cidade; um selo de néon em cada lugar ---------- */
   const mapaBtn = document.getElementById("mapa"), marcas = document.getElementById("marcas");
-  marcas.innerHTML = PARADAS.map((P, k) => `<button type="button" class="marca" data-k="${k}" style="--cor:${P.cor}"><i>${esc(P.kj)}</i><span>${esc(P.nome)}</span></button>`).join("");
+  marcas.innerHTML = PARADAS.map((P, k) => `<button type="button" class="selo" data-k="${k}" style="--cor:${P.cor}"><i>${esc(P.kj)}</i><span>${esc(P.nome)}</span></button>`).join("");
   marcas.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); ir(+el.dataset.k); }));
   mapaBtn.addEventListener("click", (e) => { e.stopPropagation(); N3.mapa(); });
   const pm = new T.Vector3();
@@ -566,7 +762,7 @@
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
     return { id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", panel: !!aberto, acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
   function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
-  N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
+  N3.cena = () => scene; N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
      foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */

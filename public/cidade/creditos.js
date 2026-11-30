@@ -14,7 +14,7 @@
 
     /* ---------- quem aparece ---------- */
     const BLOCOS = [
-      { t: "Família", k: "家族", itens: [["Avós", "Mary Land Rateke", "Fernando Rateke"], ["Tias", "Fernanda Rateke", "Caroline Rateke"], ["Tios", "Levi Galvão", "Daphne Binder"], ["Pais", "Meu pai e minha mãe"], ["Irmãs", "Yasmim De Jesus", "Raquel Rateke"]] },
+      { t: "Família", k: "家族", itens: [["Avós", "Mary Land Rateke", "Fernando Rateke"], ["Tias", "Fernanda Rateke", "Caroline Rateke"], ["Tios", "Levi Galvão", "Daphne Binder"], ["Pais", "Rodrigo Cesar Rateke", "Greize de Jesus"], ["Irmãs", "Yasmim De Jesus", "Raquel Rateke"]] },
       { t: "Professores", k: "先生", itens: [["Linguagens", "Natali da Silva Rego"], ["Matemática e orientação da Iniciação Científica", "Wagner de Sousa Santos"], ["e todos os professores do", "Colégio SESI de Florianópolis"]] },
       { t: "Equipe do AcousticBuild", k: "音", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
       { t: "Iniciação Científica em Matemática", k: "研究", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },

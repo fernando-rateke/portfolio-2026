@@ -20,7 +20,7 @@
       const par = ler() || {}, code = o.code || par.code; if (!code) return null;
       let phone = par.code === code ? par.phone || null : null;
       if (!window.Canal) await loadScript("/comum/canal.js");
-      let ultimo = "", ultAcoes = [], visto = performance.now(), fila = null, filaT = 0; const feitos = [];
+      let ultimo = "", ultAcoes = [], visto = performance.now(), fila = null, filaT = 0, ouviuAqui = false; const feitos = [];
       let canal = null; const send = (m) => { m.code = code; if (canal) canal.send(m); };
       const lugares = () => { try { return (o.lugares && o.lugares()) || []; } catch (e) { return []; } };
       const ocupado = () => { try { return !!(o.ocupado && o.ocupado()); } catch (e) { return false; } };
@@ -38,6 +38,7 @@
         if (!m || m.code !== code || !m.t) return;
         if (m.t === "hello") { if (!m.phone) return; if (!phone || m.phone === phone || performance.now() - visto > 20000) aceitar(m.phone); else send({ t: "busy", phone: m.phone }); return; }
         if (!phone || m.phone !== phone) return;
+        ouviuAqui = true;
         const estava = performance.now() - visto > 9000; visto = performance.now(); if (estava) aviso("Controle conectado", 1500);
         if (m.t === "ping") { send({ t: "pong", phone }); return; }
         if (m.n != null) { send({ t: "ok", n: m.n, phone }); if (feitos.includes(m.n)) return; feitos.push(m.n); if (feitos.length > 120) feitos.shift(); }
@@ -73,7 +74,8 @@
       }
       setInterval(estado, 300); setInterval(() => { ultimo = ""; estado(); }, 4000);
       // o celular manda sinal a cada 2 s; se ficar calado, o canal pode ter caído sem avisar: religa e avisa na tela
-      setInterval(() => { if (phone && performance.now() - visto > 9000) { canal.religar(); if (performance.now() - visto > 12000) aviso("Controle sem sinal, reconectando"); } }, 3000);
+      // o aviso só aparece se o celular falou nesta página e sumiu há pouco (12 s a 90 s); sem celular em uso, nada na tela
+      setInterval(() => { if (!phone) return; const q = performance.now() - visto; if (q > 9000) canal.religar(); if (ouviuAqui && q > 12000 && q < 90000) aviso("Controle sem sinal, reconectando"); else if (chip.style.opacity === "1" && q >= 90000) chip.style.opacity = "0"; }, 3000);
       if (phone) { send({ t: "paired", phone }); estado(); if (o.aoParear) o.aoParear(phone); }
       return { send, telefone: () => phone, conectado: () => !!phone && performance.now() - visto < 9000, soltar() { phone = null; guardar(null); fila = null; } };
     },

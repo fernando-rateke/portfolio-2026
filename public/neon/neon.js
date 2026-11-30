@@ -341,7 +341,7 @@
      leva ao final do portfólio: nos créditos a porta corre e a câmera entra na luz. Tudo com a própria semente, para não
      mexer no resto da cidade. ---------- */
   const BECO = { x: -13, y: -24, z0: -16, z1: -92, larg: 4 };
-  let porta = null;
+  let porta = null, koi = [], drone = null;
   function montarBeco() {
     const lerp = (a, b, t) => a + (b - a) * t;
     let s2 = 77; const r = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
@@ -394,7 +394,7 @@
           } else {
             // as janelas: muitas, pequenas, cada uma com a sua luz, cortina e às vezes grade
             float jx = step(.18, fj.x) * step(fj.x, .82), jy = step(.75, fy) * step(fy, 1.95), j = jx * jy;
-            float k = h(vec2(cel, fl) + sd), acesa = step(.42, k);
+            float k = h(vec2(cel, fl) + sd), troca = step(.82, h(vec2(fl, cel) + sd + 11.)), acesa = mix(step(.42, k), step(.5, fract(uT / (14. + k * 20.) + k * 7.)), troca);
             vec3 luz = k > .86 ? vec3(.45, .7, 1.) * (.75 + .25 * sin(uT * 9. + cel * 3.) * step(.5, fract(uT * .7 + k * 5.))) : k > .8 ? vec3(1., .45, .7) : mix(vec3(1., .74, .44), vec3(1., .9, .75), h(vec2(fl, cel) + 2.));
             float cort = smoothstep(.6, 1.2, fy - .75 + (fj.x - .5) * (h(vec2(cel, fl + 9.)) - .5) * 1.4) * step(.5, h(vec2(cel + 4., fl)));
             float teto = exp(-pow((fj.x - .5) * 3.5, 2.)) * smoothstep(1.1, 1.95, fy);
@@ -463,7 +463,13 @@
         for (let k = 0; k < 10; k++) { const u0 = k / 10, u1 = (k + 1) / 10, f = (u) => [lerp(xe, xd, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * cai, lerp(z, za, u)]; pts.push(...f(u0), ...f(u1)); } }
       const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(pts, 3)); g.add(new T.LineSegments(geo, new T.LineBasicMaterial({ color: "#0b0d10", fog: true }))); }
     // lanternas de papel vermelhas penduradas num fio, ao longo do beco
-    const lm = new T.ShaderMaterial({ uniforms: { uT: U.uT }, toneMapped: false, vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
+    const lm = new T.ShaderMaterial({ uniforms: { uT: U.uT }, toneMapped: false, vertexShader: `uniform float uT; varying vec3 vL; void main(){ vL = position; vec3 p = position;
+        #ifdef USE_INSTANCING
+          float ph = instanceMatrix[3].z * .7 + instanceMatrix[3].x; p.x += sin(uT * 1.3 + ph) * .14 * (.5 - p.y); p.z += sin(uT * .9 + ph * 1.7) * .08 * (.5 - p.y); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.);
+        #else
+          p.x += sin(uT * 1.2) * .06 * (.5 - p.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+        #endif
+        }`,
         fragmentShader: `uniform float uT; varying vec3 vL; void main(){ float aro = step(.82, fract(vL.y * 7.)); float m = 1. - smoothstep(.0, .5, abs(vL.y)); vec3 c = vec3(1.7, .22, .1) * (.5 + .6 * m) * (1. - aro * .5); if (abs(vL.y) > .42) c = vec3(.05); gl_FragColor = vec4(c, 1.); }` });
     const ls = []; for (let z = Z0 - 2; z > Z1 + 4; z -= 3) ls.push([BX + (Math.round(z) % 2 ? -0.55 : 0.55), BY + 4.4 + Math.sin(z) * 0.25, z]);
     { inst(new T.SphereGeometry(0.5, 14, 10), lm, ls, (M4, [x, y, z]) => M4.makeScale(0.36, 0.5, 0.36).setPosition(x, y, z));
@@ -525,6 +531,31 @@
     const lp = new T.PointLight("#ffb36a", 3.2, 16, 1.6); lp.position.set(BX, BY + 2.4, zc + 2.2); g.add(lp);
     for (const [c, z, i] of [["#ff4f9a", -34, 1.8], ["#46e8ff", -56, 1.6], ["#ffcf8a", -22, 1.2], ["#ff6a2a", -74, 1.4]]) { const l = new T.PointLight(c, i, 13, 1.6); l.position.set(BX, BY + 3.4, z); g.add(l); }
     REF.push([zc + 1, 2, 1.6]);
+    // koi holográficos nadando no ar, por cima do riacho (corpo que ondula e a cauda que bate, tudo no shader)
+    { const koiMat = (cor1, cor2) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false, uniforms: { uT: U.uT, uA: { value: rnd() * 6 }, uC1: { value: new T.Color(cor1) }, uC2: { value: new T.Color(cor2) } },
+        vertexShader: `uniform float uT, uA; varying vec2 vU; void main(){ vU = uv; vec3 p = position; float u = uv.x; p.z += sin(u * 5. - uT * 4. - uA) * .18 * u; p.y += sin(u * 3. - uT * 2. - uA) * .04; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+        fragmentShader: `uniform float uT, uA; uniform vec3 uC1, uC2; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          void main(){ float u = vU.x, v = vU.y - .5; float larg = mix(.08, .42, smoothstep(0., .25, u)) * mix(1., .25, smoothstep(.45, .85, u)); float corpo = 1. - smoothstep(larg - .06, larg, abs(v));
+            float cauda = smoothstep(.8, .9, u) * (1. - smoothstep(.1 + (u - .8) * 2.4, .14 + (u - .8) * 2.4, abs(v))); float a = max(corpo * step(u, .88), cauda);
+            float manchas = step(.55, h(floor(vec2(u * 9., v * 5.) + uA))); vec3 c = mix(uC1, uC2, manchas); float lin = .7 + .3 * sin(vU.y * 90. + uT * 6.);
+            gl_FragColor = vec4(c * a * lin * (.55 + .45 * smoothstep(0., .3, u)) * 1.6, 1.); }` });
+      koi = [["#ff6a1a", "#ffffff", -30], ["#ff2fb4", "#46e8ff", -48], ["#ffd24a", "#ff3b3b", -63], ["#46e8ff", "#ffffff", -78]].map(([c1, c2, z0], i) => {
+        const m = new T.Mesh(new T.PlaneGeometry(1.5, 0.6, 24, 1), koiMat(c1, c2)); m.geometry.translate(0.75, 0, 0); m.scale.setScalar(1.3); const piv = new T.Group(); piv.add(m); g.add(piv); return { piv, z0, f: i * 1.7 }; }); }
+    // pétalas de néon caindo devagar no beco (pontinhos rosa e ciano que giram)
+    { const N = 420, pos = new Float32Array(N * 3), fs = new Float32Array(N); for (let i = 0; i < N; i++) { pos.set([BX + (r() - 0.5) * BL * 1.6, BY + r() * 12, Z0 - r() * comp], i * 3); fs[i] = r(); }
+      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("fase", new T.BufferAttribute(fs, 1));
+      const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, uniforms: { uT: U.uT, uY: { value: BY } },
+        vertexShader: `attribute float fase; uniform float uT, uY; varying float vF; void main(){ vF = fase; vec3 p = position; p.y = uY + mod(p.y - uY - uT * (.25 + fase * .35), 12.); p.x += sin(uT * .7 + fase * 40.) * .4; p.z += cos(uT * .5 + fase * 30.) * .3;
+          vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = min(7., (2. + fase * 3.) * 14. / -mv.z); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying float vF; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q * vec2(1., 1.8)); vec3 c = vF < .6 ? vec3(1., .35, .75) : vec3(.35, .9, 1.); gl_FragColor = vec4(c * smoothstep(.5, .1, d) * .8, 1.); }` });
+      const pts = new T.Points(geo, m); pts.frustumCulled = false; g.add(pts); }
+    // um drone com holofote que passa de vez em quando por cima do beco
+    { const dr = new T.Group(); const corpo = new T.Mesh(new T.BoxGeometry(0.7, 0.18, 0.7), new T.MeshStandardMaterial({ color: "#1c2028", metalness: 0.6, roughness: 0.4 })); dr.add(corpo);
+      for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) { const h2 = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.02, 12), new T.MeshBasicMaterial({ color: "#3a4048", transparent: true, opacity: 0.6 })); h2.position.set(x, 0.1, z); dr.add(h2); }
+      const luzV = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(3, 0.3, 0.2), toneMapped: false })); luzV.position.y = -0.12; dr.add(luzV);
+      const cone = new T.Mesh(new T.ConeGeometry(2, 10, 20, 1, true).translate(0, -5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: {},
+        vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `varying vec2 vU; void main(){ gl_FragColor = vec4(vec3(.75, .9, 1.) * vU.y * .14, 1.); }` }));
+      dr.add(cone); g.add(dr); drone = { g: dr, cone, luz: luzV }; }
     while (REF.length < 10) REF.push([999, 0, 0]);
     agua.uniforms.uR.value = REF.slice(0, 10).map(([z, k, f]) => new T.Vector4(z, k, f, 0)); facMat.uniforms.uR.value = agua.uniforms.uR.value; facMat.uniforms.uT = U.uT;
   }
@@ -709,6 +740,7 @@
       cam.p.copy(mov.de.p).lerp(mov.para.p, e); cam.p.y += Math.sin(e * Math.PI) * 0.03; cam.yaw = mov.de.yaw + (mov.para.yaw - mov.de.yaw) * e; cam.pitch = mov.de.pitch + (mov.para.pitch - mov.de.pitch) * e; cam.fov = mov.de.fov + (mov.para.fov - mov.de.fov) * e;
       if (u >= 1) { const f = mov.fim; mov = null; f(); } }
     else if (modo === "parada" || modo === "mapa") { const p = pose(modo === "mapa" ? -2 : aqui), k = 1 - Math.exp(-dt * 2.5); if (modo === "parada") ultimo = aqui;
+      if (PARADAS[aqui] && PARADAS[aqui].id === "creditos" && credT != null && credT >= 0) { p.p.y += Math.sin(t * 4.2) * 0.025; p.p.x += Math.sin(t * 2.1) * 0.03; }
       cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.07 + Math.sin(t * 0.13) * 0.01 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.05 + Math.sin(t * 0.17) * 0.005 - cam.pitch) * k; cam.fov += (p.fov - cam.fov) * k; }
     aplicar(); U.uT.value = t;
     { const alto = cl((camera.position.y - 30) / 120); scene.fog.density = 0.0058 * (1 - alto * 0.72); }
@@ -718,6 +750,9 @@
       const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
     for (const f of frota) { const L = 340, u = ((t * f.v / L + f.fase) % 1), z = f.sent > 0 ? -280 + u * L : 60 - u * L; f.g.position.set(f.x + Math.sin(t * 0.4 + f.fase * 9) * 0.8, f.y + Math.sin(t * 0.9 + f.fase * 5) * 0.3, z); f.g.rotation.z = Math.sin(t * 0.7 + f.fase * 7) * 0.06; }
+    for (const k of koi) { const a2 = t * 0.45 + k.f, rx = 1.2, rz = 2.2, x = BECO.x + Math.cos(a2) * rx, z = k.z0 + Math.sin(a2) * rz, y = BECO.y + 2.9 + Math.sin(t * 0.8 + k.f * 2) * 0.45;
+      k.piv.position.set(x, y, z); k.piv.rotation.y = Math.atan2(Math.cos(a2) * rz, Math.sin(a2) * rx); /* a cabeça vai na frente */ k.piv.rotation.z = Math.cos(t * 0.8 + k.f * 2) * 0.15; }
+    if (drone) { const u = (t / 26) % 1; drone.g.position.set(BECO.x + Math.sin(t * 0.3) * 0.3, BECO.y + 12.5 + Math.sin(t * 1.7) * 0.15, -12 - u * 90); drone.g.rotation.y = Math.sin(t * 0.4) * 0.3; drone.cone.rotation.x = 0.25 * Math.sin(t * 0.8); drone.luz.visible = (t * 2) % 1 < 0.5; }
     if (porta) { const P = PARADAS[aqui]; const uc = credT == null ? 0 : credT < 0 ? 1 : (performance.now() - credT) / 1000 / DUR_C; porta.alvo = P && P.id === "creditos" && modo === "parada" && uc > 0.8 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
       for (const f of porta.folhas) f.f.position.x = f.x0 + f.sx * porta.k * 1.15; }
     for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }
@@ -767,7 +802,7 @@
 
   /* ---------- os créditos, como num jogo: olhando para o céu, os nomes sobem; no fim, a logo e o nome ---------- */
   const BLOCOS = [
-    { t: "Família", itens: [["Avós", "Mary Land Rateke", "Fernando Rateke"], ["Tias", "Fernanda Rateke", "Caroline Rateke"], ["Tios", "Levi Galvão", "Daphne Binder"], ["Pais", "Meu pai e minha mãe"], ["Irmãs", "Yasmim De Jesus", "Raquel Rateke"]] },
+    { t: "Família", itens: [["Avós", "Mary Land Rateke", "Fernando Rateke"], ["Tias", "Fernanda Rateke", "Caroline Rateke"], ["Tios", "Levi Galvão", "Daphne Binder"], ["Pais", "Rodrigo Cesar Rateke", "Greize de Jesus"], ["Irmãs", "Yasmim De Jesus", "Raquel Rateke"]] },
     { t: "Professores", itens: [["Linguagens", "Natali da Silva Rego"], ["Matemática e orientação da Iniciação Científica", "Wagner de Sousa Santos"], ["e todos os professores do", "Colégio SESI de Florianópolis"]] },
     { t: "Equipe do AcousticBuild", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },

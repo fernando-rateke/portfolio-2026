@@ -42,7 +42,7 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "Ao meu pai e à minha mãe, por acreditarem em mim, reconhecerem meu potencial e me apoiarem na busca por meus objetivos. À minha irmã, Yasmim De Jesus, por todo o apoio e por estar sempre por perto, independentemente das circunstâncias. E à minha irmã, Raquel Rateke, pelo companheirismo e por compartilhar comigo tantos momentos dessa caminhada."
+   "Ao meu pai, Rodrigo Cesar Rateke, e à minha mãe, Greize de Jesus, por acreditarem em mim, reconhecerem meu potencial e me apoiarem na busca por meus objetivos. À minha irmã, Yasmim De Jesus, por todo o apoio e por estar sempre por perto, independentemente das circunstâncias. E à minha irmã, Raquel Rateke, pelo companheirismo e por compartilhar comigo tantos momentos dessa caminhada."
   ],
   [
    "p",

@@ -10,7 +10,7 @@ Em primeiro lugar, gostaria de agradecer à minha família, que representa a bas
 
 Às minhas tias, Fernanda Rateke e Caroline Rateke, por estarem sempre presentes, pelo apoio constante e pela disposição em me ajudar sempre que precisei. Aos meus tios, Levi Galvão e Daphne Binder, pela companhia, pelos conselhos e, especialmente, por ampliarem minha visão de mundo e despertarem ainda mais meu interesse pela tecnologia.
 
-Ao meu pai e à minha mãe, por acreditarem em mim, reconhecerem meu potencial e me apoiarem na busca por meus objetivos. À minha irmã, Yasmim De Jesus, por todo o apoio e por estar sempre por perto, independentemente das circunstâncias. E à minha irmã, Raquel Rateke, pelo companheirismo e por compartilhar comigo tantos momentos dessa caminhada.
+Ao meu pai, Rodrigo Cesar Rateke, e à minha mãe, Greize de Jesus, por acreditarem em mim, reconhecerem meu potencial e me apoiarem na busca por meus objetivos. À minha irmã, Yasmim De Jesus, por todo o apoio e por estar sempre por perto, independentemente das circunstâncias. E à minha irmã, Raquel Rateke, pelo companheirismo e por compartilhar comigo tantos momentos dessa caminhada.
 
 A cada um de vocês, meu agradecimento por tudo o que fizeram e continuam fazendo por mim. Grande parte das possibilidades que tenho hoje nasceu do apoio e da confiança que recebi de vocês.
 

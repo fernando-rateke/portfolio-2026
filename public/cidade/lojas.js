@@ -491,8 +491,8 @@
     M.entrar = entrar; M.sair = sairDaLoja; M.temSala = (id) => !!SALAS[id];
     // dentro de uma loja, o celular mostra o que se pode abrir ali (pelo nome) e o botão de sair
     M.acoesDentro = () => { const d = M.dentro; if (!d) return []; const vis = new Set(); const a = [];
-      d.alvos.forEach((x, i) => { if (x.topo && x.nome && !vis.has(x.nome)) { vis.add(x.nome); a.push({ id: "alvo:" + i, t: x.nome }); } });
-      return a.concat([{ id: "sair", t: "Sair da " + (d.cfg.titulo || "loja").replace(/^(A|O) /, "").toLowerCase() }]); };
+      d.alvos.forEach((x, i) => { if (x.topo && x.nome && !vis.has(x.nome)) { vis.add(x.nome); a.push({ id: "alvo:" + i, t: x.nome, tipo: "abrir" }); } });
+      return a.concat([{ id: "sair", t: "Sair da " + (d.cfg.titulo || "loja").replace(/^(A|O) /, "").toLowerCase(), sub: "volta para a rua", tipo: "seguir" }]); };
     M.fazerDentro = (id) => { const d = M.dentro; if (!d) return; if (id === "sair") return sairDaLoja(); const k = +id.split(":")[1]; const x = d.alvos[k]; if (x && x.acao) x.acao(); };
     sair.addEventListener("click", sairDaLoja);
     addEventListener("keydown", (e) => { if (!M.dentro || (M.painelAberto && M.painelAberto())) return; if (e.key === "Escape") sairDaLoja(); });

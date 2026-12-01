@@ -309,14 +309,14 @@
 
     /* ---------- o que o controle pelo celular pode pedir agora (sem cursor: botões com nome) ---------- */
     M.acoes = () => {
-      if (modo === "capa") return [{ id: "comecar", t: "Começar" }];
+      if (modo === "capa") return [{ id: "comecar", t: "Entrar na cidade", sub: "desce para a rua", tipo: "seguir" }];
       if (M.dentro && M.acoesDentro) return M.acoesDentro();
       const n = noLugar(aqui), prox = noLugar(Math.min(lugares.length - 1, aqui + 1)), a = [];
-      if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão" : "anda pela rua" });
-      if (modo === "lugar" && aqui > 0) a.push({ id: "voltar", t: "Voltar: " + noLugar(aqui - 1).nome });
-      if (n.id === "cafeteria") a.push({ id: "entrar:perfil", t: "Entrar na cafeteria", sub: "quem sou" });
-      if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados" });
-      a.push({ id: "mapa", t: modo === "lugar" ? "Abrir o mapa" : "Fechar o mapa" });
+      if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão (Ato 2)" : "próximo lugar", tipo: "seguir" });
+      if (modo === "lugar" && aqui > 0) a.push({ id: "voltar", t: "Voltar: " + noLugar(aqui - 1).nome, tipo: "voltar" });
+      if (n.id === "cafeteria") a.push({ id: "entrar:perfil", t: "Entrar na cafeteria", sub: "quem sou", tipo: "abrir" });
+      if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados", sub: "feiras e Iniciação Científica", tipo: "abrir" });
+      a.push({ id: "mapa", t: modo === "lugar" ? "Mapa" : "Fechar o mapa", tipo: "extra" });
       return a; };
     M.fazer = (id) => { if (id === "comecar") return comecar(); if (id === "mapa") return M.mapa(); if (id === "seguir") return M.proximo(); if (id === "voltar") return M.anterior();
       if (id === "entrar:perfil") return M.entrar && M.entrar("perfil"); if (id === "certs") return M.abrirAtividade && M.abrirAtividade("certificados", 0); if (id.startsWith("ir:")) { if (modo === "capa") document.body.classList.remove("capa-on"); return M.ir(id.slice(3)); }

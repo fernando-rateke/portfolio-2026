@@ -37,27 +37,43 @@ button:active { background: rgba(217,164,65,0.18); }
 .notes summary { font: 500 0.6rem/1.3 var(--f-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); cursor: pointer; list-style: none; }
 .notes ul { margin: 8px 0 0; padding-left: 18px; } .notes li { font: 500 1.02rem/1.38 var(--f-book); margin: 0 0 4px; }
 .notes .empty { font: 500 0.9rem var(--f-book); color: var(--ink-3); margin: 6px 0 0; }
-.pad { flex: 1; min-height: 0; position: relative; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, rgba(217,164,65,0.07), rgba(255,240,210,0.02) 70%); touch-action: none; overflow: hidden; }
-.pad .help { position: absolute; inset: auto 0 12px; text-align: center; font: 500 0.6rem/1.6 var(--f-label); letter-spacing: 0.06em; color: var(--ink-3); pointer-events: none; }
-.pad .touch { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 1px solid rgba(255,210,140,0.5); background: rgba(255,200,120,0.1); pointer-events: none; opacity: 0; transition: opacity 0.2s; }
-.pad.hold { background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255,220,150,0.25), rgba(0,0,0,0.3) 60%); }
-.pad .mode { position: absolute; top: 10px; left: 12px; font: 500 0.56rem/1 var(--f-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); pointer-events: none; }
-/* os botões do que dá para fazer agora: grandes, com nome (sem cursor) */
-.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.acoes button { padding: 16px 12px; text-align: left; display: grid; gap: 4px; min-height: 74px; border-color: rgba(217,164,65,0.35); background: linear-gradient(160deg, rgba(194,32,38,0.18), rgba(255,240,210,0.04)); }
-.acoes button b { font: 700 1.12rem/1.15 var(--f-display); } .acoes button span { font: 500 0.56rem/1.3 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.acoes button.um { grid-column: 1 / -1; text-align: center; }
-.acoes button:active { background: rgba(217,164,65,0.28); }
-.pad.oculto { display: none; }
-.row { display: grid; gap: 8px; }
-.row.main { grid-template-columns: 1.1fr 1.1fr 1fr 0.8fr; }
-.row.main button { padding: 16px 4px; font: 600 1rem/1 var(--f-display); }
-.acoes button.indo { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-.acoes.ocupado button { opacity: .78; }
 .aviso { display: none; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,107,94,.45); background: rgba(194,32,38,.14); font: 500 0.62rem/1.4 var(--f-label); letter-spacing: .08em; text-transform: uppercase; color: #ffb0a8; }
 .aviso.on { display: block; }
 button:disabled { opacity: 0.35; }
-.row.main button.on { border-color: var(--gold); color: var(--gold); }
+/* o controle tem dois estados, e cada tipo de botão tem uma cara:
+   - andando: embaixo, o passo da apresentação (VOLTAR pequeno e escuro, SEGUIR grande e vermelho); no meio, o que dá
+     para abrir neste lugar (cartões claros); e os extras (mapa, pular créditos) em pílulas finas;
+   - lendo (um texto aberto no computador): SUBIR e DESCER grandes (segurar rola sem parar) e FECHAR O TEXTO embaixo. */
+.meio { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.rot { font: 500 0.58rem/1.3 var(--f-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin: 2px 2px -2px; }
+.abrir { display: grid; gap: 8px; }
+.abrir button { display: flex; align-items: center; gap: 12px; padding: 14px 14px; text-align: left; border: 0; border-radius: 14px; background: #F1E6CF; color: #1a120c; min-height: 64px; }
+.abrir button i { flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #1a120c; color: #F1E6CF; font: 700 1.1rem/1 var(--f-label); font-style: normal; }
+.abrir button .tx { display: block; } .abrir button b { display: block; font: 700 1.12rem/1.2 var(--f-display); } .abrir button .sb { display: block; font: 500 0.58rem/1.3 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; color: #6d5c45; margin-top: 3px; }
+.abrir button:active { background: #fff6e2; }
+.nada { font: 500 1rem/1.4 var(--f-book); color: var(--ink-3); margin: 4px 2px; }
+.extras { display: flex; flex-wrap: wrap; gap: 8px; }
+.extras button { padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(217,164,65,0.55); background: none; color: var(--gold); font: 500 0.7rem/1 var(--f-label); letter-spacing: 0.1em; text-transform: uppercase; }
+.ler { display: none; flex: 1; flex-direction: column; gap: 10px; }
+body.lendo .ler { display: flex; } body.lendo .andar { display: none; }
+.ler .rolar { flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 220px; }
+.ler .rolar button { border: 0; border-radius: 18px; background: #1d2a4a; color: #dfe8ff; display: grid; place-items: center; align-content: center; gap: 6px; font: 700 1.3rem/1 var(--f-display); }
+.ler .rolar button i { font-style: normal; font-size: 2rem; line-height: 1; } .ler .rolar button:active, .ler .rolar button.seg { background: #2c3f6e; }
+.passo { display: grid; grid-template-columns: 1fr 2.3fr; gap: 8px; }
+.passo button { min-height: 76px; border-radius: 18px; }
+#bBack { background: none; border: 1px solid var(--line); display: grid; place-items: center; font: 600 1rem/1.1 var(--f-display); color: var(--ink-2); }
+#bBack i { font-style: normal; font-size: 1.4rem; display: block; }
+#bNext { border: 0; background: var(--red); color: #fff; text-align: left; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#bNext b { display: block; font: 800 1.45rem/1.05 var(--f-display); } #bNext .sb { display: block; font: 500 0.62rem/1.3 var(--f-label); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; margin-top: 6px; }
+#bNext i { font-style: normal; font-size: 2rem; line-height: 1; }
+#bNext:active { background: #e0353b; } #bNext.indo { animation: pulsa 0.9s ease-in-out infinite alternate; }
+@keyframes pulsa { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+#bNext:disabled { background: #3a2a24; opacity: 0.6; }
+#bClose { display: none; grid-column: 1 / -1; min-height: 70px; border-radius: 18px; border: 1.5px solid var(--ink); background: none; font: 700 1.15rem/1 var(--f-display); }
+body.lendo #bClose { display: block; } body.lendo #bBack, body.lendo #bNext { display: none; }
+.util { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.util button { padding: 9px 4px; border-radius: 10px; font: 500 0.62rem/1 var(--f-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.util button.on { border-color: var(--gold); color: var(--gold); }
 .sheet { position: fixed; inset: 0; z-index: 10; background: var(--bg); padding: max(14px, env(safe-area-inset-top)) 14px 14px; display: none; flex-direction: column; gap: 10px; }
 .sheet.on { display: flex; }
 .sheet header { display: flex; justify-content: space-between; align-items: center; }
@@ -83,7 +99,7 @@ button:disabled { opacity: 0.35; }
   <div>
     <div class="seal">ラテケ</div>
     <b id="gateT">Conectando ao portfólio</b>
-    <p id="gateP">Abra o portfólio no computador, vá em Mapa, aperte Apresentar e escaneie o QR code.</p>
+    <p id="gateP">No computador, aperte Apresentar (no alto, à esquerda, já na tela de carregamento) e escaneie o QR code.</p>
     <div id="gateCode" hidden><input id="codeIn" maxlength="6" autocomplete="off" placeholder="CÓDIGO" aria-label="Código que aparece na tela"><br><button class="go" id="codeGo" type="button">Conectar</button></div>
   </div>
 </div>
@@ -94,14 +110,26 @@ button:disabled { opacity: 0.35; }
 </div>
 <div class="bar"><i id="tBar"></i></div>
 <div class="aviso" id="aviso" role="status">Reconectando ao computador… pode continuar tocando: os toques vão assim que a conexão voltar.</div>
-<details class="notes" id="notes" open><summary>Anotações</summary><div id="nBody"><p class="empty">Sem anotações para este lugar.</p></div></details>
-<div class="acoes" id="acoes"></div>
-<div class="pad oculto" id="pad" aria-label="Arraste para rolar o texto aberto no computador">
-  <span class="mode">Arraste para rolar o texto</span>
-  <div class="touch" id="touchDot"></div>
+<details class="notes" id="notes"><summary>Anotações</summary><div id="nBody"><p class="empty">Sem anotações para este lugar.</p></div></details>
+<div class="meio">
+  <div class="andar">
+    <p class="rot" id="rotAbrir">Neste lugar</p>
+    <div class="abrir" id="abrir"></div>
+    <p class="nada" id="nada" hidden>Nada para abrir aqui. Toque em <b>Seguir</b>.</p>
+    <div class="extras" id="extras" style="margin-top:10px"></div>
+  </div>
+  <div class="ler">
+    <p class="rot">Texto aberto no computador</p>
+    <div class="rolar"><button type="button" id="bUp"><i>▲</i>Subir</button><button type="button" id="bDown"><i>▼</i>Descer</button></div>
+    <div class="extras" id="extrasLer"></div>
+  </div>
 </div>
-<div class="row main">
-  <button id="bBack" type="button" aria-label="Voltar" disabled>‹ Voltar</button>
+<div class="passo">
+  <button id="bBack" type="button" aria-label="Voltar" disabled><span><i>‹</i>Voltar</span></button>
+  <button id="bNext" type="button" disabled><span><b id="nT">Seguir</b><span class="sb" id="nS"></span></span><i>›</i></button>
+  <button id="bClose" type="button">✕ Fechar o texto</button>
+</div>
+<div class="util">
   <button id="bList" type="button" disabled>Lugares</button>
   <button id="bMusic" type="button" disabled>Música</button>
   <button id="bMore" type="button">Mais</button>
@@ -172,19 +200,27 @@ button:disabled { opacity: 0.35; }
     $("bMapa").hidden = !cap.mapa; $("bCred").hidden = !cap.cred; $("bHome").hidden = !cap.home;
     const n = notes[state.id];
     $("nBody").innerHTML = n && n.length ? "<ul>" + n.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : `<p class="empty">Sem anotações para este lugar.</p>`;
-    // os botões do momento: um toque e o site faz o caminho inteiro (sobe ao mapa, desce, entra...)
-    // os botões são atualizados no lugar (nunca recriados): um toque no exato momento em que o computador muda de
-    // estado não se perde
-    const ac = state.acoes || [], box = $("acoes"), velhos = new Map([...box.children].map((b) => [b.dataset.a, b]));
-    ac.forEach((a, i) => { let b = velhos.get(a.id); velhos.delete(a.id);
-      if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.a = a.id; b.innerHTML = "<b></b><span></span>"; }
-      const tb = b.querySelector("b"), ts = b.querySelector("span"); if (tb.textContent !== a.t) tb.textContent = a.t; if (ts.textContent !== (a.sub || "")) ts.textContent = a.sub || ""; ts.hidden = !a.sub;
-      b.classList.toggle("um", ac.length % 2 === 1 && i === ac.length - 1);
-      if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null); });
-    for (const b of velhos.values()) b.remove();
-    for (const p of pendentes.values()) if (p.m.t === "acao") { p.botao = box.querySelector(`[data-a="${CSS.escape(p.m.id)}"]`); if (p.botao) p.botao.classList.add("indo"); }
-    $("acoes").classList.toggle("ocupado", !!state.busy);
-    $("pad").classList.toggle("oculto", !state.panel);
+    // os botões do momento, separados pelo tipo (cada ação diz o seu; sem tipo, deduz pelo id)
+    const tipo = (a) => a.tipo || (/^(seguir|comecar|tela)$/.test(a.id) ? "seguir" : a.id === "voltar" ? "voltar" : /^(mapa|pular)$/.test(a.id) ? "extra" : "abrir");
+    const ac = (state.acoes || []).filter((a) => a.id !== "fechar"), seg = ac.find((a) => tipo(a) === "seguir");
+    const ab = ac.filter((a) => tipo(a) === "abrir"), ex = ac.filter((a) => tipo(a) === "extra");
+    document.body.classList.toggle("lendo", !!state.panel);
+    // SEGUIR: o próximo passo (um só)
+    const bn = $("bNext"); bn.dataset.a = seg ? seg.id : ""; bn.disabled = !seg && !state.busy;
+    let nt = seg ? seg.t : state.busy ? (state.id === "abertura" ? "Aguarde…" : "Andando…") : "Fim", ns = seg ? seg.sub || "" : "";
+    if (seg && /^Seguir: /.test(seg.t)) { ns = seg.t.slice(8); nt = "Seguir"; }
+    $("nT").textContent = nt; $("nS").textContent = ns; $("nS").hidden = !ns;
+    bn.classList.toggle("indo", !!state.busy || [...pendentes.values()].some((p) => p.botao === bn));
+    // ABRIR: cartões claros com o nome do que abre
+    const fazCartoes = (box, lista, cls) => { const velhos = new Map([...box.children].map((b) => [b.dataset.a, b]));
+      lista.forEach((a, i) => { let b = velhos.get(a.id); velhos.delete(a.id);
+        if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.a = a.id; b.innerHTML = cls === "abrir" ? "<i>＋</i><span class=\"tx\"><b></b><span class=\"sb\"></span></span>" : "<b></b>"; }
+        const tb = b.querySelector("b"); if (tb.textContent !== a.t) tb.textContent = a.t; const ts = b.querySelector(".sb"); if (ts) { ts.textContent = a.sub || ""; ts.hidden = !a.sub; }
+        if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null); });
+      for (const b of velhos.values()) b.remove(); };
+    fazCartoes($("abrir"), state.panel ? [] : ab, "abrir"); $("nada").hidden = state.panel || ab.length > 0 || !seg; $("rotAbrir").hidden = !ab.length;
+    fazCartoes($("extras"), state.panel ? [] : ex, "extra"); fazCartoes($("extrasLer"), state.panel ? ab.filter((a) => a.id === "ampliar") : [], "extra");
+    for (const p of pendentes.values()) if (p.m.t === "acao") { p.botao = document.querySelector(`[data-a="${CSS.escape(p.m.id)}"]`); if (p.botao) p.botao.classList.add("indo"); }
     let g0 = null;
     $("list").innerHTML = (state.places || []).map((p, k) => { const head = p.g !== g0 ? `<h3>${esc(p.g)}</h3>` : ""; g0 = p.g; return head + `<button type="button" data-i="${k}" class="${k === state.place ? "cur" : ""}"><b>${esc(p.t)}</b>${p.sub ? `<span>${esc(p.sub)}</span>` : ""}</button>`; }).join("");
   }
@@ -195,7 +231,9 @@ button:disabled { opacity: 0.35; }
   tap("bBack", (b) => pedir({ t: "back" }, b));
   tap("bList", () => $("sheet").classList.add("on")); tap("sheetX", () => $("sheet").classList.remove("on"));
   $("list").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (!b) return; vib(8); const p = state && state.places[+b.dataset.i]; if (p) pedir({ t: "go", i: p.i != null ? p.i : +b.dataset.i }); $("sheet").classList.remove("on"); });
-  $("acoes").addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (!b) return; vib(10); pedir({ t: "acao", id: b.dataset.a }, b); });
+  for (const id of ["abrir", "extras", "extrasLer"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (!b) return; vib(10); pedir({ t: "acao", id: b.dataset.a }, b); });
+  tap("bNext", (b) => { if (b.dataset.a) pedir({ t: "acao", id: b.dataset.a }, b); });
+  tap("bClose", (b) => pedir({ t: "close" }, b));
   tap("bMusic", (b) => pedir({ t: "music" }, b));
   tap("bMore", () => $("more").classList.add("on")); tap("moreX", () => $("more").classList.remove("on"));
   tap("bMapa", () => { pedir({ t: "mapa" }); $("more").classList.remove("on"); });
@@ -221,13 +259,11 @@ button:disabled { opacity: 0.35; }
   }
   setInterval(tick, 500); tick();
 
-  /* área de rolar: só aparece com um texto aberto no computador; arrastar rola o texto (sem cursor) */
-  const pad = $("pad"), dotT = $("touchDot"); let ultimoY = null, rolar = 0;
-  const mostrar = (x, y, on) => { const r = pad.getBoundingClientRect(); dotT.style.left = (x - r.left) + "px"; dotT.style.top = (y - r.top) + "px"; dotT.style.opacity = on ? 1 : 0; };
-  pad.addEventListener("pointerdown", (e) => { pad.setPointerCapture(e.pointerId); ultimoY = e.clientY; mostrar(e.clientX, e.clientY, true); });
-  pad.addEventListener("pointermove", (e) => { if (ultimoY == null) return; rolar += -(e.clientY - ultimoY) * 2.4; ultimoY = e.clientY; mostrar(e.clientX, e.clientY, true); });
-  const solta = () => { ultimoY = null; mostrar(0, 0, false); }; pad.addEventListener("pointerup", solta); pad.addEventListener("pointercancel", solta);
-  setInterval(() => { if (Math.abs(rolar) >= 2) { send({ t: "scroll", dy: Math.round(rolar) }); rolar = 0; } }, 80);
+  /* subir e descer o texto aberto: um toque anda um pedaço; segurar rola sem parar */
+  const rolarCom = (btn, dir) => { let t = null; const para = () => { clearInterval(t); t = null; btn.classList.remove("seg"); };
+    btn.addEventListener("pointerdown", (e) => { e.preventDefault(); vib(8); btn.classList.add("seg"); send({ t: "scroll", dy: dir * 260 }); clearInterval(t); t = setInterval(() => send({ t: "scroll", dy: dir * 90 }), 110); });
+    for (const ev of ["pointerup", "pointercancel", "pointerleave"]) btn.addEventListener(ev, para); };
+  rolarCom($("bUp"), -1); rolarCom($("bDown"), 1);
   addEventListener("contextmenu", (e) => e.preventDefault());
   connect();
 })();

@@ -23,11 +23,18 @@
   #abertura .escolha button:hover, #abertura .escolha button:focus-visible { background: #2a1c14; color: #f6eee2; outline: none; transform: translateY(-2px); }
   #abertura .escolha small { font-size: 13px; opacity: .6; letter-spacing: .04em; }
   @media (max-height: 560px) { #abertura .escolha { top: auto; bottom: 18px; } }
+  /* o modo apresentação já na abertura: parear o celular antes de entrar */
+  #abertura .ab-apr { position: absolute; z-index: 2; top: max(18px, env(safe-area-inset-top)); left: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 1px solid rgba(42,28,20,.35); border-radius: 4px; background: rgba(250,244,232,.5); color: #2a1c14; font: 600 14px "Shippori Mincho", serif; letter-spacing: .06em; cursor: pointer; transition: background .25s, color .25s; }
+  #abertura .ab-apr svg { width: 28px; height: 28px; padding: 4px; border-radius: 3px; background: #2a1c14; color: #f6eee2; }
+  #abertura .ab-apr small { display: block; font: 400 11px "Shippori Mincho", serif; opacity: .65; letter-spacing: .02em; }
+  #abertura .ab-apr:hover, #abertura .ab-apr:focus-visible { background: #2a1c14; color: #f6eee2; outline: none; }
+  @media (pointer: coarse) { #abertura .ab-apr { display: none; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="abertura" role="dialog" aria-label="Abertura do portfólio"><canvas aria-hidden="true"></canvas>
+  <button class="ab-apr" type="button" title="Controlar pelo celular (tecla P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v7H3zm2 2v3h3V5zm9-2h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zm9-2h2v2h-2zm2 2h2v2h-2zm2-2h3v2h-3zm-4 4h2v3h-2zm4 0h3v3h-2v-1h-1zm-2 2h2v1h-2z"/></svg><span>Apresentar<small>controlar pelo celular</small></span></button>
   <div class="escolha"><h1>Fernando Rateke Neto</h1><div class="bts"><button type="button" data-som="1"><i>音</i>Entrar com música</button><button type="button" data-som="0"><i>静</i>Entrar em silêncio</button></div><small>A música pode ser ligada ou desligada a qualquer momento no canto da tela.</small></div></div>
 </div>
 <script src="/cidade/abertura.js"></script>

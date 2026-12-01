@@ -824,11 +824,13 @@
   function rolarCreditos() { if (credT == null || credT < 0) return; const u = (performance.now() - credT) / 1000 / DUR_C; rolo.style.transform = `translate(-50%, ${(-u * (rolo.offsetHeight - innerHeight * 0.3)).toFixed(1)}px)`; if (u >= 1) acabarCreditos(); }
 
   /* ---------- o controle pelo celular ---------- */
-  function estado() { const P = PARADAS[aqui]; const ac = PARADAS.map((p, k) => ({ id: "ir:" + k, t: p.nome, sub: k === aqui ? "você está aqui" : "pelo mapa" }));
-    ac.push({ id: "mapa", t: modo === "mapa" ? "Fechar o mapa" : "Abrir o mapa", sub: "ver a cidade de cima" });
-    if (P && P.texto && !aberto) ac.unshift({ id: "ler", t: "Ler o texto", sub: P.nome });
-    if (P && P.id === "creditos" && credT != null && credT >= 0) ac.unshift({ id: "pular", t: "Pular para o fim", sub: "créditos" });
-    return { place: aqui, id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: "Ato 3", g: "O futuro", back: modo === "mapa" || aqui > 0, panel: !!aberto,
+  // as ações têm tipo: "seguir" (o próximo lugar, um só), "abrir" (o texto daqui), "extra" (mapa, pular os créditos)
+  function estado() { const P = PARADAS[aqui], ac = [];
+    if (modo === "parada" && PARADAS[aqui + 1]) ac.push({ id: "ir:" + (aqui + 1), t: "Seguir: " + PARADAS[aqui + 1].nome, sub: "próximo lugar", tipo: "seguir" });
+    if (P && P.texto && !aberto) ac.push({ id: "ler", t: "Ler o texto", sub: P.nome, tipo: "abrir" });
+    if (P && P.id === "creditos" && credT != null && credT >= 0) ac.push({ id: "pular", t: "Pular para o fim", sub: "créditos", tipo: "extra" });
+    ac.push({ id: "mapa", t: modo === "mapa" ? "Fechar o mapa" : "Mapa", tipo: "extra" });
+    return { place: aqui, id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: aqui >= 0 ? (aqui + 1) + " de " + PARADAS.length : "", g: "Ato 3 · o futuro", back: modo === "mapa" || aqui > 0, panel: !!aberto,
       music: !!(musica && !musica.paused), acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
   function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
   N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // os três primeiros são para os testes

@@ -151,5 +151,8 @@
     if (som !== null) { try { localStorage.setItem("cidade-som", som ? "1" : "0"); } catch (e) { /* sem storage */ } const M = window.MUNDO || {}; if (M.somEscolha) M.somEscolha(som); }
   }
   esc.querySelectorAll("button").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); escolher(b.dataset.som === "1"); }));
+  // "Apresentar": abre o QR do controle por cima da abertura (apresentacao.js); se ainda não carregou, abre quando carregar
+  const apr = ab.querySelector(".ab-apr");
+  if (apr) { if (direto) apr.hidden = true; apr.addEventListener("click", (e) => { e.stopPropagation(); if (window.APRESENTAR) window.APRESENTAR(); else window.QUER_APRESENTAR = true; }); }
   window.ABERTURA = { pronta: () => fase === "revelando" || !document.body.contains(ab) };
 })();

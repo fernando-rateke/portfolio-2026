@@ -393,10 +393,12 @@
   telaBtn.addEventListener("click", atravessar);
 
   /* ---------- o controle pelo celular ---------- */
-  function estado() { const s = paradas[aqui]; const ac = paradas.map((x, k) => ({ id: "sala:" + k, t: x.mat.nome, sub: k === aqui ? "você está aqui" : "" }));
-    if (s) [...s.quadros].reverse().forEach((a) => a && ac.unshift({ id: "abrir:" + a.k + ":" + a.j, t: a.ic ? "Ler: Iniciação Científica" : a.nome, sub: a.ic ? "o que significou" : "abrir a atividade" }));
-    if (s && s.ic) ac.push({ id: "tela", t: "Seguir para o futuro", sub: "a cidade do Ato 3" });
-    return { place: aqui, id: s ? s.mat.id : "pavilhao", title: s ? s.mat.nome : "Pavilhão SESI SENAI", sub: "Pavilhão", g: "Pavilhão SESI SENAI", back: aqui > 0, panel: !!aberto, acoes: modo === "sala" ? ac : [] }; }
+  // as ações têm tipo: "seguir" (o próximo passo, um só), "abrir" (o que há neste estande); voltar é o botão de voltar
+  function estado() { const s = paradas[aqui], ac = [];
+    if (s && s.ic) ac.push({ id: "tela", t: "Seguir para o futuro", sub: "a cidade do Ato 3", tipo: "seguir" });
+    else if (s && paradas[aqui + 1]) ac.push({ id: "sala:" + (aqui + 1), t: "Seguir: " + paradas[aqui + 1].mat.nome, sub: "próximo estande", tipo: "seguir" });
+    if (s) s.quadros.forEach((a) => a && ac.push({ id: "abrir:" + a.k + ":" + a.j, t: a.ic ? "Ler: Iniciação Científica" : a.at && a.at.titulo ? a.at.titulo : a.nome, sub: a.ic ? "o que significou para mim" : "atividade " + (a.j + 1) + " de 2", tipo: "abrir" }));
+    return { place: aqui, id: s ? s.mat.id : "pavilhao", title: s ? s.mat.nome : "Chegando ao Pavilhão", sub: s ? "estande " + (aqui + 1) + " de " + paradas.length : "", g: "Ato 2 · Pavilhão SESI SENAI", back: aqui > 0, panel: !!aberto, acoes: modo === "sala" ? ac : [] }; }
   function fazer(id) { const [k, a, b] = id.split(":"); if (k === "sala") irSala(+a); else if (k === "abrir") { const al = alvos.find((x) => x.k === +a && x.j === +b); if (al) abrir(al); } else if (k === "tela") atravessar(); }
   M2.fazer = fazer; M2.estado = estado;
 

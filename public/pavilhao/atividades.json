@@ -14,7 +14,16 @@
      "contexto": "Cartão-atividade avaliativo de Linguagens e Técnico sobre o primeiro álbum dos Secos & Molhados (1973) e o documentário Primavera nos Dentes: criar uma web-narrativa investigativa com 3 personagens, 3 pontos de partida, 3 caminhos e 3 finais, usando as letras como pistas e a ditadura militar como cenário. Era para ser um jogo tranquilo, mas conversei com a professora e transformei em um grande projeto: o jogo Nós. Liam desperta dentro de uma casa construída pelo próprio coma, sem saber o que aconteceu na noite do incêndio. A abertura já é jogável, sobre um roteiro completo de seis capítulos e quatro finais.",
      "aprendizagens": "Escrever uma narrativa não linear, em que as escolhas mudam o caminho e o final. Usar letras de música como pistas e ler um álbum dentro do seu contexto histórico. Transformar um roteiro em um jogo de verdade, programado em TypeScript e Canvas.",
      "importancia": "Foi o primeiro projeto em que juntei literatura, história e programação num produto meu, e é o começo do caminho que quero seguir: criar jogos. Mostrou que uma atividade da escola pode virar um projeto de verdade, com roteiro, arte e público.",
-     "competencias": [],
+     "competencias": [
+      [
+       "H15",
+       "Produzir trabalhos individuais e coletivos, explorando materiais e técnicas ligados ao universo das composições artísticas e de práticas corporais."
+      ],
+      [
+       "H16",
+       "Relacionar práticas corporais e artísticas à própria vida, ao convívio social e à formação de identidades."
+      ]
+     ],
      "links": [
       [
        "Jogar a demonstração",
@@ -95,7 +104,20 @@
      "contexto": "Desafio 360° · Matemática que Transforma: construir um ciclo trigonométrico interativo que seria doado e usado como recurso pedagógico por estudantes de uma escola pública. Precisava mostrar circunferência e centro, eixos, quadrantes, graus e radianos, ângulos notáveis, seno, cosseno e tangente e os sinais em cada quadrante, com ideação, protótipo reciclado, produto final, uma proposta de atividade para o professor e a apresentação. Com a Luana Lupi Vergara, criei a roleta trigonométrica: um disco de MDF cortado a laser que, girado até o ângulo, mostra na janela o seno, o cosseno e a tangente dos 16 ângulos notáveis, ligada a um quiz no celular, o Desafio 360, em que os grupos jogam em revezamento.",
      "aprendizagens": "Partir de uma dificuldade real da turma (decorar a tabela dos ângulos notáveis, um conceito abstrato e pouco engajamento) e transformá-la em um objeto para pegar na mão. Desenhar as peças no Onshape e adaptá-las para a cortadora a laser: 3 chapas de MDF de 30 × 30 cm, 18 peças, montadas só com cola. Prototipar primeiro em papelão e testar. Programar o jogo no celular, com sala criada pelo professor, entrada por QR code sem login, pontuação pela rapidez, placar e pódio. Revisar a matemática: graus e radianos, sinais por quadrante e a tangente que não existe em 90° e 270°.",
      "importancia": "Foi a primeira vez que um trabalho meu saiu da sala de aula para ensinar outras pessoas: o material foi feito para ser doado e usado por estudantes de outra escola. Juntou matemática, fabricação digital e programação de jogos para tornar a trigonometria algo que se vê e se experimenta.",
-     "competencias": [],
+     "competencias": [
+      [
+       "C2",
+       "Reconhecer e utilizar a linguagem algébrica e suas representações como a linguagem das ciências, necessária para expressar a relação entre grandezas e criar modelos descritivos permitindo conexões da matemática com fenômenos, sistemas naturais e tecnológicos."
+      ],
+      [
+       "C2 - H5",
+       "Ler e interpretar diferentes linguagens e representações envolvendo variações de grandezas."
+      ],
+      [
+       "C2 - H16",
+       "Compreender e construir modelos que correspondem a fenômenos periódicos."
+      ]
+     ],
      "links": [
       [
        "Jogar o Desafio 360",
@@ -338,7 +360,8 @@
        "https://drive.google.com/file/d/1-YH8DHWNHjZon42FmlZ4JDc1sKklkjt6/view?usp=sharing"
       ]
      ],
-     "creditos": "Equipe Vagalume"
+     "creditos": "Equipe Vagalume",
+     "competenciasNota": "O enunciado do Hackathon não indica códigos de competência e habilidade."
     }
    ]
   }

@@ -66,7 +66,7 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "Aos professores Samuel Santini Fernandes e Willer Davy dos Santos Barros, do curso técnico, por tudo o que me ensinaram sobre desenvolvimento de sistemas."
+   "Ao professor Samuel Santini Fernandes, de programação do curso técnico, que foi muito mais do que um professor. Padrinho da nossa turma e um grande amigo, ele sempre esteve por perto e resolveu cada problema que a turma precisou resolver. Muito do que sei sobre desenvolvimento de sistemas aprendi com ele, mas o que mais levo comigo é a forma como sempre esteve do nosso lado."
   ],
   [
    "h",
@@ -90,7 +90,19 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "Por fim, agradeço a Cauã Canova, Ana Maria Clara Alves Bittencourt e Luana Lupi Vergara, pela amizade, pelo companheirismo, pelas ideias e por terem tornado essa jornada, especialmente as experiências e viagens que compartilhamos, muito mais leve e divertida. São pessoas que fizeram parte de momentos importantes e que contribuíram para que essa trajetória fosse além das responsabilidades e dos desafios acadêmicos."
+   "Ao Cauã Canova, meu melhor amigo da vida. Ele sempre esteve do meu lado, nos dias bons e nos difíceis, e muito do que vivi nesses anos teria sido bem mais pesado sem ele por perto. Ter um amigo assim, que fica quando as coisas apertam, é uma sorte que eu não troco por nada."
+  ],
+  [
+   "p",
+   "À Ana Maria Clara Alves Bittencourt, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica. Obrigado pela amizade, pela parceria e por estar sempre por perto."
+  ],
+  [
+   "p",
+   "À Moana Astromecas, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Quando eu achava que era difícil demais, ela disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só por ser difícil. Levo essas palavras comigo."
+  ],
+  [
+   "p",
+   "À Luana Lupi Vergara e à Ana Clara de Melo Dalma, amigas do Ensino Médio que apoiaram essa caminhada e deixaram leve o que muitas vezes foi pesado. Obrigado pela companhia e pela amizade de todos os dias."
   ],
   [
    "p",

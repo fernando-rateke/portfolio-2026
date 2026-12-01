@@ -15,10 +15,10 @@
     /* ---------- quem aparece ---------- */
     const BLOCOS = [
       { t: "Família", k: "家族", itens: [["Avós", "Mary Land Rateke", "Fernando Rateke"], ["Tias", "Fernanda Rateke", "Caroline Rateke"], ["Tios", "Levi Galvão", "Daphne Binder"], ["Pais", "Rodrigo Cesar Rateke", "Greize de Jesus"], ["Irmãs", "Yasmim De Jesus", "Raquel Rateke"]] },
-      { t: "Professores", k: "先生", itens: [["Linguagens", "Natali da Silva Rego"], ["Matemática e orientação da Iniciação Científica", "Wagner de Sousa Santos"], ["Curso técnico", "Samuel Santini Fernandes", "Willer Davy dos Santos Barros"], ["e todos os professores do", "Colégio SESI de Florianópolis"]] },
+      { t: "Professores", k: "先生", itens: [["Linguagens", "Natali da Silva Rego"], ["Matemática e orientação da Iniciação Científica", "Wagner de Sousa Santos"], ["Programação no curso técnico e padrinho da turma", "Samuel Santini Fernandes"], ["e todos os professores do", "Colégio SESI de Florianópolis"]] },
       { t: "Equipe do AcousticBuild", k: "音", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
       { t: "Iniciação Científica em Matemática", k: "研究", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
-      { t: "Amigos", k: "友", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Luana Lupi Vergara"]] },
+      { t: "Amigos", k: "友", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Moana Astromecas", "Luana Lupi Vergara", "Ana Clara de Melo Dalma"]] },
       { t: "Modelos 3D e texturas", k: "", itens: [["", "Poly Haven (CC0)"]] },
     ];
 

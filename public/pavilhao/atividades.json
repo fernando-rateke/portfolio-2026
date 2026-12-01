@@ -147,7 +147,7 @@
     },
     {
      "titulo": "Júri simulado: o julgamento de Vargas",
-     "subtitulo": "",
+     "subtitulo": "Ciências Humanas · Era Vargas · 3º ano",
      "imagem": "/pavilhao/img/atividades/juri.webp",
      "contexto": "A turma inteira julgou Getúlio Vargas, cada um num papel: Vargas, juízes, advogados de defesa, promotores de acusação, testemunhas (pessoas reais da época), júri popular e escrivão. Foram quatro rodadas: intervenção econômica e nacionalismo; trabalhismo e populismo; censura, propaganda e o DIP; e a repressão aos opositores. O júri deu um veredito, culpado ou inocente, para cada uma.",
      "aprendizagens": "Montar argumentos com documentos e fontes, ouvir o lado contrário e responder dentro do tempo. Perceber que o mesmo governo pode ser lido como modernização ou como autoritarismo, dependendo do ponto de vista e das provas.",
@@ -253,9 +253,9 @@
    "atividades": [
     {
      "titulo": "AcousticBuild",
-     "subtitulo": "Técnico + Iniciação Científica · FEBIC",
+     "subtitulo": "Técnico + Iniciação Científica · feiras de ciências",
      "imagem": "/pavilhao/img/atividades/acoustic.webp",
-     "contexto": "Projeto do curso técnico integrado à Iniciação Científica de Matemática, com a Maria Eduarda Tessari e a Júlia Veríssimo, orientado pelo professor Wagner de Sousa Santos e coorientado pela Sara Rotenski. É uma plataforma que prevê os níveis de ruído de uma edificação antes de ela ser construída, pelas fórmulas da norma EN 12354, considerando a espessura e o material das paredes. Foi apresentado na FEBIC.",
+     "contexto": "Projeto do curso técnico integrado à Iniciação Científica de Matemática, com a Maria Eduarda Tessari e a Júlia Veríssimo, orientado pelo professor Wagner de Sousa Santos e coorientado pela Sara Rotenski. É uma plataforma que prevê os níveis de ruído de uma edificação antes de ela ser construída, pelas fórmulas da norma EN 12354, considerando a espessura e o material das paredes. Foi apresentado na XII Dual Science Fair e na Infomatrix Brasil (finalista) em 2025 e, em 2026, na FEBRACE (finalista), na DUAL International Fair e na XI FEBIC, onde ficou em 2º lugar em Ciências Exatas e da Terra.",
      "aprendizagens": "Aplicar o método de engenharia: criar, testar e melhorar um software. Fazer medições reais nas salas STEAM da escola, com tapping machine, decibelímetro e fonte dodecaédrica. Construir o sistema completo, com React no frontend, Python e FastAPI no backend, SQLite com SQLAlchemy, autenticação JWT e senhas com Bcrypt, além de requisitos, regras de negócio, wireframes e identidade visual.",
      "importancia": "Juntou pesquisa científica e desenvolvimento de sistemas num produto com uso real, ligado aos ODS 3, 9 e 11: conforto acústico e saúde nas construções. É um exemplo de como o software pode resolver um problema de engenharia.",
      "competencias": [
@@ -291,10 +291,6 @@
       ],
       [
        "Vídeo do Projeto",
-       "https://drive.google.com/file/d/1kC-pFY_rgKTiVAEkhKXlEsYN6WP5YFrU/view"
-      ],
-      [
-       "Vídeo",
        "https://drive.google.com/file/d/1kC-pFY_rgKTiVAEkhKXlEsYN6WP5YFrU/view"
       ]
      ],

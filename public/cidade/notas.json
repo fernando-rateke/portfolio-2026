@@ -1,100 +1,103 @@
 {
  "abertura": [
-  "Antes de começar: aperte Apresentar no computador, escaneie o QR e toque em Entrar com música.",
-  "Toque no cronômetro quando começar a falar (meta: 10 min)."
+  "Antes de começar: no computador, aperte Apresentar (no alto, à esquerda), escaneie o QR e toque em Entrar com música.",
+  "Toque no cronômetro quando começar a falar. Meta: 10 min até o fim dos agradecimentos (os créditos não contam)."
  ],
  "capa": [
-  "⏱ 0:00 a 0:40",
-  "Boa tarde. Sou o Fernando Rateke Neto, do 3º ano do Ensino Médio com o curso técnico, aqui no Colégio SESI de Florianópolis.",
-  "Este é o meu portfólio, e eu fiz ele como um lugar para andar: são três partes. Uma cidade japonesa, que é quem eu sou; um pavilhão de feira de ciências, com as minhas atividades; e uma cidade do futuro, para onde eu quero ir.",
-  "Toque em Entrar na cidade."
+  "⏱ 0:00 a 0:50",
+  "Boa tarde. Eu sou o Fernando Rateke Neto, do 3º ano do Ensino Médio com o curso técnico aqui do SESI. Este é o meu portfólio, e eu quis trazer não um site comum e normal como todos os outros: quis trazer uma experiência pra vocês aproveitarem.",
+  "Ele conta a minha jornada aqui na escola em três lugares. Uma cidade japonesa, onde está quem eu sou e o que eu conquistei; um pavilhão de feira de ciências, com as atividades que me formaram; e uma cidade do futuro, que é para onde eu quero ir. Vamos entrar.",
+  "→ Entrar na cidade"
  ],
  "cafeteria": [
-  "⏱ 0:40 a 1:40 · entre na cafeteria e abra Sobre mim",
-  "Eu nasci em Florianópolis. Gosto de questionar, experimentar e, principalmente, de transformar uma ideia em algo concreto.",
-  "O que mais me move é a programação, e dentro dela o desenvolvimento de jogos: junta código, narrativa e criar experiências para outras pessoas.",
-  "Também gosto muito de música e de arte, e isso aparece em tudo o que eu faço, inclusive neste portfólio.",
-  "Quero construir a minha própria trajetória, e não só seguir um caminho pronto. Saia da cafeteria e Siga."
+  "⏱ 0:50 a 1:50 · → Entrar na cafeteria → Sobre mim",
+  "A primeira parada é uma cafeteria, porque é onde a gente se apresenta. Eu nasci aqui em Florianópolis e sempre fui curioso: gosto de questionar, de experimentar e, principalmente, de pegar uma ideia e transformar em algo concreto.",
+  "Foi por isso que a programação me pegou. Com ela eu consigo entender como as coisas funcionam e construir as minhas próprias soluções. E foi aqui na escola que isso ganhou um rumo: o desenvolvimento de jogos, que junta tudo o que eu gosto, código, narrativa, música e arte.",
+  "E este portfólio é um pouco disso: eu quis que ele fosse uma experiência, e não só uma lista de trabalhos.",
+  "→ Fechar o texto → Sair da cafeteria → Seguir"
  ],
  "perfil": [
-  "Eu nasci em Florianópolis. Gosto de questionar, experimentar e transformar uma ideia em algo concreto.",
-  "Programação e jogos: código, narrativa e experiências para outras pessoas. Música e arte também.",
-  "Feche o texto, saia da cafeteria e Siga para os certificados."
+  "Eu nasci aqui em Florianópolis e sempre fui curioso: gosto de questionar, de experimentar e de pegar uma ideia e transformar em algo concreto.",
+  "Foi por isso que a programação me pegou. E foi aqui na escola que isso ganhou um rumo: o desenvolvimento de jogos, que junta código, narrativa, música e arte.",
+  "E este portfólio é um pouco disso: uma experiência, e não só uma lista de trabalhos.",
+  "→ Fechar o texto → Sair da cafeteria → Seguir"
  ],
  "certificados": [
-  "⏱ 1:40 a 2:30 · abra os certificados e passe com Próximo",
-  "Aqui ficam os certificados. Em 2025 fiz 180 horas de Iniciação Científica em Matemática, com o professor Wagner.",
-  "Com o AcousticBuild, o projeto da IC, passamos pela Dual Science Fair, fomos finalistas da Infomatrix e da FEBRACE, na USP, e ficamos em 2º lugar na FEBIC, com credencial para a FoCiTeCu, na Argentina.",
-  "Também tem os cursos do SESI e do SENAI e o GrandPrix da JA Brasil.",
-  "Saia dos certificados e toque em Atravessar a porta."
+  "⏱ 1:50 a 2:40 · → Abrir os certificados → toque em um → Próximo",
+  "Subindo a escada ficam os certificados, que mostram até onde essa curiosidade me levou. Em 2025 eu entrei na Iniciação Científica em Matemática, com o professor Wagner: foram 180 horas de pesquisa.",
+  "Dessa pesquisa nasceu o AcousticBuild. Com ele, a gente apresentou na Dual Science Fair, foi finalista da Infomatrix e da FEBRACE, na USP, e ficou em 2º lugar na FEBIC, com credencial para uma feira na Argentina.",
+  "Mas o que me trouxe até aqui foram as atividades do dia a dia da escola. E é para elas que essa porta leva.",
+  "→ Sair dos certificados → Atravessar a porta"
  ],
  "porta": [
-  "⏱ 2:30 · enquanto as portas abrem: agora vou mostrar o que eu fiz nas matérias."
+  "Enquanto as portas abrem, não precisa falar nada."
+ ],
+ "pavilhao": [
+  "Espere a câmera chegar ao primeiro estande."
  ],
  "linguagens": [
-  "⏱ 2:40 a 3:40 · abra o Nós",
-  "Contexto: em Linguagens e no Técnico, a atividade era uma web-narrativa sobre o álbum de 1973 dos Secos & Molhados, com 3 personagens, 3 caminhos e 3 finais. Era para ser um jogo tranquilo; falei com a professora Natali e virou o Nós.",
-  "Aprendi a escrever uma história não linear, usar as letras como pistas dentro da época da ditadura e programar isso em TypeScript.",
-  "Competências: H15 e H16.",
-  "Importância: o Nós é o começo do caminho que quero seguir, criar jogos.",
-  "Em uma frase: o Haketemodu foi o RPG de tabuleiro do Classic Games, que ganhou destaque na turma. Siga."
+  "⏱ 2:50 a 3:50 · → Secos e Molhados: o jogo Nós",
+  "E começa por Linguagens, porque foi onde tudo começou. A atividade era criar uma narrativa interativa sobre o álbum de 1973 dos Secos & Molhados, com três caminhos e três finais, usando as letras como pistas e a ditadura como cenário. Era pra ser um jogo tranquilo, mas eu conversei com a professora Natali e quis fazer um grande projeto: o Nós.",
+  "Nele eu aprendi a escrever uma história em que cada escolha muda o caminho e a programar isso, mobilizando as habilidades H15 e H16: produzir um trabalho explorando técnicas artísticas e relacionar a arte com a minha própria vida.",
+  "E foi exatamente o que aconteceu: no Nós, a vontade de criar jogos virou o caminho que eu quero seguir.",
+  "O Haketemodu, aqui do lado, foi o RPG de tabuleiro do 1º ano, que ganhou destaque na turma.",
+  "→ Fechar → Seguir"
  ],
  "matematica": [
-  "⏱ 3:40 a 4:40 · abra o Desafio 360°",
-  "Contexto: construir um ciclo trigonométrico que seria doado para uma escola pública. Com a Luana, fiz uma roleta em MDF cortado a laser, ligada a um quiz no celular.",
-  "Aprendi a sair de uma dificuldade real, decorar a tabela dos ângulos notáveis, para um objeto que se gira: desenhei no Onshape, prototipei em papelão e programei o jogo.",
-  "Competências: C2, H5 e H16.",
-  "Importância: foi a primeira vez que um trabalho meu ia servir para ensinar outras pessoas.",
-  "Em uma frase: o Hollow Depths foi o jogo de probabilidade e análise combinatória (C5, H30 e H31). Siga."
+  "⏱ 3:50 a 4:50 · → Desafio 360°",
+  "Em Matemática, eu continuei fazendo o que eu gosto, mas dessa vez para ensinar. No Desafio 360°, a gente precisava construir um ciclo trigonométrico que seria doado para estudantes de uma escola pública. Eu e a Luana criamos uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.",
+  "Isso trabalhou a competência C2, de usar a linguagem algébrica para criar modelos, com as habilidades H5 e H16, de ler representações e construir modelos de fenômenos periódicos.",
+  "E foi importante porque, pela primeira vez, um trabalho meu ia sair da sala para ajudar outras pessoas a aprender.",
+  "Já no Hollow Depths, a probabilidade e a análise combinatória viraram as regras de um jogo, e ali eu vi que, por trás de todo jogo, tem matemática.",
+  "→ Fechar → Seguir"
  ],
  "humanas": [
-  "⏱ 4:40 a 5:30 · abra o Júri simulado",
-  "Contexto: a turma julgou Getúlio Vargas em quatro rodadas. Eu fui o Oswaldo Aranha, aliado e ministro de Vargas, testemunha da defesa.",
-  "Aprendi a responder às perguntas da acusação sem sair do personagem e a ver que o mesmo governo pode ser lido como modernização ou autoritarismo.",
-  "Competências: C4 (H26 e H27) e C5 (H30).",
-  "Importância: defender uma posição em público, com tempo contado e alguém pronto para rebater.",
-  "Em uma frase: na galeria da Era Vargas, aprendi a ler uma foto como fonte histórica. Siga."
+  "⏱ 4:50 a 5:50 · → Júri simulado",
+  "Em Ciências Humanas, as duas atividades me ajudaram de jeitos diferentes. No Júri simulado, a turma julgou Getúlio Vargas, e eu fui o Oswaldo Aranha, aliado e ministro dele, como testemunha da defesa. Eu tive que estudar a vida dele e responder às perguntas da acusação sem sair do personagem.",
+  "Isso trabalhou as habilidades H26, H27 e H30: comparar pontos de vista e analisar a política e as conquistas sociais da época. E foi ali que eu treinei a minha oratória de verdade. É por causa de experiências assim que hoje eu consigo estar aqui, apresentando para vocês.",
+  "Já a galeria da Era Vargas era uma pesquisa com fotografias históricas, e eu levei para o que eu sei fazer de melhor: a gente transformou a pesquisa num site, um museu digital que outras pessoas podem usar para estudar. Ela me mostrou que, em qualquer atividade, dá para juntar o que eu já sei com o que estou aprendendo.",
+  "→ Fechar → Seguir"
  ],
  "natureza": [
-  "⏱ 5:30 a 6:20 · abra Vozes pelo Ambiente",
-  "Contexto: a última atividade do Ensino Médio, uma campanha sobre um problema ambiental da cidade. Nós fizemos um jogo, o Aguenta?: uma semana comum em Florianópolis repetida de 2026 a 2050.",
-  "Aprendi a pesquisar causas, consequências e propostas de intervenção, e a transformar isso num jogo que faz pensar.",
-  "Competências: C3 (H18 e H15) e H3.",
-  "Importância: conscientizar sem dar sermão; quem joga percebe sozinho o efeito das próprias escolhas.",
-  "Em uma frase: nos óleos essenciais, o experimento não deu certo, e explicar o porquê com dados também ensina. Siga."
+  "⏱ 5:50 a 6:40 · → Vozes pelo Ambiente",
+  "Em Ciências da Natureza, a atividade avaliativa do 3º ano era uma campanha de conscientização sobre um problema ambiental da cidade. A gente escolheu fazer um jogo, o Aguenta?: você vive uma semana comum em Florianópolis, repetida de 2026 até 2050, e nenhuma escolha é absurda, mas todas se somam.",
+  "Para isso, a gente precisou identificar os riscos ambientais da cidade e comparar propostas de intervenção: a competência C3, com as habilidades H18 e H15.",
+  "E foi importante porque, de novo, eu usei um jogo para comunicar uma ideia. Dessa vez, para fazer as pessoas pensarem nas próprias escolhas, sem dar sermão.",
+  "Na extração de óleos essenciais, o experimento não deu certo, e explicar o porquê com dados também ensinou.",
+  "→ Fechar → Seguir"
  ],
  "tecnico": [
-  "⏱ 6:20 a 7:20 · abra o AcousticBuild",
-  "Contexto: projeto do técnico junto com a Iniciação Científica, com a Maria Eduarda e a Júlia: uma plataforma que prevê o ruído de uma edificação antes de ela ser construída, pela norma EN 12354.",
-  "Aprendi a fazer medições reais nas salas da escola e a construir o sistema inteiro: React, Python com FastAPI e banco de dados.",
-  "Competências: H1, H4 e H6.",
-  "Importância: pesquisa e software juntos num problema real, e foi com ele que eu cheguei às feiras.",
-  "Em uma frase: no Hackathon com a NSC TV, a Equipe Vagalume propôs desafios de tecnologia patrocinados na TV. Siga."
+  "⏱ 6:40 a 7:40 · → AcousticBuild",
+  "E no curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu desenvolvi com a Maria Eduarda e a Júlia, junto com a Iniciação Científica. É uma plataforma que prevê o ruído de uma construção antes de ela existir, pela norma europeia EN 12354.",
+  "A gente fez medições reais nas salas da escola e construiu o sistema completo, do site ao servidor e ao banco de dados, mobilizando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks.",
+  "O AcousticBuild foi onde a pesquisa e a programação se encontraram, e foi com ele que eu passei por todas aquelas feiras dos certificados.",
+  "E no Hackathon da NSC TV, a nossa equipe, a Vagalume, propôs desafios de tecnologia patrocinados na televisão para aproximar os jovens das marcas.",
+  "→ Fechar → Seguir"
  ],
  "iniciacao": [
-  "⏱ 7:20 a 7:50 · pode abrir o Ler",
-  "A Iniciação Científica foi o que mais marcou o meu Ensino Médio: a pesquisa, as viagens, as apresentações e as feiras.",
-  "Com o professor Wagner, aprendi muito além da técnica: comunicação, falar em público, organizar ideias e trabalhar em equipe.",
-  "Toque em Seguir para o futuro."
+  "⏱ 7:40 a 8:10",
+  "No fundo do pavilhão fica a Iniciação Científica, porque ela foi o que mais marcou o meu Ensino Médio. Com o professor Wagner, eu aprendi muito além da técnica: a me comunicar, a falar em público, a organizar as ideias e a trabalhar em equipe.",
+  "E foram as viagens e as feiras que abriram os meus olhos para o que existe lá fora. E é para lá que eu quero ir.",
+  "→ Seguir para o futuro"
  ],
  "neon": [
-  "⏱ 7:50 · Siga para O futuro."
+  "→ Seguir: O futuro"
  ],
  "futuro": [
-  "⏱ 7:50 a 8:40 · abra Ler o texto",
-  "Em 2027, quero trabalhar e me preparar para os processos seletivos de universidades nos Estados Unidos.",
-  "Quero estudar num ambiente de inovação, com outras culturas, e aprofundar tecnologia e programação.",
-  "No longo prazo, quero trabalhar na indústria de jogos. É difícil e competitivo, mas é a minha maior motivação. Feche e Siga."
+  "⏱ 8:10 a 9:00 · → Ler o texto",
+  "Essa última parte é o futuro. Depois do Ensino Médio, eu quero usar 2027 para trabalhar e me preparar para os processos seletivos de universidades nos Estados Unidos. Quero estudar num lugar de inovação, com outras culturas, e me aprofundar em tecnologia e programação.",
+  "No longo prazo, quero trabalhar na indústria de jogos. Eu sei que é um caminho difícil e competitivo, mas tudo o que eu mostrei aqui, do Nós ao AcousticBuild, é a base que a escola me deu para começar.",
+  "→ Fechar → Seguir"
  ],
  "agradecimentos": [
-  "⏱ 8:40 a 9:30",
-  "Nada disso eu fiz sozinho. À minha família, que é a base de tudo.",
-  "Aos professores: a Natali, que me mostrou que fazer jogos não era impossível; o Wagner, na Iniciação Científica; e o Samuel, padrinho da turma.",
-  "À equipe do AcousticBuild e aos colegas da IC.",
-  "E aos meus amigos: o Cauã, a Ana Maria Clara, a Moana, a Luana e a Ana Clara. Siga."
+  "⏱ 9:00 a 10:00",
+  "E nada disso eu fiz sozinho. Agradeço à minha família, que é a base de todas as oportunidades que eu tive.",
+  "Aos professores: à Natali, que me mostrou que fazer jogos não era impossível; ao Wagner, que me orientou na Iniciação Científica; e ao Samuel, padrinho da nossa turma e um grande amigo. À equipe do AcousticBuild e aos colegas da IC.",
+  "E aos meus amigos: ao Cauã, meu melhor amigo; à Ana Maria Clara; à Moana, que me fez acreditar que estudar fora era possível; à Luana e à Ana Clara.",
+  "→ Seguir (os créditos começam)"
  ],
  "creditos": [
-  "⏱ 9:30 a 10:00 · toque em Pular para o fim",
-  "Obrigado. Estou aberto a perguntas."
+  "Os créditos não contam no tempo: deixe rolar.",
+  "Logo no começo: E agradeço à banca também pela atenção. Muito obrigado, e estou aberto a perguntas."
  ]
 }

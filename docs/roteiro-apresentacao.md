@@ -10,18 +10,18 @@ Um menino curioso, que gosta de transformar ideias em algo concreto, encontra na
 
 | Parte | Tempo |
 |---|---|
-| Capa | 0:00 a 0:50 |
-| Quem sou (cafeteria) | 0:50 a 1:50 |
-| Certificados | 1:50 a 2:40 |
-| A porta (sem fala) | 2:40 a 2:50 |
-| Linguagens | 2:50 a 3:50 |
-| Matemática | 3:50 a 4:50 |
-| Ciências Humanas | 4:50 a 5:50 |
-| Ciências da Natureza | 5:50 a 6:40 |
+| Capa | 0:00 a 0:40 |
+| Quem sou (cafeteria) | 0:40 a 1:20 |
+| Certificados | 1:20 a 2:00 |
+| A porta (sem fala) | 2:00 a 2:10 |
+| Linguagens | 2:10 a 3:20 |
+| Matemática | 3:20 a 4:30 |
+| Ciências Humanas | 4:30 a 5:30 |
+| Ciências da Natureza | 5:30 a 6:40 |
 | Técnico | 6:40 a 7:40 |
 | Iniciação Científica | 7:40 a 8:10 |
-| O futuro | 8:10 a 9:00 |
-| Agradecimentos | 9:00 a 10:00 |
+| O futuro | 8:10 a 8:40 |
+| Agradecimentos | 8:40 em diante (podem passar dos 10 min) |
 | Créditos: o obrigado à banca e as perguntas | fora do tempo |
 
 ## A fala, parte por parte
@@ -34,37 +34,33 @@ Toque no cronômetro quando começar a falar. Meta: 10 min até o fim dos agrade
 
 ### Capa
 
-**0:00 a 0:50**
+**0:00 a 0:40**
 
 Boa tarde. Eu sou o Fernando Rateke Neto, do 3º ano do Ensino Médio com o curso técnico aqui do SESI. Este é o meu portfólio, e eu quis trazer não um site comum e normal como todos os outros: quis trazer uma experiência pra vocês aproveitarem.
 
-Ele conta a minha jornada aqui na escola em três lugares. Uma cidade japonesa, onde está quem eu sou e o que eu conquistei; um pavilhão de feira de ciências, com as atividades que me formaram; e uma cidade do futuro, que é para onde eu quero ir. Vamos entrar.
+Ele conta a minha jornada na escola em três lugares: uma cidade japonesa, que é quem eu sou; um pavilhão de feira de ciências, com as atividades que me formaram; e uma cidade do futuro, para onde eu quero ir.
 
 *→ Entrar na cidade*
 
 ### Ato 1 · A cafeteria (Quem sou)
 
-**0:50 a 1:50 · → Entrar na cafeteria → Sobre mim**
+**0:40 a 1:20**
 
-A primeira parada é uma cafeteria, porque é onde a gente se apresenta. Eu nasci aqui em Florianópolis e sempre fui curioso: gosto de questionar, de experimentar e, principalmente, de pegar uma ideia e transformar em algo concreto.
+A primeira parada é uma cafeteria, porque é onde a gente se apresenta. Eu nasci aqui em Florianópolis e sempre fui curioso: gosto de questionar, experimentar e transformar uma ideia em algo concreto.
 
-Foi por isso que a programação me pegou. Com ela eu consigo entender como as coisas funcionam e construir as minhas próprias soluções. E foi aqui na escola que isso ganhou um rumo: o desenvolvimento de jogos, que junta tudo o que eu gosto, código, narrativa, música e arte.
+Foi por isso que a programação me pegou. E foi aqui na escola que isso ganhou um rumo: o desenvolvimento de jogos, que junta código, narrativa, música e arte. Este portfólio é um pouco disso: uma experiência, e não só uma lista de trabalhos.
 
-E este portfólio é um pouco disso: eu quis que ele fosse uma experiência, e não só uma lista de trabalhos.
-
-*→ Fechar o texto → Sair da cafeteria → Seguir*
+*→ Entrar na cafeteria → Sobre mim → Fechar o texto → Sair da cafeteria → Seguir*
 
 ### Ato 1 · Os certificados
 
-**1:50 a 2:40 · → Abrir os certificados → toque em um → Próximo**
+**1:20 a 2:00**
 
-Subindo a escada ficam os certificados, que mostram até onde essa curiosidade me levou. Em 2025 eu entrei na Iniciação Científica em Matemática, com o professor Wagner: foram 180 horas de pesquisa.
-
-Dessa pesquisa nasceu o AcousticBuild. Com ele, a gente apresentou na Dual Science Fair, foi finalista da Infomatrix e da FEBRACE, na USP, e ficou em 2º lugar na FEBIC, com credencial para uma feira na Argentina.
+Subindo a escada ficam os certificados, que mostram até onde essa curiosidade me levou. Em 2025, foram 180 horas de Iniciação Científica em Matemática, com o professor Wagner. Dela nasceu o AcousticBuild, finalista da Infomatrix e da FEBRACE, na USP, e 2º lugar na FEBIC, com credencial para uma feira na Argentina.
 
 Mas o que me trouxe até aqui foram as atividades do dia a dia da escola. E é para elas que essa porta leva.
 
-*→ Sair dos certificados → Atravessar a porta*
+*→ Abrir os certificados → toque em um → Próximo → Sair dos certificados → Atravessar a porta*
 
 ### Ato 1 · A porta
 
@@ -72,101 +68,91 @@ Enquanto as portas abrem, não precisa falar nada.
 
 ### Ato 2 · Linguagens
 
-**2:50 a 3:50 · → Secos e Molhados: o jogo Nós**
+**2:10 a 3:20**
 
-E começa por Linguagens, porque foi onde tudo começou. A atividade era criar uma narrativa interativa sobre o álbum de 1973 dos Secos & Molhados, com três caminhos e três finais, usando as letras como pistas e a ditadura como cenário. Era pra ser um jogo tranquilo, mas eu conversei com a professora Natali e quis fazer um grande projeto: o Nós.
+Começa por Linguagens, porque foi onde tudo começou. A atividade era uma narrativa interativa sobre o álbum de 1973 dos Secos & Molhados, com três caminhos e três finais. Era pra ser um jogo tranquilo, mas eu conversei com a professora Natali e fiz um grande projeto: o Nós.
 
-Nele eu aprendi a escrever uma história em que cada escolha muda o caminho e a programar isso, mobilizando as habilidades H15 e H16: produzir um trabalho explorando técnicas artísticas e relacionar a arte com a minha própria vida.
+Nele eu aprendi a escrever uma história em que cada escolha muda o caminho e a programar isso, trabalhando as habilidades H15 e H16: produzir um trabalho com técnicas artísticas e relacionar a arte com a minha própria vida. E foi o que aconteceu: no Nós, a vontade de criar jogos virou o caminho que eu quero seguir.
 
-E foi exatamente o que aconteceu: no Nós, a vontade de criar jogos virou o caminho que eu quero seguir.
+O Haketemodu, aqui do lado, foi um RPG de tabuleiro do projeto Classic Games, no 1º ano, sobre o Classicismo. E ele foi a primeira etapa do Hollow Depths: o modelo físico do jogo que vocês vão ver no próximo estande.
 
-O Haketemodu, aqui do lado, foi o RPG de tabuleiro do 1º ano, que ganhou destaque na turma.
-
-*→ Fechar → Seguir*
+*→ Secos e Molhados: o jogo Nós → Fechar → Seguir*
 
 ### Ato 2 · Matemática
 
-**3:50 a 4:50 · → Desafio 360°**
+**3:20 a 4:30**
 
-Em Matemática, eu continuei fazendo o que eu gosto, mas dessa vez para ensinar. No Desafio 360°, a gente precisava construir um ciclo trigonométrico que seria doado para estudantes de uma escola pública. Eu e a Luana criamos uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.
+Em Matemática, eu fiz o que gosto, mas para ensinar. No Desafio 360°, eu e a Luana construímos um ciclo trigonométrico para ser doado a uma escola pública: uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.
 
-Isso trabalhou a competência C2, de usar a linguagem algébrica para criar modelos, com as habilidades H5 e H16, de ler representações e construir modelos de fenômenos periódicos.
+Isso trabalhou a competência C2, de criar modelos com a linguagem algébrica, e as habilidades H5 e H16, de ler representações e modelar fenômenos periódicos. E foi a primeira vez que um trabalho meu ia sair da sala para ajudar outras pessoas a aprender.
 
-E foi importante porque, pela primeira vez, um trabalho meu ia sair da sala para ajudar outras pessoas a aprender.
+E o Hollow Depths é o jogo que começou no Haketemodu: inspirado no filme Quebrando a Banca, é um RPG em que o combate depende de chances calculadas com análise combinatória e probabilidade. Foi ali que eu vi que, por trás de todo jogo, tem matemática.
 
-Já no Hollow Depths, a probabilidade e a análise combinatória viraram as regras de um jogo, e ali eu vi que, por trás de todo jogo, tem matemática.
-
-*→ Fechar → Seguir*
+*→ Desafio 360° → Fechar → Seguir*
 
 ### Ato 2 · Ciências Humanas
 
-**4:50 a 5:50 · → Júri simulado**
+**4:30 a 5:30**
 
-Em Ciências Humanas, as duas atividades me ajudaram de jeitos diferentes. No Júri simulado, a turma julgou Getúlio Vargas, e eu fui o Oswaldo Aranha, aliado e ministro dele, como testemunha da defesa. Eu tive que estudar a vida dele e responder às perguntas da acusação sem sair do personagem.
+Em Ciências Humanas, no Júri simulado, a turma julgou Getúlio Vargas, e eu fui o Oswaldo Aranha, aliado e ministro dele, como testemunha da defesa, respondendo à acusação sem sair do personagem.
 
-Isso trabalhou as habilidades H26, H27 e H30: comparar pontos de vista e analisar a política e as conquistas sociais da época. E foi ali que eu treinei a minha oratória de verdade. É por causa de experiências assim que hoje eu consigo estar aqui, apresentando para vocês.
+Isso trabalhou as habilidades H26, H27 e H30, de comparar pontos de vista e analisar a política da época. E foi ali que eu treinei a minha oratória de verdade. É por causa de experiências assim que hoje eu consigo estar aqui, apresentando para vocês.
 
-Já a galeria da Era Vargas era uma pesquisa com fotografias históricas, e eu levei para o que eu sei fazer de melhor: a gente transformou a pesquisa num site, um museu digital que outras pessoas podem usar para estudar. Ela me mostrou que, em qualquer atividade, dá para juntar o que eu já sei com o que estou aprendendo.
+Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu levei para o que sei fazer de melhor: a gente transformou a pesquisa num site, um museu digital que outras pessoas podem usar para estudar. Em qualquer atividade, dá para juntar o que eu já sei com o que estou aprendendo.
 
-*→ Fechar → Seguir*
+*→ Júri simulado → Fechar → Seguir*
 
 ### Ato 2 · Ciências da Natureza
 
-**5:50 a 6:40 · → Vozes pelo Ambiente**
+**5:30 a 6:40**
 
-Em Ciências da Natureza, a atividade avaliativa do 3º ano era uma campanha de conscientização sobre um problema ambiental da cidade. A gente escolheu fazer um jogo, o Aguenta?: você vive uma semana comum em Florianópolis, repetida de 2026 até 2050, e nenhuma escolha é absurda, mas todas se somam.
+Em Ciências da Natureza, a atividade do 3º ano era uma campanha sobre um problema ambiental da cidade, e a gente fez um jogo, o Aguenta?: você vive uma semana comum em Florianópolis, repetida até 2050, e todas as escolhas se somam.
 
-Para isso, a gente precisou identificar os riscos ambientais da cidade e comparar propostas de intervenção: a competência C3, com as habilidades H18 e H15.
+A gente identificou os riscos ambientais da cidade e comparou propostas de intervenção, a competência C3, com as habilidades H18 e H15. E, de novo, eu usei um jogo para comunicar uma ideia, dessa vez para fazer as pessoas pensarem nas próprias escolhas.
 
-E foi importante porque, de novo, eu usei um jogo para comunicar uma ideia. Dessa vez, para fazer as pessoas pensarem nas próprias escolhas, sem dar sermão.
+E aqui do lado está uma atividade que não deu certo, e eu escolhi mostrar de propósito. A gente extraiu o óleo essencial da camomila e só conseguiu o hidrolato. Investigando, eu entendi o porquê: a camomila rende de 0,3% a 1% de óleo, e usamos pouco material. Na ciência, um resultado inesperado não é um fracasso, é um dado, e entender esse erro me ensinou mais do que se tivesse dado certo.
 
-Na extração de óleos essenciais, o experimento não deu certo, e explicar o porquê com dados também ensinou.
-
-*→ Fechar → Seguir*
+*→ Vozes pelo Ambiente → Fechar → Seguir*
 
 ### Ato 2 · Técnico
 
-**6:40 a 7:40 · → AcousticBuild**
+**6:40 a 7:40**
 
-E no curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu desenvolvi com a Maria Eduarda e a Júlia, junto com a Iniciação Científica. É uma plataforma que prevê o ruído de uma construção antes de ela existir, pela norma europeia EN 12354.
+No curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu fiz com a Maria Eduarda e a Júlia, junto com a Iniciação Científica. Ele prevê o ruído de uma construção antes de ela existir.
 
-A gente fez medições reais nas salas da escola e construiu o sistema completo, do site ao servidor e ao banco de dados, mobilizando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks.
+A gente mediu as salas da escola e construiu o sistema inteiro, do site ao banco de dados, com as habilidades H1, H4 e H6, de requisitos, linguagens e frameworks. Foi onde a pesquisa e a programação se encontraram, e foi com ele que eu passei por aquelas feiras.
 
-O AcousticBuild foi onde a pesquisa e a programação se encontraram, e foi com ele que eu passei por todas aquelas feiras dos certificados.
+E no Hackathon do Mundo SENAI com a NSC TV, a nossa equipe, a Vagalume, ouviu 23 jovens e propôs desafios de tecnologia patrocinados na TV, em que os finalistas ganham estágio ou mentoria.
 
-E no Hackathon da NSC TV, a nossa equipe, a Vagalume, propôs desafios de tecnologia patrocinados na televisão para aproximar os jovens das marcas.
-
-*→ Fechar → Seguir*
+*→ AcousticBuild → Fechar → Seguir*
 
 ### Ato 2 · Iniciação Científica
 
 **7:40 a 8:10**
 
-No fundo do pavilhão fica a Iniciação Científica, porque ela foi o que mais marcou o meu Ensino Médio. Com o professor Wagner, eu aprendi muito além da técnica: a me comunicar, a falar em público, a organizar as ideias e a trabalhar em equipe.
-
-E foram as viagens e as feiras que abriram os meus olhos para o que existe lá fora. E é para lá que eu quero ir.
+No fundo do pavilhão fica a Iniciação Científica, o que mais marcou o meu Ensino Médio. Com o professor Wagner, eu aprendi a me comunicar, a falar em público e a trabalhar em equipe. E as viagens e as feiras me mostraram o que existe lá fora. É para lá que eu quero ir.
 
 *→ Seguir para o futuro*
 
 ### Ato 3 · O futuro
 
-**8:10 a 9:00 · → Ler o texto**
+**8:10 a 8:40**
 
-Essa última parte é o futuro. Depois do Ensino Médio, eu quero usar 2027 para trabalhar e me preparar para os processos seletivos de universidades nos Estados Unidos. Quero estudar num lugar de inovação, com outras culturas, e me aprofundar em tecnologia e programação.
+Esse é o futuro. Em 2027, quero trabalhar e me preparar para universidades nos Estados Unidos, para estudar num lugar de inovação e me aprofundar em tecnologia.
 
-No longo prazo, quero trabalhar na indústria de jogos. Eu sei que é um caminho difícil e competitivo, mas tudo o que eu mostrei aqui, do Nós ao AcousticBuild, é a base que a escola me deu para começar.
+No longo prazo, quero trabalhar na indústria de jogos. É um caminho difícil, mas tudo o que eu mostrei aqui, do Nós ao AcousticBuild, é a base que a escola me deu para começar.
 
-*→ Fechar → Seguir*
+*→ Ler o texto → Fechar → Seguir*
 
 ### Ato 3 · Agradecimentos
 
-**9:00 a 10:00**
+**8:40 em diante (se passar dos 10 min aqui, tudo bem)**
 
 E nada disso eu fiz sozinho. Agradeço à minha família, que é a base de todas as oportunidades que eu tive.
 
-Aos professores: à Natali, que me mostrou que fazer jogos não era impossível; ao Wagner, que me orientou na Iniciação Científica; e ao Samuel, padrinho da nossa turma e um grande amigo. À equipe do AcousticBuild e aos colegas da IC.
+A todos os professores e a toda a equipe do Colégio SESI de Florianópolis, que fizeram parte de cada etapa que eu mostrei aqui. Em especial, à professora Natali, que despertou em mim a paixão por criar jogos e me mostrou que esse caminho, mesmo difícil, não é impossível; ao professor Wagner, que me orientou na Iniciação Científica e me ensinou muito além da técnica; e ao professor Samuel, padrinho da nossa turma e um grande amigo, que sempre resolveu tudo o que a gente precisou. E à equipe do AcousticBuild e aos colegas da Iniciação Científica.
 
-E aos meus amigos: ao Cauã, meu melhor amigo; à Ana Maria Clara; à Moana, que me fez acreditar que estudar fora era possível; à Luana e à Ana Clara.
+E aos meus amigos. Ao Cauã, meu melhor amigo da vida, que sempre esteve do meu lado. À Ana Maria Clara, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica. À Moana, que despertou em mim o sonho de estudar fora: quando eu achava que era difícil demais, ela disse que acreditava em mim e que eu conseguia. E à Luana e à Ana Clara, que deixaram leve o que muitas vezes foi pesado.
 
 *→ Seguir (os créditos começam)*
 
@@ -175,9 +161,3 @@ E aos meus amigos: ao Cauã, meu melhor amigo; à Ana Maria Clara; à Moana, que
 Os créditos não contam no tempo: deixe rolar.
 
 Logo no começo: E agradeço à banca também pela atenção. Muito obrigado, e estou aberto a perguntas.
-## Se algo der errado
-
-- **O celular perdeu o sinal:** continue no mouse. Tudo o que o celular faz também dá para fazer clicando, e as setas do teclado andam para o próximo lugar.
-- **Uma passagem demorou:** puxe a próxima parte com a frase de ligação ("e é para elas que essa porta leva", "e é para lá que eu quero ir") enquanto ela carrega.
-- **Tempo apertado:** corte a frase da segunda atividade de cada estande (o último parágrafo antes de "Fechar"). Isso economiza cerca de 1 minuto.
-- **Tempo sobrando:** abra a segunda atividade do estande de que você mais gosta.

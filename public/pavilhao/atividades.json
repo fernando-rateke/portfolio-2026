@@ -41,7 +41,7 @@
      "imagem": "/pavilhao/img/atividades/haketemodu.webp",
      "contexto": "Projeto Classic Games (Linguagens, 3º trimestre): criar um jogo que unisse história da arte, português (textos injuntivos), literatura (Classicismo: Camões, Os Lusíadas e Shakespeare) e Educação Física, com manual, embalagem sustentável e post de venda. Com Maria Eduarda, Milena, João e Vitor, criei o Haketemodu, um RPG de tabuleiro em turnos para 2 a 4 jogadores: o tabuleiro é montado com cartas, cada jogador tem vida e uma habilidade especial, e o objetivo é achar a chave e levá-la até o portão. Os monstros se chamam Vaz, Cervantes e Sá.",
      "aprendizagens": "Escrever instruções claras (um texto injuntivo) para qualquer pessoa conseguir jogar. Equilibrar dano, vida e habilidades para o jogo ser justo. Ligar o jogo ao Classicismo pelas Grandes Navegações e produzir o material físico e o post de venda.",
-     "importancia": "O Haketemodu ganhou destaque entre os jogos da turma. Foi onde eu aprendi a desenhar um jogo do zero: pensar nas regras, equilibrar e testar com outras pessoas até funcionar.",
+     "importancia": "O Haketemodu ganhou destaque entre os jogos da turma e foi a primeira etapa do Hollow Depths: o modelo físico do jogo. Foi onde eu aprendi a desenhar um jogo do zero, pensando nas regras, equilibrando e testando com outras pessoas até funcionar.",
      "competencias": [
       [
        "H19",
@@ -72,7 +72,7 @@
      "titulo": "Hollow Depths",
      "subtitulo": "Game Design & Matemática · 1º Trimestre",
      "imagem": "/vale/grim/hollow-depths.jpg",
-     "contexto": "\"Criando a Banca da Matemática\": desenvolver um jogo original inspirado no filme Quebrando a Banca, usando análise combinatória e teoria das probabilidades, com regras claras, protótipo testado e uma competição entre os grupos. O nosso foi o Hollow Depths, um RPG de turno em que a exploração e o combate são orientados por probabilidade, cartas e leitura de variáveis numéricas.",
+     "contexto": "\"Criando a Banca da Matemática\": desenvolver um jogo original inspirado no filme Quebrando a Banca, usando análise combinatória e teoria das probabilidades, com regras claras, protótipo testado e uma competição entre os grupos. O nosso foi o Hollow Depths, que começou no Haketemodu, o modelo físico que fizemos em Linguagens: um RPG de turno em que a exploração e o combate são orientados por probabilidade, cartas e leitura de variáveis numéricas.",
      "aprendizagens": "Usar contagem, permutação e combinação para montar as cartas e as chances. Calcular probabilidades para equilibrar o combate e as decisões do jogador. Escrever regras claras e ajustar o jogo depois de testá-lo com outros grupos.",
      "importancia": "Foi aqui que eu vi que, num jogo, cada chance de acerto é uma conta. E foi a primeira vez que levei um jogo digital meu para outras pessoas jogarem e competirem.",
      "competencias": [
@@ -238,7 +238,7 @@
      "imagem": "/pavilhao/img/atividades/oleos.webp",
      "contexto": "Em Química Orgânica, extraímos no laboratório o óleo essencial da camomila por destilação por arraste a vapor, e registrei tudo num e-book: a planta (Matricaria recutita), o óleo e os seus compostos (alfa-bisabolol, beta-farneseno e camazuleno), a montagem, o procedimento e os resultados. Depois, na trilha \"Funções orgânicas: da molécula à aplicação\", investiguei uma molécula do óleo no MolView.",
      "aprendizagens": "Montar e operar uma destilação por arraste a vapor, com gerador de vapor, balão, condensador e coleta. Interpretar um resultado que não saiu como o esperado: obtivemos o hidrolato aromático, mas não o óleo separado, porque o rendimento da camomila é de 0,3% a 1% e usamos pouco material e pouco tempo. Relacionar a estrutura da molécula, a função orgânica e as propriedades.",
-     "importancia": "O experimento não deu o resultado esperado, e mesmo assim eu aprendi muito com ele. Saber explicar com dados por que não deu certo valeu tanto quanto se tivesse dado.",
+     "importancia": "Eu escolhi mostrar esta atividade justamente porque ela não deu certo. Na ciência, um resultado que não sai como o esperado não é um fracasso, é um dado: entender por que o óleo não se separou me ensinou mais sobre o processo do que se tivesse dado certo de primeira.",
      "competencias": [
       [
        "C5",

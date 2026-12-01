@@ -38,7 +38,7 @@ Ao Cauã Canova, meu melhor amigo da vida. Ele sempre esteve do meu lado, nos di
 
 À Ana Maria Clara Alves Bittencourt, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica. Obrigado pela amizade, pela parceria e por estar sempre por perto.
 
-À Moana Astromecas, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Quando eu achava que era difícil demais, ela disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só por ser difícil. Levo essas palavras comigo.
+À Moana Astromecas Santiago, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Quando eu achava que era difícil demais, ela disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só por ser difícil. Levo essas palavras comigo.
 
 À Luana Lupi Vergara e à Ana Clara de Melo Dalma, amigas do Ensino Médio que apoiaram essa caminhada e deixaram leve o que muitas vezes foi pesado. Obrigado pela companhia e pela amizade de todos os dias.
 

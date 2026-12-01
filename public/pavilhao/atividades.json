@@ -12,8 +12,8 @@
      "subtitulo": "Linguagens · narrativa interativa",
      "imagem": "/vale/nos/capa.jpg",
      "contexto": "Cartão-atividade avaliativo de Linguagens e Técnico sobre o primeiro álbum dos Secos & Molhados (1973) e o documentário Primavera nos Dentes: criar uma web-narrativa investigativa com 3 personagens, 3 pontos de partida, 3 caminhos e 3 finais, usando as letras como pistas e a ditadura militar como cenário. Era para ser um jogo tranquilo, mas conversei com a professora e transformei em um grande projeto: o jogo Nós. Liam desperta dentro de uma casa construída pelo próprio coma, sem saber o que aconteceu na noite do incêndio. A abertura já é jogável, sobre um roteiro completo de seis capítulos e quatro finais.",
-     "aprendizagens": "Escrever uma narrativa não linear, em que as escolhas mudam o caminho e o final. Usar letras de música como pistas e ler um álbum dentro do seu contexto histórico. Transformar um roteiro em um jogo de verdade, programado em TypeScript e Canvas.",
-     "importancia": "Foi o primeiro projeto em que juntei literatura, história e programação num produto meu, e é o começo do caminho que quero seguir: criar jogos. Mostrou que uma atividade da escola pode virar um projeto de verdade, com roteiro, arte e público.",
+     "aprendizagens": "Escrever uma história que não é linear, em que cada escolha muda o caminho e o final. Usar as letras das músicas como pistas e entender o álbum dentro da época em que ele foi feito. Programar o roteiro como jogo, em TypeScript e Canvas.",
+     "importancia": "O Nós é o começo do caminho que quero seguir: criar jogos. Ele me mostrou que uma atividade da escola pode virar um projeto de verdade.",
      "competencias": [
       [
        "H15",
@@ -40,8 +40,8 @@
      "subtitulo": "Classic Games · Linguagens · 1º ano",
      "imagem": "/pavilhao/img/atividades/haketemodu.webp",
      "contexto": "Projeto Classic Games (Linguagens, 3º trimestre): criar um jogo que unisse história da arte, português (textos injuntivos), literatura (Classicismo: Camões, Os Lusíadas e Shakespeare) e Educação Física, com manual, embalagem sustentável e post de venda. Com Maria Eduarda, Milena, João e Vitor, criei o Haketemodu, um RPG de tabuleiro em turnos para 2 a 4 jogadores: o tabuleiro é montado com cartas, cada jogador tem vida e uma habilidade especial, e o objetivo é achar a chave e levá-la até o portão. Os monstros se chamam Vaz, Cervantes e Sá.",
-     "aprendizagens": "Escrever instruções claras, um texto injuntivo, para que qualquer pessoa consiga jogar. Equilibrar regras, dano, vida e habilidades para o jogo ser justo. Relacionar o jogo ao Classicismo pela exploração das Grandes Navegações e produzir o material físico e o post de venda.",
-     "importancia": "O projeto ganhou destaque entre os jogos da turma. Foi onde aprendi a desenhar um jogo do zero, com regras, equilíbrio e teste com outras pessoas, a mesma base que voltou depois em Hollow Depths.",
+     "aprendizagens": "Escrever instruções claras (um texto injuntivo) para qualquer pessoa conseguir jogar. Equilibrar dano, vida e habilidades para o jogo ser justo. Ligar o jogo ao Classicismo pelas Grandes Navegações e produzir o material físico e o post de venda.",
+     "importancia": "O Haketemodu ganhou destaque entre os jogos da turma. Foi onde eu aprendi a desenhar um jogo do zero: pensar nas regras, equilibrar e testar com outras pessoas até funcionar.",
      "competencias": [
       [
        "H19",
@@ -74,7 +74,7 @@
      "imagem": "/vale/grim/hollow-depths.jpg",
      "contexto": "\"Criando a Banca da Matemática\": desenvolver um jogo original inspirado no filme Quebrando a Banca, usando análise combinatória e teoria das probabilidades, com regras claras, protótipo testado e uma competição entre os grupos. O nosso foi o Hollow Depths, um RPG de turno em que a exploração e o combate são orientados por probabilidade, cartas e leitura de variáveis numéricas.",
      "aprendizagens": "Usar contagem, permutação e combinação para montar as cartas e as chances. Calcular probabilidades para equilibrar o combate e as decisões do jogador. Escrever regras claras e ajustar o jogo depois de testá-lo com outros grupos.",
-     "importancia": "Mostrou na prática que a matemática é a base do design de jogos: cada chance de acerto é uma conta. Foi a primeira vez que levei um jogo digital meu para outras pessoas jogarem e competirem.",
+     "importancia": "Foi aqui que eu vi que, num jogo, cada chance de acerto é uma conta. E foi a primeira vez que levei um jogo digital meu para outras pessoas jogarem e competirem.",
      "competencias": [
       [
        "C5",
@@ -103,7 +103,7 @@
      "imagem": "/pavilhao/img/atividades/desafio360.webp",
      "contexto": "Desafio 360° · Matemática que Transforma: construir um ciclo trigonométrico interativo que seria doado e usado como recurso pedagógico por estudantes de uma escola pública. Precisava mostrar circunferência e centro, eixos, quadrantes, graus e radianos, ângulos notáveis, seno, cosseno e tangente e os sinais em cada quadrante, com ideação, protótipo reciclado, produto final, uma proposta de atividade para o professor e a apresentação. Com a Luana Lupi Vergara, criei a roleta trigonométrica: um disco de MDF cortado a laser que, girado até o ângulo, mostra na janela o seno, o cosseno e a tangente dos 16 ângulos notáveis, ligada a um quiz no celular, o Desafio 360, em que os grupos jogam em revezamento.",
      "aprendizagens": "Partir de uma dificuldade real da turma (decorar a tabela dos ângulos notáveis, um conceito abstrato e pouco engajamento) e transformá-la em um objeto para pegar na mão. Desenhar as peças no Onshape e adaptá-las para a cortadora a laser: 3 chapas de MDF de 30 × 30 cm, 18 peças, montadas só com cola. Prototipar primeiro em papelão e testar. Programar o jogo no celular, com sala criada pelo professor, entrada por QR code sem login, pontuação pela rapidez, placar e pódio. Revisar a matemática: graus e radianos, sinais por quadrante e a tangente que não existe em 90° e 270°.",
-     "importancia": "Foi a primeira vez que um trabalho meu saiu da sala de aula para ensinar outras pessoas: o material foi feito para ser doado e usado por estudantes de outra escola. Juntou matemática, fabricação digital e programação de jogos para tornar a trigonometria algo que se vê e se experimenta.",
+     "importancia": "A roleta foi feita para ser doada e usada por estudantes de outra escola, então pela primeira vez um trabalho meu ia servir para ensinar outras pessoas. Girar o disco e ver o seno e o cosseno na janela ajuda bem mais do que decorar a tabela.",
      "competencias": [
       [
        "C2",
@@ -148,7 +148,7 @@
      "imagem": "/pavilhao/img/atividades/vargas.webp",
      "contexto": "Galeria de fotos sobre a vida e o governo de Getúlio Vargas, com 5 fotografias históricas analisadas (data, fonte, contexto e importância histórica). Fizemos como um site, o \"Retratos do Brasil\": um museu digital com duas exposições, \"O Brasil do Velho\" (o retrato de Vargas, as imagens do poder e o que fica fora da moldura) e \"Brasil, anos 50\" (indústrias, sonhos e contradições de um país que tentava construir o próprio futuro).",
      "aprendizagens": "Ler uma fotografia como fonte histórica: quem fez, quando e para quê. Buscar imagens em acervos confiáveis, como o Arquivo Nacional e o CPDOC/FGV, e citar as fontes. Contar a trajetória de Vargas, da Revolução de 1930 ao Estado Novo e ao retorno em 1951, em forma de exposição.",
-     "importancia": "Aprendi a desconfiar da imagem oficial: a propaganda do Estado Novo construiu um retrato de Vargas, e entender isso ajuda a ler as imagens do poder até hoje.",
+     "importancia": "Aprendi a desconfiar da imagem oficial. A propaganda do Estado Novo construiu um retrato de Vargas, e saber disso muda o jeito como eu olho para as fotos de quem está no poder.",
      "competencias": [
       [
        "C4",
@@ -171,9 +171,9 @@
      "titulo": "Júri simulado: o julgamento de Vargas",
      "subtitulo": "Ciências Humanas · Era Vargas · 3º ano",
      "imagem": "/pavilhao/img/atividades/juri.webp",
-     "contexto": "A turma inteira julgou Getúlio Vargas, cada um num papel: Vargas, juízes, advogados de defesa, promotores de acusação, testemunhas (pessoas reais da época), júri popular e escrivão. Foram quatro rodadas: intervenção econômica e nacionalismo; trabalhismo e populismo; censura, propaganda e o DIP; e a repressão aos opositores. O júri deu um veredito, culpado ou inocente, para cada uma. O meu papel foi Oswaldo Aranha, aliado e ministro de Vargas, como testemunha da defesa: chamado para defender Getúlio Vargas.",
-     "aprendizagens": "Como testemunha, estudar a trajetória de Oswaldo Aranha para responder, no papel dele, às perguntas da defesa e da acusação, sem sair do personagem. Montar argumentos com documentos e fontes, ouvir o lado contrário e responder dentro do tempo. Perceber que o mesmo governo pode ser lido como modernização ou como autoritarismo, dependendo do ponto de vista e das provas.",
-     "importancia": "Debater um tema histórico em público, com regras e tempo, é o tipo de situação que se repete fora da escola: defender uma ideia com argumentos e respeitar quem pensa diferente.",
+     "contexto": "A turma inteira julgou Getúlio Vargas, cada um num papel: Vargas, juízes, advogados de defesa, promotores de acusação, testemunhas (pessoas reais da época), júri popular e escrivão. Foram quatro rodadas: intervenção econômica e nacionalismo; trabalhismo e populismo; censura, propaganda e o DIP; e a repressão aos opositores. O júri deu um veredito, culpado ou inocente, para cada uma. Eu fui o Oswaldo Aranha, aliado e ministro de Vargas, chamado como testemunha da defesa.",
+     "aprendizagens": "Estudar a trajetória do Oswaldo Aranha para responder às perguntas da defesa e da acusação sem sair do personagem. Montar argumentos com documentos, ouvir o outro lado e responder dentro do tempo. Perceber que o mesmo governo pode ser visto como modernização ou como autoritarismo, dependendo do ponto de vista e das provas.",
+     "importancia": "Defender uma posição em público, com tempo contado e alguém pronto para rebater, é bem diferente de só estudar o conteúdo. É uma coisa que eu vou precisar fazer muitas vezes fora da escola.",
      "competencias": [
       [
        "C5 - H30",
@@ -204,8 +204,8 @@
      "subtitulo": "Ciências da Natureza · o jogo Aguenta?",
      "imagem": "/pavilhao/img/atividades/vozes.webp",
      "contexto": "Atividade avaliativa final do Ensino Médio: uma campanha publicitária sobre um problema ambiental da cidade, com pesquisa, conceitos científicos e propostas de intervenção. O nosso formato foi um jogo, o \"Aguenta?\", com teaser: você vive uma semana comum em Florianópolis, repetida por 24 anos, de 2026 a 2050, em oito situações. Todas as escolhas são obrigatórias, e nenhuma é ilegal, absurda ou errada. É exatamente esse o ponto.",
-     "aprendizagens": "Pesquisar as causas, as consequências e os conceitos científicos de um risco ambiental real. Comparar formas de enfrentamento, com vantagens, limitações, riscos e benefícios. Transformar a pesquisa numa mensagem que faz o público pensar, mostrando o efeito acumulado de escolhas comuns.",
-     "importancia": "Foi a última atividade do Ensino Médio e juntou ciência, comunicação e desenvolvimento de jogos: mostrou que um jogo pode conscientizar sem dar sermão.",
+     "aprendizagens": "Pesquisar as causas, as consequências e os conceitos científicos de um risco ambiental real. Comparar formas de enfrentar o problema, com as vantagens, os limites, os riscos e os benefícios de cada uma. Transformar a pesquisa num jogo que faz pensar, mostrando o que escolhas comuns causam quando se repetem por anos.",
+     "importancia": "Foi a última atividade do Ensino Médio. Fazer dela um jogo foi o nosso jeito de conscientizar sem dar sermão: quem joga percebe sozinho o efeito das próprias escolhas.",
      "competencias": [
       [
        "C3",
@@ -238,7 +238,7 @@
      "imagem": "/pavilhao/img/atividades/oleos.webp",
      "contexto": "Em Química Orgânica, extraímos no laboratório o óleo essencial da camomila por destilação por arraste a vapor, e registrei tudo num e-book: a planta (Matricaria recutita), o óleo e os seus compostos (alfa-bisabolol, beta-farneseno e camazuleno), a montagem, o procedimento e os resultados. Depois, na trilha \"Funções orgânicas: da molécula à aplicação\", investiguei uma molécula do óleo no MolView.",
      "aprendizagens": "Montar e operar uma destilação por arraste a vapor, com gerador de vapor, balão, condensador e coleta. Interpretar um resultado que não saiu como o esperado: obtivemos o hidrolato aromático, mas não o óleo separado, porque o rendimento da camomila é de 0,3% a 1% e usamos pouco material e pouco tempo. Relacionar a estrutura da molécula, a função orgânica e as propriedades.",
-     "importancia": "Aprendi que um experimento que não dá o resultado esperado também ensina: explicar o porquê com dados é tão importante quanto acertar.",
+     "importancia": "O experimento não deu o resultado esperado, e mesmo assim eu aprendi muito com ele. Saber explicar com dados por que não deu certo valeu tanto quanto se tivesse dado.",
      "competencias": [
       [
        "C5",
@@ -279,7 +279,7 @@
      "imagem": "/pavilhao/img/atividades/acoustic.webp",
      "contexto": "Projeto do curso técnico integrado à Iniciação Científica de Matemática, com a Maria Eduarda Tessari e a Júlia Veríssimo, orientado pelo professor Wagner de Sousa Santos e coorientado pela Sara Rotenski. É uma plataforma que prevê os níveis de ruído de uma edificação antes de ela ser construída, pelas fórmulas da norma EN 12354, considerando a espessura e o material das paredes. Foi apresentado na XII Dual Science Fair e na Infomatrix Brasil (finalista) em 2025 e, em 2026, na FEBRACE (finalista), na DUAL International Fair e na XI FEBIC, onde ficou em 2º lugar em Ciências Exatas e da Terra.",
      "aprendizagens": "Aplicar o método de engenharia: criar, testar e melhorar um software. Fazer medições reais nas salas STEAM da escola, com tapping machine, decibelímetro e fonte dodecaédrica. Construir o sistema completo, com React no frontend, Python e FastAPI no backend, SQLite com SQLAlchemy, autenticação JWT e senhas com Bcrypt, além de requisitos, regras de negócio, wireframes e identidade visual.",
-     "importancia": "Juntou pesquisa científica e desenvolvimento de sistemas num produto com uso real, ligado aos ODS 3, 9 e 11: conforto acústico e saúde nas construções. É um exemplo de como o software pode resolver um problema de engenharia.",
+     "importancia": "Foi o projeto em que a pesquisa e o desenvolvimento de software andaram juntos para resolver um problema real das construções, o conforto acústico (ligado aos ODS 3, 9 e 11). E foi com ele que eu cheguei às feiras de ciências, da Dual à FEBIC.",
      "competencias": [
       [
        "H1",
@@ -323,8 +323,8 @@
      "subtitulo": "Mundo SENAI × NSC TV · Desafio Florianópolis",
      "imagem": "/pavilhao/img/atividades/hackathon.webp",
      "contexto": "Hackathon Mundo SENAI × NSC TV, Desafio Florianópolis, em novembro de 2026: como conectar os interesses dos jovens às marcas que poderiam patrocinar conteúdos de tecnologia e inovação na televisão? A Equipe Vagalume (vaga = oportunidade, lume = luz) propôs o \"Desafio Vagalume\": desafios de tecnologia patrocinados dentro do Tech SC, em que a marca lança o desafio na TV, o jovem participa pelo celular com um QR code e os finalistas aparecem no programa e ganham estágio ou mentoria.",
-     "aprendizagens": "Fazer uma pesquisa exploratória de verdade: pesquisa desk sobre o programa e o mercado e um questionário com 23 jovens (74% nunca assistem TV aberta, 57% pulam toda propaganda, 96% participariam de um desafio e 91% dizem que a maior barreira é a falta de experiência). Usar as ferramentas do design thinking e de negócio: mapa da empatia, proposta de valor, Business Model Canvas e 5W2H. Prototipar a solução: um storyboard da jornada e uma página funcional com duas visões, \"Sou jovem\" (desafio, formulário de ideias com LGPD e autorização para menores) e \"Sou marca\" (painel com ideias, escolas e finalistas). Reconhecer os limites da própria pesquisa, como a amostra pequena.",
-     "importancia": "Foi trabalhar como uma equipe de inovação: partir do problema de uma empresa real, ouvir o público e propor uma solução viável em pouco tempo. Mostrou que tecnologia também é entender pessoas.",
+     "aprendizagens": "Fazer uma pesquisa exploratória: pesquisa desk sobre o programa e o mercado e um questionário com 23 jovens (74% nunca assistem TV aberta, 57% pulam toda propaganda, 96% participariam de um desafio e 91% dizem que a maior barreira é a falta de experiência). Usar as ferramentas do design thinking e de negócio: mapa da empatia, proposta de valor, Business Model Canvas e 5W2H. Prototipar a solução: um storyboard da jornada e uma página funcional com duas visões, \"Sou jovem\" (desafio, formulário de ideias com LGPD e autorização para menores) e \"Sou marca\" (painel com ideias, escolas e finalistas). Reconhecer os limites da própria pesquisa, como a amostra pequena.",
+     "importancia": "Foi como trabalhar numa equipe de inovação, partindo do problema de uma empresa real e com pouco tempo. Ouvir os jovens antes de desenhar a solução foi o que deu base para a nossa proposta.",
      "competencias": [],
      "links": [
       [

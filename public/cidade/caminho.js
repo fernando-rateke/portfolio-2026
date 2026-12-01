@@ -298,7 +298,7 @@
     document.head.appendChild(cs2);
     const capa = document.createElement("div"); capa.className = "capa";
     capa.innerHTML = `<div class="sl"><i>ラテケ</i><span>Portfólio · 3º ano · Colégio SESI de Florianópolis</span></div><h1>Fernando<br>Rateke Neto</h1>
-      <p class="frase">Uma cidade, um pavilhão e o futuro: três lugares para contar quem eu sou, o que construí e para onde vou.</p>
+      <p class="frase">O meu Ensino Médio, contado em três lugares.</p>
       <button type="button" aria-label="Entrar na cidade"><i>入</i><span>Entrar na cidade</span></button>`;
     if (!limpo) document.body.appendChild(capa);
     function comecar() { if (modo !== "capa") return; document.body.classList.remove("capa-on"); pousar(0, false); }

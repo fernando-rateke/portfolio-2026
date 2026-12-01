@@ -67,7 +67,7 @@
         if (!phone) return; let e = {}; try { e = (o.estado && o.estado()) || {}; } catch (err) { e = {}; }
         const ocup = ocupado(); let ac = e.acoes || []; if (ac.length) ultAcoes = ac; else if (ocup) ac = ultAcoes; // no meio de um voo, os botões continuam lá
         const pl = lugares();
-        const st = { t: "state", phone, place: e.place == null ? -1 : e.place, id: e.id || "", title: e.title || "", sub: e.sub || "", g: e.g || "", panel: !!e.panel, busy: ocup || !!fila, music: !!e.music,
+        const st = { t: "state", phone, place: e.place == null ? -1 : e.place, id: e.id || "", title: e.title || "", sub: e.sub || "", g: e.g || "", panel: !!e.panel, fecharT: e.fecharT || "", painelT: e.painelT || "", busy: ocup || !!fila, music: !!e.music,
           cap: { back: !!(e.back || e.panel), places: pl.length > 0, music: !!o.musica, mapa: !!o.mapa, cred: !!o.creditos, home: !!o.inicio },
           places: pl, acoes: (e.panel && !ac.some((a) => a.id === "fechar") ? [{ id: "fechar", t: "Fechar" }] : []).concat(ac) };
         const js = JSON.stringify(st); if (js === ultimo) return; ultimo = js; send(st);

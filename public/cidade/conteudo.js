@@ -26,15 +26,17 @@
     ["trem/febic-palco.jpg", "XI FEBIC · Joinville", "2º lugar", "Segundo lugar em Ciências Exatas e da Terra, no Ensino Médio, com credencial para a FoCiTeCu 2027, na Argentina."],
     ["trem/febic-amigos.jpg", "XI FEBIC · Joinville", "Fim de feira", "Medalhas, troféus e amigos de outro país no encerramento da XI FEBIC."],
   ].map(([img, s, t, r]) => ({ img, s, t, r })) };
-  const CERTIFICADOS = { id: "certificados", name: "Certificados", desc: "Feiras e Iniciação Científica", acts: [
+  const CERTIFICADOS = { id: "certificados", name: "Certificados", desc: "Feiras, Iniciação Científica e cursos", acts: [
     ["Iniciação Científica 2025", "Declaração do Programa de Iniciação Científica da rede SESI de Santa Catarina: 180 horas, de fevereiro a novembro de 2025", "SESI SENAI · orientação do Prof. Dr. Wagner Santos", "certificados/iniciacao-2025.webp"],
     ["XII Dual Science Fair 2025", "Participação na Dual International School, em Florianópolis, em 30 de agosto de 2025, com Maria Eduarda Tessari e Sara Rotenski Pereira", "AcousticBuild", "certificados/dual-2025.webp"],
     ["Infomatrix Brasil 2025", "Finalista no Concurso Brasileiro de Projetos Científicos e Tecnológicos (SOLACYT), de 16 a 19 de setembro de 2025, em Florianópolis, e credencial para a MILSET Expo 2026, em Fortaleza", "AcousticBuild", "certificados/infomatrix-2025.webp"],
+    ["Clube Esportes 2025", "Curso do SESI/SC, em Florianópolis: 60 horas, de março a dezembro de 2025", "", "certificados/esportes-2025.webp"],
     ["XI FEBIC 2026", "2º lugar em Ciências Exatas e da Terra e credencial para a FoCiTeCu 2027, na Argentina", "AcousticBuild"],
     ["24ª FEBRACE 2026", "Finalista na Feira Brasileira de Ciências e Engenharia (USP)", "AcousticBuild", "certificados/febrace-2026.webp"],
     ["DUAL International Fair 2026", "Participação", "AcousticBuild"],
+    ["Fundamentos de Lógica e Análise de Dados", "Curso do SENAI/SC, em Florianópolis: 27 horas, de 25 de maio a 3 de junho de 2026", "", "certificados/logica-2026.webp"],
     ["Programa GrandPrix 2026", "Certificado de participante da JA Brasil (Junior Achievement), 8 horas, em 25 de novembro de 2026", "JA Brasil", "certificados/grandprix-2026.webp"],
-  ].map(([t, s, p, img]) => ({ t, s, r: `${s}.\nProjeto: ${p}.`, img: img ? "/imagens/" + img : undefined })) };
+  ].map(([t, s, p, img]) => ({ t, s, r: p ? `${s}.\nProjeto: ${p}.` : `${s}.`, img: img ? "/imagens/" + img : undefined })) };
   /* os agradecimentos são um texto só, inteiro, do jeito que o Fernando escreveu (vale-src/textos/agradecimentos.md).
      O mural, as lanternas e os bilhetes abrem o mesmo texto já rolado até o trecho de quem foi tocado (ANCORA). */
   const AGRADECIMENTOS = { id: "agradecimentos", name: "Agradecimentos", desc: "Quem veio junto", acts: [
@@ -187,7 +189,9 @@
       corAtual = loja ? loja.cor : "#7a2a22";
       return `<header><div class="kj">${esc(loja ? loja.kanji : "記")}</div><div><h2>${esc(sub.name)}</h2><p class="ds">${esc(sub.desc || "")}</p></div><button class="x" aria-label="Fechar">×</button></header>`;
     }
-    function lista(sub, loja) {
+    // o que está aberto no pergaminho (a lista ou uma atividade dela): o celular usa para anterior / próximo / lista
+    let vista = null;
+    function lista(sub, loja) { vista = sub.subs ? null : { sub, loja, i: -1 };
       if (sub.subs) { pp.innerHTML = cabeca(sub, loja) + `<div class="bd">${sub.subs.map((x) => `<button class="card" data-id="${esc(x.id)}"><div><b>${esc(x.name)}</b><span>${x.acts.length} ${x.acts.length === 1 ? "atividade" : "atividades"}</span></div></button>`).join("")}</div>`;
         pp.querySelectorAll(".card").forEach((b) => (b.onclick = () => abrir(b.dataset.id))); ligar(); return; }
       const temDest = sub.acts.some((a) => a.dest), secao = (a, i) => !temDest ? "" : i === 0 ? `<p class="sec">Em destaque na loja</p>` : !a.dest && sub.acts[i - 1].dest ? `<p class="sec">No estoque, nos fundos</p>` : "";
@@ -197,7 +201,7 @@
       // com uma atividade só, abre direto nela
       if (sub.acts.length === 1) detalhe(sub, loja, 0, true);
     }
-    function detalhe(sub, loja, i, unico) {
+    function detalhe(sub, loja, i, unico) { vista = { sub, loja, i };
       const a = sub.acts[i];
       const comp = (a.k || []).map(([c, d]) => `<li><b>${esc(c)}</b>${esc(d)}</li>`).join("");
       const links = (a.l || []).map(([n, u]) => `<a class="lk" href="${esc(safeHref(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -215,7 +219,7 @@
       // abre de novo do começo: enrola na hora e desenrola
       if (!kake.classList.contains("on")) { kake.classList.add("on"); veuP.classList.add("on"); }
       kake.setAttribute("aria-hidden", "false"); setTimeout(() => { const x = pp.querySelector(".x"); if (aberto && x) x.focus({ preventScroll: true }); }, 60); if (M.aoAbrirPainel) M.aoAbrirPainel(aberto); }
-    function fechar() { if (kake.contains(document.activeElement) || emk.contains(document.activeElement)) document.activeElement.blur(); kake.classList.remove("on"); emk.classList.remove("on"); veuP.classList.remove("on"); kake.setAttribute("aria-hidden", "true"); emk.setAttribute("aria-hidden", "true"); const era = aberto; aberto = null; if (era && M.aoFecharPainel) M.aoFecharPainel(era); }
+    function fechar() { if (kake.contains(document.activeElement) || emk.contains(document.activeElement)) document.activeElement.blur(); kake.classList.remove("on"); emk.classList.remove("on"); veuP.classList.remove("on"); kake.setAttribute("aria-hidden", "true"); emk.setAttribute("aria-hidden", "true"); const era = aberto; aberto = null; vista = null; if (era && M.aoFecharPainel) M.aoFecharPainel(era); }
     veuP.addEventListener("click", () => fechar());
 
     /* ---------- os textos longos: o emakimono ---------- */
@@ -259,6 +263,8 @@
     }
     let corAtual = null;
     M.abrir = abrir; M.fechar = fechar; M.painelAberto = () => aberto;
+    M.painelVista = () => (aberto && vista && kake.classList.contains("on") ? { id: aberto, nome: vista.sub.name, i: vista.i, n: vista.sub.acts.length, itens: vista.sub.acts.map((a) => a.t) } : null);
+    M.painelIr = (i) => { if (!vista) return; if (i < 0) lista(vista.sub, vista.loja); else if (vista.sub.acts[i]) detalhe(vista.sub, vista.loja, i, vista.sub.acts.length === 1); const bd = pp.querySelector(".bd"); if (bd) bd.scrollTop = 0; };
     // o currículo: abre no pergaminho, do tamanho de uma folha A4 (o mesmo do Canva que estava no site antigo)
     const CV = "https://www.canva.com/design/DAGxm9Bd6lU/f8w8zNxuOLH2PDnrVvsAmQ/view";
     M.abrirCurriculo = () => { aberto = "curriculo"; emk.classList.remove("on");
@@ -394,7 +400,7 @@
           x.fillStyle = "#2a1c14"; let fs = 40; x.font = `700 ${fs}px ${M.JPS}`; while (x.measureText(c.t).width > w - 90 && fs > 22) x.font = `700 ${(fs -= 2)}px ${M.JPS}`; x.fillText(c.t, w / 2, 130);
           x.fillStyle = "#4a3a2e"; x.font = `18px ${M.JPS}`; const pal = c.s.split(" "); let lin = "", y = 180; for (const p of pal) { const t = lin ? lin + " " + p : p; if (x.measureText(t).width > w - 120) { x.fillText(lin, w / 2, y); y += 26; lin = p; } else lin = t; } if (lin) x.fillText(lin, w / 2, y);
           x.fillStyle = "#b5301b"; x.beginPath(); x.arc(w - 82, h - 78, 30, 0, 7); x.fill(); x.fillStyle = "#f4ead6"; x.font = `700 30px ${M.JP}`; x.textBaseline = "middle"; x.fillText("証", w - 82, h - 76); });
-        const NC = CERTIFICADOS.acts.length > 6 ? 4 : 3, FW = NC === 4 ? 0.8 : 1.0, FH = FW * 0.71, DX = FW + 0.06;
+        const NA = CERTIFICADOS.acts.length, NC = NA > 8 ? 5 : NA > 6 ? 4 : 3, FW = NC === 5 ? 0.66 : NC === 4 ? 0.8 : 1.0, FH = FW * 0.71, DX = FW + 0.06;
         CERTIFICADOS.acts.forEach((c, i) => { let tex = folha(c); const mat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T.Color("#ffe8c8"), emissiveIntensity: 0.18, roughness: 0.85 });
           if (c.img) new T.TextureLoader().load(c.img, (t2) => { t2.encoding = T.sRGBEncoding; t2.anisotropy = 8; mat.map = t2; mat.emissiveMap = t2; mat.needsUpdate = true; }); // a foto do certificado de verdade
           const m = new T.Mesh(new T.PlaneGeometry(FW, FH), mat);

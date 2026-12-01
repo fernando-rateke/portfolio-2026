@@ -315,11 +315,11 @@
       if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão (Ato 2)" : "próximo lugar", tipo: "seguir" });
       if (modo === "lugar" && aqui > 0) a.push({ id: "voltar", t: "Voltar: " + noLugar(aqui - 1).nome, tipo: "voltar" });
       if (n.id === "cafeteria") a.push({ id: "entrar:perfil", t: "Entrar na cafeteria", sub: "quem sou", tipo: "abrir" });
-      if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados", sub: "feiras e Iniciação Científica", tipo: "abrir" });
+      if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados", sub: "feiras, Iniciação Científica e cursos", tipo: "abrir" });
       a.push({ id: "mapa", t: modo === "lugar" ? "Mapa" : "Fechar o mapa", tipo: "extra" });
       return a; };
     M.fazer = (id) => { if (id === "comecar") return comecar(); if (id === "mapa") return M.mapa(); if (id === "seguir") return M.proximo(); if (id === "voltar") return M.anterior();
-      if (id === "entrar:perfil") return M.entrar && M.entrar("perfil"); if (id === "certs") return M.abrirAtividade && M.abrirAtividade("certificados", 0); if (id.startsWith("ir:")) { if (modo === "capa") document.body.classList.remove("capa-on"); return M.ir(id.slice(3)); }
+      if (id === "entrar:perfil") return M.entrar && M.entrar("perfil"); if (id === "certs") return M.abrir && M.abrir("certificados"); if (id.startsWith("ir:")) { if (modo === "capa") document.body.classList.remove("capa-on"); return M.ir(id.slice(3)); }
       if (M.fazerDentro) M.fazerDentro(id); };
     ui(); if (modo !== "capa") chegou(aqui, true);
   });

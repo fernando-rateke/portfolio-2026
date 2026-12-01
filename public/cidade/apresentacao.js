@@ -55,13 +55,18 @@
           acoes: ok ? [{ id: "som:1", t: "Entrar com música", sub: "a música toca durante o portfólio", tipo: "seguir" }, { id: "som:0", t: "Entrar em silêncio", sub: "dá para ligar depois", tipo: "abrir" }] : [] }; }
       const k = M.lugarAtual(), lugar = M.lugares[k] || {}, sec = M.painelAberto(); const ac = (M.acoes ? M.acoes() : []).slice();
       if (sec && imagemAberta()) ac.unshift({ id: "ampliar", t: light.classList.contains("on") ? "Fechar a imagem" : "Ampliar a imagem", tipo: "abrir" });
+      // dentro de uma lista do pergaminho (os certificados): cada item, ou anterior / próximo / ver todos
+      const v = sec && M.painelVista && M.painelVista();
+      if (v && v.n > 1) { if (v.i < 0) v.itens.forEach((t, i) => ac.push({ id: "pv:" + i, t, sub: "abrir", tipo: "item" }));
+        else { if (v.i > 0) ac.push({ id: "pv:" + (v.i - 1), t: "‹ Anterior", sub: v.itens[v.i - 1], tipo: "anterior" }); if (v.i < v.n - 1) ac.push({ id: "pv:" + (v.i + 1), t: "Próximo ›", sub: v.itens[v.i + 1], tipo: "proximo" });
+          ac.push({ id: "pv:-1", t: "Ver todos", sub: (v.i + 1) + " de " + v.n, tipo: "lista" }); } }
       const naCapa = M.naCapa && M.naCapa();
       return { place: naCapa ? -1 : k, id: sec || (naCapa ? "capa" : lugar.id), title: naCapa ? "A capa" : M.dentro ? (M.dentro.cfg && M.dentro.cfg.titulo) || lugar.nome : lugar.nome, sub: naCapa ? "" : lugar.jp, g: "Ato 1 · " + (lugar.g || "a cidade"),
-        back: !naCapa && (k > 0 || !!M.dentro || !!sec), panel: !!sec, music: !!(M.musicaTocando && M.musicaTocando()), acoes: ac }; },
+        back: !naCapa && (k > 0 || !!M.dentro || !!sec), panel: !!sec, fecharT: sec === "certificados" ? "Sair dos certificados" : sec ? "Fechar o texto" : "", painelT: v ? (v.i < 0 ? v.nome + " · escolha um" : v.itens[v.i]) : "", music: !!(M.musicaTocando && M.musicaTocando()), acoes: ac }; },
     lugares: () => (M.lugares || []).map((p) => ({ i: p.i, id: p.id, t: p.nome, g: "Ato 1 · " + p.g, sub: p.jp })),
     irLugar: (i) => { if (!naAbertura()) M.irPara(i); },
     fazer: (id) => { if (id.startsWith("som:")) { const b = abertura() && abertura().querySelector(`[data-som="${id.slice(4)}"]`); if (b && escolhaPronta()) b.click(); return; }
-      if (naAbertura()) return; if (id === "ampliar") return zoom(!light.classList.contains("on")); if (M.fazer) M.fazer(id); },
+      if (naAbertura()) return; if (id.startsWith("pv:")) return M.painelIr && M.painelIr(+id.slice(3)); if (id === "ampliar") return zoom(!light.classList.contains("on")); if (M.fazer) M.fazer(id); },
     fechar: () => { if (light.classList.contains("on")) return light.classList.remove("on"); if (M.fechar) M.fechar(); },
     rolar: (dy) => { const pn = painel(); if (!pn) return; if (pn.closest(".emk")) pn.scrollBy(dy * 1.4, 0); else pn.scrollBy(0, dy); },
     voltar: () => { if (naAbertura()) return; if (light.classList.contains("on")) light.classList.remove("on"); else if (M.painelAberto()) M.fechar(); else if (M.dentro) M.sair(); else M.anterior(); },

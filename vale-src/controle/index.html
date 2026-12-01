@@ -33,7 +33,7 @@ button:active { background: rgba(217,164,65,0.18); }
 .timer.warn b { color: var(--gold); } .timer.late b { color: #FF6B5E; }
 .bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: -4px; }
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), #FF6B5E); transition: width 1s linear; }
-.notes { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 10px 12px; max-height: 22vh; overflow: auto; }
+.notes { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 10px 12px; max-height: 34vh; overflow: auto; }
 .notes summary { font: 500 0.6rem/1.3 var(--f-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); cursor: pointer; list-style: none; }
 .notes ul { margin: 8px 0 0; padding-left: 18px; } .notes li { font: 500 1.02rem/1.38 var(--f-book); margin: 0 0 4px; }
 .notes .empty { font: 500 0.9rem var(--f-book); color: var(--ink-3); margin: 6px 0 0; }
@@ -118,7 +118,7 @@ body.lendo #bClose { display: block; } body.lendo #bBack, body.lendo #bNext { di
 </div>
 <div class="bar"><i id="tBar"></i></div>
 <div class="aviso" id="aviso" role="status">Reconectando ao computador… pode continuar tocando: os toques vão assim que a conexão voltar.</div>
-<details class="notes" id="notes"><summary>Anotações</summary><div id="nBody"><p class="empty">Sem anotações para este lugar.</p></div></details>
+<details class="notes" id="notes" open><summary>Anotações</summary><div id="nBody"><p class="empty">Sem anotações para este lugar.</p></div></details>
 <div class="meio">
   <div class="andar">
     <p class="rot" id="rotAbrir">Neste lugar</p>
@@ -152,7 +152,7 @@ body.lendo #bClose { display: block; } body.lendo #bBack, body.lendo #bNext { di
 <div class="sheet" id="more" role="dialog" aria-labelledby="moreT">
   <header><h2 id="moreT">Mais</h2><button id="moreX" type="button" style="padding:8px 14px">Fechar</button></header>
   <p style="margin:0;font:500 0.6rem var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)">Tempo da apresentação</p>
-  <div class="opts" id="targets"><button type="button" data-m="8" class="on">8 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="13">13 min</button></div>
+  <div class="opts" id="targets"><button type="button" data-m="8">8 min</button><button type="button" data-m="10" class="on">10 min</button><button type="button" data-m="13">13 min</button></div>
   <div class="opts" style="margin-top:8px"><button type="button" id="bMapa">Mapa</button><button type="button" id="bCred">Créditos finais</button><button type="button" id="bHome">Voltar ao começo do portfólio</button><button type="button" id="bReset">Zerar cronômetro</button><button type="button" id="bBye">Desconectar</button></div>
 </div>
 <script src="/comum/canal.js"></script>
@@ -261,7 +261,7 @@ body.lendo #bClose { display: block; } body.lendo #bBack, body.lendo #bNext { di
   tap("bBye", () => { pedir({ t: "bye" }); setTimeout(() => { saiu = true; paired = false; $("gate").hidden = false; $("gateT").textContent = "Desconectado"; $("gateP").textContent = "Recarregue esta página para conectar de novo."; }, 900); $("more").classList.remove("on"); });
 
   /* cronômetro: avisos discretos por vibração 2 minutos antes, na meta e 2 minutos depois */
-  let target = 8 * 60, run = false, acc = 0, t0 = 0, warned = {};
+  let target = 10 * 60, run = false, acc = 0, t0 = 0, warned = {};
   $("targets").addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (!b) return; target = +b.dataset.m * 60; [...$("targets").children].forEach((x) => x.classList.toggle("on", x === b)); warned = {}; });
   const el = () => acc + (run ? (Date.now() - t0) / 1000 : 0);
   let holdT = null;

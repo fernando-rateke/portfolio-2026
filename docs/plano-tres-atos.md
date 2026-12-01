@@ -28,6 +28,9 @@ O Vale (`/vale`) e o Tokyo Ghoul (`/tg`) ficam como estão, separados; não mexe
 ## O roteiro do Ato 1 (feito)
 
 - **Capa** (sem `?s` na URL): a câmera no alto da rua, o nome e "Começar" (Enter também).
+- (01/12) A capa é a cidade vista de cima, cercada de morros baixos com mata; a estrada continua para fora da cidade,
+  faz uma curva e some entre os morros (`M.estradaX`). A rua não tem quadros de fotos nem pétalas: as paradas são só a
+  cafeteria, os certificados e a porta.
 - **Duas paradas**: a cafeteria (entra sozinha quando se vai pelo celular) e os certificados. O grande torii é passagem:
   a câmera desce na frente dele e segue a pé, por dentro dele, até os certificados (`rota` em `caminho.js`).
 - **A porta**: dos certificados, "Atravessar a porta" sobe o resto da escadaria e cruza o torii do topo; o céu do outro

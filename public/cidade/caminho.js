@@ -16,23 +16,15 @@
        do topo) é atravessada direto, sem mapa. Cada parada tem a sua "rota": por onde a câmera chega depois de descer. */
     const cafe = (M.lojas || []).find((l) => l.id === "perfil");
     const cP = cafe ? cafe.porta : V3(-6, 1.6, -20), cS = cafe ? cafe.side : -1;
-    const RUA = (M.RUA = [
-      { id: "comeco", nome: "O começo", jp: "はじまり", kj: "旅", z: 2, x: 1.5, fotos: [0, 1] },
-      { id: "iniciacao", nome: "A Iniciação Científica", jp: "研究", kj: "研", z: -12, x: -1.5, fotos: [2, 3] },
-      { id: "febrace", nome: "Rumo à FEBRACE", jp: "旅立ち", kj: "飛", z: -26, x: 1.5, fotos: [4, 5, 6, 7, 8] },
-      { id: "feiras", nome: "As feiras", jp: "受賞", kj: "賞", z: -40, x: -1.5, fotos: [9, 10, 11, 12, 13] },
-    ]);
     const N = [
       { p: V3(-cS * 1.5, 1.66, cP.z + 4.2), o: V3(cP.x, 2.1, cP.z - 0.4), id: "cafeteria", g: "A cidade", nome: "A cafeteria", jp: "喫茶店", entrar: "perfil", rua: true },
-      // a jornada (1º e 2º ano) exposta ao longo da rua, em quatro painéis: anda-se de um ao outro como quem passa slides
-      ...RUA.map((r) => ({ p: V3(-r.x * 0.35, 1.64, r.z + 4.7), o: V3(r.x, 1.95, r.z), id: r.id, g: "A rua", nome: r.nome, jp: r.jp, rua: true })),
       { p: at(0.2, -94.5, 1.6), o: V3(4.6, yEsc(-104) + 2.0, -104), id: "certificados", g: "A escadaria", nome: "Os certificados", jp: "証",
         rota: [V3(0, 1.75, -52), V3(0, 1.78, -58), V3(0, 1.8, -64.5), at(0, -72, 1.65), at(0, -80, 1.62), at(0.1, -88, 1.6)] },
       { p: at(0, -108.6, 1.6), o: V3(0, L.Y_TOPO + 2.7, -122), id: "porta", g: "A escadaria", nome: "A porta", jp: "門", atravessar: true },
     ];
     const lugares = N.map((n, i) => i);
     // o kanji do carimbo de cada lugar e onde ele flutua no mapa visto do céu
-    const HANKO = { cafeteria: ["喫", V3(cP.x, 9, cP.z)], ...Object.fromEntries(RUA.map((r) => [r.id, [r.kj, V3(r.x, 9, r.z)]])), certificados: ["証", V3(L.KOSATSU.x, yEsc(L.KOSATSU.z) + 8, L.KOSATSU.z)], porta: ["門", V3(0, L.Y_TOPO + 9, -114.5)] };
+    const HANKO = { cafeteria: ["喫", V3(cP.x, 9, cP.z)], certificados: ["証", V3(L.KOSATSU.x, yEsc(L.KOSATSU.z) + 8, L.KOSATSU.z)], porta: ["門", V3(0, L.Y_TOPO + 9, -114.5)] };
     M.lugares = lugares.map((i, k) => ({ i: k, id: N[i].id, g: N[i].g, nome: N[i].nome, jp: N[i].jp, kj: (HANKO[N[i].id] || ["印"])[0] }));
     let aqui = 0;
     { const q = M.Q.get("s"); if (q != null) aqui = Math.max(0, Math.min(lugares.length - 1, parseInt(q, 10) || 0)); }
@@ -96,12 +88,12 @@
       const n = noLugar(k); if (n.atravessar && modo === "lugar" && N[aqui].id === "certificados") return pousar(k);
       if (modo === "lugar" && Math.abs(k - aqui) === 1 && !n.atravessar) return andarAte(k, auto);
       if (modo === "lugar") { subir(() => setTimeout(() => pousar(k, auto), 250)); } else pousar(k, auto); }
-    // a pé, de um lugar ao vizinho: a câmera anda pela rua (e pela escadaria), e uma rajada de pétalas passa pela tela
+    // a pé, de um lugar ao vizinho: a câmera anda pela rua (e pela escadaria)
     function andarAte(k, auto) { const de = noLugar(aqui), n = noLugar(k), a = camera.position.clone(), pts = [a];
       const alvo0 = n.rota && k > aqui ? n.rota[0] : n.p;
       for (let i = 1; i < 6; i++) { const u = i / 6, x = a.x + (alvo0.x - a.x) * u, z = a.z + (alvo0.z - a.z) * u; pts.push(V3(x, chao(x, z) + 1.65, z)); }
       if (n.rota && k > aqui) pts.push(...n.rota.slice(1)); pts.push(n.p);
-      fecharTudo(); M.rajada && M.rajada(k > aqui ? 1 : -1);
+      fecharTudo();
       seguir(pts, n.o, () => { modo = "lugar"; aqui = k; yaw = pitch = yawA = pitchA = 0; chegou(k); if (auto && n.entrar && M.entrar) setTimeout(() => M.entrar(n.entrar), 350); });
       aqui = k; ui(); }
     M.ir = (id, auto = true) => { const k = N.findIndex((n) => n.id === id); if (k >= 0) pelo(k, auto); };
@@ -270,34 +262,20 @@
       if (M.fogDens && scene.fog) scene.fog.density = M.fogDens * fogK;
       sombra(camera.position); luzes(camera.position); carimbos();
     };
-    /* ---------- a passagem entre os lugares da rua: uma rajada de pétalas de cerejeira atravessa a tela no sentido em
-       que se anda, com as que estão mais perto maiores e desfocadas; dura o tempo da caminhada ---------- */
-    const raj = document.createElement("canvas"); raj.className = "rajada"; raj.setAttribute("aria-hidden", "true"); if (!limpo) document.body.appendChild(raj);
-    const rc = raj.getContext("2d"); let pet = [], rajAte = 0;
-    const rajTam = () => { const d = Math.min(devicePixelRatio || 1, 1.5); raj.width = innerWidth * d; raj.height = innerHeight * d; }; rajTam(); addEventListener("resize", rajTam);
-    M.rajada = (sent = 1) => { const W = raj.width, H = raj.height; rajAte = performance.now() + 2600;
-      for (let i = 0; i < 90; i++) { const z = Math.random(); pet.push({ x: sent > 0 ? -Math.random() * W * 0.9 : W + Math.random() * W * 0.9, y: Math.random() * H * 1.1 - H * 0.05, z, vx: sent * (W * (0.35 + z * 0.55)), vy: H * (0.03 + Math.random() * 0.08), a: Math.random() * 6.3, va: (Math.random() - 0.5) * 6, ph: Math.random() * 6.3, cor: Math.random() < 0.8 ? [245, 182, 196] : [255, 236, 240] }); } };
-    function desenhaRajada(dt) { if (!pet.length) { if (raj.style.opacity !== "0") raj.style.opacity = "0"; return; } raj.style.opacity = "1"; const W = raj.width, H = raj.height; rc.clearRect(0, 0, W, H);
-      for (const p of pet) { p.x += p.vx * dt; p.y += (p.vy + Math.sin(p.ph + p.x / W * 9) * H * 0.06) * dt; p.a += p.va * dt; const r = (4 + p.z * 16) * (W / 1400);
-        rc.save(); rc.translate(p.x, p.y); rc.rotate(p.a); rc.scale(1, 0.45 + 0.55 * Math.abs(Math.sin(p.a * 1.7))); rc.globalAlpha = 0.55 + p.z * 0.4;
-        if (p.z > 0.82) rc.filter = "blur(2px)"; rc.fillStyle = `rgb(${p.cor})`; rc.beginPath(); rc.moveTo(0, -r); rc.bezierCurveTo(r * 0.9, -r * 0.6, r * 0.7, r * 0.8, 0, r); rc.bezierCurveTo(-r * 0.7, r * 0.8, -r * 0.9, -r * 0.6, 0, -r); rc.fill();
-        rc.fillStyle = "rgba(220,110,140,.35)"; rc.beginPath(); rc.arc(0, -r * 0.55, r * 0.18, 0, 6.29); rc.fill(); rc.restore(); }
-      pet = pet.filter((p) => p.x > -W && p.x < W * 2 && p.y < H * 1.2 && (performance.now() < rajAte || (p.vx > 0 ? p.x < W * 1.1 : p.x > -W * 0.1))); }
     const setas = document.createElement("div"); setas.className = "setas";
     setas.innerHTML = `<button type="button" class="ant" aria-label="Voltar pela rua">‹</button><button type="button" class="prox" aria-label="Seguir pela rua"><span>Seguir</span>›</button>`;
     if (!limpo) document.body.appendChild(setas);
     setas.querySelector(".prox").addEventListener("click", (e) => { e.stopPropagation(); M.proximo(); });
     setas.querySelector(".ant").addEventListener("click", (e) => { e.stopPropagation(); M.anterior(); });
     const cs3 = document.createElement("style");
-    cs3.textContent = `.rajada{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;opacity:0;transition:opacity .3s}
-      .setas{position:fixed;right:22px;bottom:22px;z-index:6;display:flex;gap:8px;transition:opacity .4s}
+    cs3.textContent = `.setas{position:fixed;right:22px;bottom:22px;z-index:6;display:flex;gap:8px;transition:opacity .4s}
       .setas button{height:46px;min-width:46px;padding:0 14px;display:flex;align-items:center;gap:10px;border-radius:999px;border:1px solid rgba(246,238,226,.5);background:rgba(20,14,18,.42);color:#f6eee2;font:600 22px/1 "Shippori Mincho",Georgia,serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .25s,transform .25s}
       .setas button span{font-size:14px;letter-spacing:.2em;text-transform:uppercase}.setas button:hover,.setas button:focus-visible{background:rgba(181,48,27,.85);outline:none;transform:translateY(-2px)}
       .setas button:disabled{opacity:.3;pointer-events:none}
       body.capa-on .setas,body.voando .setas{opacity:0;pointer-events:none}
       @media (max-width:600px){.setas{bottom:76px;right:12px}.setas button span{display:none}}`;
     document.head.appendChild(cs3);
-    { let tr = performance.now(); const loop = (now) => { desenhaRajada(Math.min(0.05, (now - tr) / 1000)); tr = now; setas.querySelector(".ant").disabled = aqui <= 0; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+    { const loop = () => { setas.querySelector(".ant").disabled = aqui <= 0; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
     /* ---------- a capa ---------- */
     const CAPA = poseCeu(-6, { p: V3(), o: V3() }); addEventListener("resize", () => poseCeu(-6, CAPA)); // a capa é a cidade vista de cima, como o mapa
@@ -337,12 +315,11 @@
       if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão" : "anda pela rua" });
       if (modo === "lugar" && aqui > 0) a.push({ id: "voltar", t: "Voltar: " + noLugar(aqui - 1).nome });
       if (n.id === "cafeteria") a.push({ id: "entrar:perfil", t: "Entrar na cafeteria", sub: "quem sou" });
-      const r = RUA.find((x) => x.id === n.id); if (r) a.push({ id: "fotos:" + r.fotos[0], t: "Ver as fotos", sub: n.nome });
       if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados" });
       a.push({ id: "mapa", t: modo === "lugar" ? "Abrir o mapa" : "Fechar o mapa" });
       return a; };
     M.fazer = (id) => { if (id === "comecar") return comecar(); if (id === "mapa") return M.mapa(); if (id === "seguir") return M.proximo(); if (id === "voltar") return M.anterior();
-      if (id === "entrar:perfil") return M.entrar && M.entrar("perfil"); if (id.startsWith("fotos:")) return M.abrirAtividade && M.abrirAtividade("jornada", +id.slice(6)); if (id === "certs") return M.abrirAtividade && M.abrirAtividade("certificados", 0); if (id.startsWith("ir:")) { if (modo === "capa") document.body.classList.remove("capa-on"); return M.ir(id.slice(3)); }
+      if (id === "entrar:perfil") return M.entrar && M.entrar("perfil"); if (id === "certs") return M.abrirAtividade && M.abrirAtividade("certificados", 0); if (id.startsWith("ir:")) { if (modo === "capa") document.body.classList.remove("capa-on"); return M.ir(id.slice(3)); }
       if (M.fazerDentro) M.fazerDentro(id); };
     ui(); if (modo !== "capa") chegou(aqui, true);
   });

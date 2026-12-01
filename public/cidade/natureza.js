@@ -46,6 +46,7 @@
     const momiji = () => (rnd() < 0.5 ? [0.95, 0.32 + rnd() * 0.15, 0.12, 1] : [0.98, 0.62 + rnd() * 0.15, 0.18, 1]);
     function addBB(n, x, z, sc, tint, yoff = 0) { const m = byName[n]; if (!m) return; bb.push({ m, x, y: h(x, z) - 0.25 + yoff, z, sx: m.w * sc, sy: m.h * sc, tint }); }
     const longeDoCaminho = (x, z) => {
+      if (z > 30) return Math.abs(x - M.estradaX(z)) > 6.5; // fora da estrada que sai da cidade
       if (z > -63) return Math.abs(x) > 16; // atrás dos prédios da rua
       if (z <= L.Z_ESC0 + 4 && z >= L.Z_ESC1 - 2 && Math.abs(x) < 5.5) return false; // escadaria
       if (Math.hypot(x - L.KOSATSU.x, z - L.KOSATSU.z) < 7) return false; // o terraço do mural
@@ -69,6 +70,12 @@
     espalhar(1000, -500, 500, -340, -560, (x, z) => addBB(conif[(rnd() * 6) | 0], x, z, 1.1 + rnd() * 0.6, verdeC()));
     // atrás dos prédios da rua: copas de árvores de bairro
     espalhar(160, -60, 60, 30, -62, (x, z) => addBB(folh[(rnd() * 3) | 0], x, z, 1.8 + rnd(), verdeF()));
+    // em volta da cidade: os morros baixos cobertos de mata (a capa vê tudo isso de cima) e a estrada saindo entre eles
+    espalhar(2600, -280, 280, 300, -62, (x, z) => { const d = Math.abs(x - M.estradaX(z)); if (z < 34 && Math.abs(x) < 22 && rnd() < 0.7) return; const r = rnd();
+      if (r < 0.06) addBB("jacaranda_tree_0", x, z, 0.32 + rnd() * 0.1, pinkSak()); else if (r < 0.1) addBB("tree_small_02_0", x, z, 1.5 + rnd() * 0.7, momiji());
+      else if (r < 0.4 || d < 20) addBB(folh[(rnd() * 3) | 0], x, z, 1.7 + rnd() * 1.1, verdeF()); else addBB(conif[(rnd() * 6) | 0], x, z, 0.9 + rnd() * 0.5, verdeC()); });
+    espalhar(1400, -330, 330, -62, -170, (x, z) => { if (Math.abs(x) < 150) return; addBB(conif[(rnd() * 6) | 0], x, z, 1 + rnd() * 0.5, verdeC()); });
+    espalhar(900, -520, 520, 640, 300, (x, z) => addBB(conif[(rnd() * 6) | 0], x, z, 1.1 + rnd() * 0.6, verdeC()));
     for (const [x, z] of [[-48, -208], [47, -231], [-28, -214], [-62, -240], [60, -212]]) addBB("jacaranda_tree_0", x, z, 0.32 + rnd() * 0.06, pinkSak());
     // beira do lago: cerejeiras
     for (let a = 0; a < Math.PI * 2; a += 0.22) { if (Math.abs(Math.sin(a)) > 0.75 && Math.cos(a) > 0) continue; const x = L.LAGO.x + Math.cos(a) * L.LAGO.rx * (1.2 + rnd() * 0.15), z = L.LAGO.z + Math.sin(a) * L.LAGO.rz * (1.22 + rnd() * 0.15); if (z > L.LAGO.z + L.LAGO.rz * 0.9 && Math.abs(x) < 6) continue; addBB("jacaranda_tree_0", x, z, 0.3 + rnd() * 0.12, pinkSak()); }

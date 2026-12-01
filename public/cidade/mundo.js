@@ -17,6 +17,9 @@
   const L = M.L = { Z_ESC0: -70, Z_ESC1: -112, Y_TOPO: 18, Z_PLAT1: -150, Z_VALE: -205, Y_VALE: 3, LAGO: { x: 0, z: -305, rx: 74, rz: 42 }, Y_AGUA: 2.0, KOSATSU: { x: 6.2, z: -101 } };
   function trilhaX(z) { return z > L.Z_PLAT1 ? 0 : -9 * smooth(L.Z_PLAT1, L.Z_PLAT1 - 25, z) + 9 * smooth(L.Z_VALE + 5, L.Z_VALE - 20, z) - 3 * Math.sin(z * 0.08) * smooth(L.Z_PLAT1, L.Z_PLAT1 - 15, z) * (1 - smooth(L.Z_VALE, L.Z_VALE - 15, z)); }
   M.trilhaX = trilhaX;
+  // a estrada que sai da cidade para o sul (z > 32): continua a rua, faz uma curva larga e some entre os morros
+  const estradaX = (z) => (z < 40 ? 0 : 14 * Math.sin((z - 40) * 0.009) * smooth(40, 110, z));
+  M.estradaX = estradaX;
   function h(x, z) {
     let y = L.Y_TOPO * clamp((L.Z_ESC0 - z) / (L.Z_ESC0 - L.Z_ESC1), 0, 1);
     y -= (L.Y_TOPO - L.Y_VALE) * smooth(L.Z_PLAT1, L.Z_VALE, z);
@@ -40,8 +43,10 @@
     if (z < L.Z_ESC1 + 0.5) { const dx = Math.max(0, Math.abs(x) - 21), dz = Math.max(0, L.Z_PLAT1 + 1 - z); y = mix(L.Y_TOPO - 0.05, y, smooth(0, 6, Math.hypot(dx, dz))); }
     // o terraço do mural dos certificados, ao lado da escadaria, é plano
     { const K = L.KOSATSU, d = Math.hypot(Math.max(0, Math.abs(x - K.x) - 2.6), Math.max(0, Math.abs(z - K.z) - 2.1)); if (d < 5) y = mix(L.Y_TOPO * (L.Z_ESC0 - K.z) / (L.Z_ESC0 - L.Z_ESC1) - 0.25, y, smooth(0, 4, d)); }
-    // cidade e praça ficam no zero
-    if (z > -62) y *= 0; else if (z > -68 && ax < 30) y = Math.min(y, mix(0, y, smooth(-62, -68, z)));
+    // cidade e praça ficam no zero; em volta, morros baixos com mata, e a estrada passa plana entre eles
+    if (z > -62) { const d = Math.abs(x - estradaX(z)), k = smooth(24, 52, z);
+      const lado = mix(smooth(26, 75, ax), smooth(16, 48, d), k) * smooth(-58, -30, z);
+      y = lado * (3 + fbm(x * 0.022, z * 0.022) * 22 + smooth(60, 160, ax) * 10); } else if (z > -68 && ax < 30) y = Math.min(y, mix(0, y, smooth(-62, -68, z)));
     return y;
   }
   M.h = h;
@@ -102,11 +107,11 @@
       const p = geo.attributes.position, uv = geo.attributes.uv, n = p.count, splat = new Float32Array(n * 3), col = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) {
         const x = p.getX(i), z = p.getZ(i); let y = h(x, z);
-        if (far && Math.abs(x) < 165 && z < 40 && z > -176) y -= 6; // por baixo do terreno de perto
+        if (far && Math.abs(x) < 165 && z < 150 && z > -176) y -= 6; // por baixo do terreno de perto
         if (z > -61) y -= 0.1; // na cidade o chão fica sob o asfalto e as calçadas
         p.setY(i, y); uv.setXY(i, x / 5, z / 5);
         const sl = Math.hypot(h(x + 1, z) - h(x - 1, z), h(x, z + 1) - h(x, z - 1)) / 2; // inclinação
-        const floresta = z < -62 && z > L.Z_VALE + 8 ? 1 : smooth(40, 80, Math.abs(x)) * (z < L.Z_VALE ? 1 : 0);
+        const floresta = z < -62 && z > L.Z_VALE + 8 ? 1 : z >= -62 ? smooth(20, 50, Math.abs(x - estradaX(z))) * smooth(-56, -40, z) * (z > 34 ? 1 : smooth(24, 40, Math.abs(x))) : smooth(40, 80, Math.abs(x)) * (z < L.Z_VALE ? 1 : 0);
         const rocha = smooth(0.55, 1.0, sl);
         const lagoE = Math.pow((x - L.LAGO.x) / L.LAGO.rx, 2) + Math.pow((z - L.LAGO.z) / L.LAGO.rz, 2);
         const terra = Math.max(1 - smooth(0.9, 1.25, lagoE), (z < L.Z_PLAT1 && z > L.Z_VALE - 25 ? 1 - smooth(1.2, 3.2, Math.abs(x - trilhaX(z))) : 0));
@@ -126,7 +131,7 @@
             diffuseColor *= sc;`); };
       const mesh = new T.Mesh(geo, m); mesh.receiveShadow = true; scene.add(mesh); return mesh;
     }
-    terreno(-165, 165, 40, -176, 2, false); // (o terreno de perto acaba pouco depois do platô do torii)
+    terreno(-165, 165, 150, -176, 2, false); // (o terreno de perto acaba pouco depois do platô do torii)
     const far = terreno(-1300, 1300, 1100, -1500, 26, true); far.receiveShadow = false;
 
     /* ---------- água ---------- */
@@ -186,6 +191,19 @@
     }
     /* Ato 1 termina no torii do topo da escadaria (a porta): o lago, o vale e o santuário saíram (docs/plano-tres-atos.md) */
     if (false) { const lago = espelho(new T.CircleGeometry(1, 64)); lago.rotation.x = -Math.PI / 2; lago.scale.set(L.LAGO.rx * 1.45, L.LAGO.rz * 1.45, 1); lago.position.set(L.LAGO.x, L.Y_AGUA, L.LAGO.z); scene.add(lago); M.lago = lago; }
+
+    /* ---------- a estrada que sai da cidade: a mesma pista, sem calçada, com as faixas brancas da beira ---------- */
+    { const RW = 5.2, Z0 = 31.9, Z1 = 760, passo = 3, n = Math.round((Z1 - Z0) / passo);
+      const fita = (larg, off, y) => { const pos = [], uv = [], idx = [];
+        for (let i = 0; i <= n; i++) { const z = Z0 + i * passo, x = estradaX(z), dx = (estradaX(z + 0.5) - estradaX(z - 0.5)), l = Math.hypot(dx, 1), nx = 1 / l, nz = -dx / l;
+          for (const sd of [-1, 1]) { const o = off + sd * larg / 2; pos.push(x + nx * o, y, z + nz * o); uv.push((o + RW / 2) / 4, (z - Z0) / 4); }
+          if (i < n) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+        const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+      const asf = new T.Mesh(fita(RW, 0, 0.0), pbr("asphalt_02", [1, 1])); asf.receiveShadow = true; scene.add(asf);
+      const branca = new T.MeshStandardMaterial({ color: "#e8e6e0", roughness: 0.6 });
+      for (const sd of [-1, 1]) scene.add(new T.Mesh(fita(0.12, sd * (RW / 2 - 0.45), 0.005), branca));
+      // o acostamento de terra batida dos dois lados
+      const terra = new T.Mesh(fita(RW + 2.6, 0, -0.03), new T.MeshStandardMaterial({ color: "#6b5a44", roughness: 1 })); terra.receiveShadow = true; scene.add(terra); }
 
     /* ---------- praça e o grande torii ---------- */
     const praca = new T.Mesh(new T.PlaneGeometry(14, 10), pbr("stone_pathway", [3.5, 2.5], { metalness: 0 })); praca.rotation.x = -Math.PI / 2; praca.position.set(0, 0.02, -65); praca.receiveShadow = true; est.add(praca);

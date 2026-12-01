@@ -10,28 +10,29 @@
 <style>
   html, body { margin: 0; height: 100%; background: #1a1418; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
-  #abertura { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #3a2430 0%, #1a1418 70%); color: #f2e8dc; font-family: "Noto Serif JP", "Hiragino Mincho ProN", Georgia, serif; transition: opacity 1.4s ease; }
-  #abertura.fim { opacity: 0; pointer-events: none; }
-  #abertura .bx { text-align: center; padding: 0 16px; }
-  #abertura .kj { font-size: 13px; letter-spacing: .6em; opacity: .7; margin-bottom: 14px; }
-  #abertura h1 { font-weight: 500; font-size: clamp(26px, 5vw, 40px); letter-spacing: .08em; margin: 0 0 26px; }
-  #abertura .linha { width: min(260px, 60vw); height: 1px; background: rgba(242,232,220,.18); margin: 0 auto; overflow: hidden; }
-  #abertura .linha i { display: block; height: 100%; width: 0; background: #e8a070; transition: width .4s ease; }
-  #abertura .dica { margin-top: 16px; font-size: 13px; opacity: .55; letter-spacing: .04em; }
+  /* a abertura: o ensō pintado no papel (abertura.js) e, quando a cidade fica pronta, a escolha de entrar com música */
+  #abertura { position: fixed; inset: 0; z-index: 40; background: #ece2cd; }
+  #abertura canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #abertura .escolha { position: absolute; left: 50%; top: calc(44% + min(24vw, 24vh) + 70px); transform: translate(-50%, 10px); display: flex; flex-direction: column; align-items: center; gap: 18px; opacity: 0; pointer-events: none; transition: opacity .9s, transform .9s; color: #2a1c14; font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif; text-align: center; width: min(560px, 92vw); }
+  #abertura .escolha.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  #abertura .escolha h1 { margin: 0; font: 700 clamp(24px, 3.2vw, 34px)/1.1 "Shippori Mincho", serif; letter-spacing: .06em; }
+  #abertura .escolha .bts { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #abertura .escolha button { display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 10px; border: 1px solid rgba(42,28,20,.4); border-radius: 4px; background: rgba(250,244,232,.55); color: #2a1c14; font: 600 15px "Shippori Mincho", serif; letter-spacing: .06em; cursor: pointer; transition: background .25s, color .25s, transform .25s; }
+  #abertura .escolha button i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 4px; background: #b3261b; color: #fff3e4; font: 800 18px/1 "Shippori Mincho", serif; font-style: normal; transform: rotate(-4deg); }
+  #abertura .escolha button[data-som="0"] i { background: #2a1c14; }
+  #abertura .escolha button:hover, #abertura .escolha button:focus-visible { background: #2a1c14; color: #f6eee2; outline: none; transform: translateY(-2px); }
+  #abertura .escolha small { font-size: 13px; opacity: .6; letter-spacing: .04em; }
+  @media (max-height: 560px) { #abertura .escolha { top: auto; bottom: 18px; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="abertura" role="status" aria-live="polite"><div class="bx"><div class="kj">ラテケ</div><h1>Fernando Rateke</h1><div class="linha"><i></i></div><div class="dica">Carregando a cidade…</div></div></div>
+<div id="abertura" role="dialog" aria-label="Abertura do portfólio"><canvas aria-hidden="true"></canvas>
+  <div class="escolha"><h1>Fernando Rateke Neto</h1><div class="bts"><button type="button" data-som="1"><i>音</i>Entrar com música</button><button type="button" data-som="0"><i>静</i>Entrar em silêncio</button></div><small>A música pode ser ligada ou desligada a qualquer momento no canto da tela.</small></div></div>
+</div>
+<script src="/cidade/abertura.js"></script>
 <script src="/vale/three.min.js"></script>
-<script>
-  // a barra de carregamento acompanha todos os modelos e texturas
-  (() => { const bar = document.querySelector("#abertura .linha i"); let max = 0;
-    THREE.DefaultLoadingManager.onProgress = (u, a, b) => { const p = Math.max(max, a / Math.max(b, 1)); max = p; bar.style.width = (p * 100).toFixed(0) + "%"; };
-    const fim = () => { const ab = document.getElementById("abertura"); if (!ab) return; bar.style.width = "100%"; ab.querySelector(".dica").textContent = "Pronto"; setTimeout(() => ab.classList.add("fim"), 450); };
-    const w = setInterval(() => { if (window.cidadePronta) { clearInterval(w); fim(); } }, 200);
-    })();
-</script>
+
 <script src="/vale/gltf.js"></script>
 <script src="/cidade/meshopt.js"></script>
 <script src="/cidade/cidade.js"></script>
@@ -44,6 +45,7 @@
 <script src="/cidade/neblina.js"></script>
 <script src="/cidade/conteudo.js"></script>
 <script src="/cidade/lojas.js"></script>
+<script src="/cidade/rua.js"></script>
 <script src="/cidade/apresentacao.js"></script>
 <script src="/cidade/tema.js"></script>
 <script src="/cidade/porta.js"></script>

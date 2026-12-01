@@ -48,6 +48,8 @@
       if (music.paused) music.play().then(() => fadeTo(0.5, 3000)).catch(() => {});
     }
     M.musica = () => { musicWant = true; musicOn(); };
+    // a escolha da abertura (entrar com música ou em silêncio)
+    M.somEscolha = (on) => { musicWant = !!on; if (on) musicOn(); else musicOff(); };
     const musicOff = () => { if (music && !music.paused) fadeTo(0, 700, () => music.pause()); };
     function toggleMusic() { musicWant = !(music && !music.paused); try { localStorage.setItem("cidade-som", musicWant ? "1" : "0"); } catch (e) { /* sem storage */ } if (musicWant) musicOn(); else musicOff(); }
     somBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMusic(); });

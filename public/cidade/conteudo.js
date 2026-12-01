@@ -335,6 +335,7 @@
       b.innerHTML = `<i>${esc([...kanji][0] || "")}</i><span>${esc(nome)}</span>`; b.addEventListener("click", (e) => { e.stopPropagation(); acao(); });
       camada.appendChild(b); const m = { b, p, alcance, on: false }; marcas.push(m); return m; };
     // os nomes dentro da sala atual (lojas.js chama ao entrar e ao sair)
+    M.marca = marca; M.marcador = marcador; M.JORNADA = JORNADA;
     M.marcasSala = (lista) => { for (let i = marcas.length - 1; i >= 0; i--) if (marcas[i].sala) { marcas[i].b.remove(); marcas.splice(i, 1); }
       for (const a of lista) { const nm = a.nome.length > 30 ? a.nome.slice(0, 28).trim() + "…" : a.nome; const m = marcador(nm, a.topo, a.acao, 30); m.sala = true; m.b.title = a.nome; m.obj = a.obj; m.ver = a.ver || a.topo; m.oculto = false; } };
     /* dentro da loja, um nome só aparece se a coisa estiver à vista: um raio da câmera até ela, se bater antes em

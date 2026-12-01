@@ -49,8 +49,10 @@ O Vale (`/vale`) e o Tokyo Ghoul (`/tg`) ficam como estão, separados; não mexe
   "Abrir") e a TV alternando as duas. No fundo, o estande da **Iniciação Científica**: o título, um painel com as
   palavras do Fernando e "Ler", que abre os trechos do texto de agradecimentos sobre a Iniciação, sobre o que aprendeu
   com o prof. Wagner e sobre a equipe (sem inventar nada).
-- A chegada é um vídeo (`chegada.webm`/`.mp4`): do céu da porta até a fachada com o nome do pavilhão, pelo portão
-  (um plano de corte tira a parede na hora de passar) e pelo corredor até Linguagens.
+- A passagem do torii (01/12): no vão do torii há duas portas de papel washi com a pintura sumi-e. "Atravessar a
+  porta" leva a câmera até a frente delas; as folhas se abrem para dentro, atrás só há luz (nunca a floresta), a luz
+  toma a tela (`/comum/luz.css`, a mesma nas duas páginas) e o Pavilhão abre nessa luz, que se desfaz com a câmera já no
+  portão do galpão, andando pelo corredor até Linguagens. O vídeo antigo (céu, nuvens, teto) foi apagado.
 - Da Iniciação, "Entrar na tela": a câmera entra na TV, os pixels caem e abre o Ato 3.
 - As atividades continuam em `public/pavilhao/atividades.json` (campo vazio = "Em breve").
 

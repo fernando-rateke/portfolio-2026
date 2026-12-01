@@ -1,0 +1,16 @@
+/* A luz do outro lado da porta do torii: um papel washi muito aceso. É a mesma nas duas páginas (o fim da cidade e o
+   começo do Pavilhão), para a passagem não ter corte. Enquanto o Pavilhão carrega, a luz respira devagar. */
+.luz-washi {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255, 252, 244, 1) 0%, rgba(255, 246, 228, .9) 38%, rgba(246, 230, 200, .0) 78%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    #f3e6cc;
+  background-size: 100% 100%, 320px 320px, auto;
+}
+.luz-washi::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .85) 0%, rgba(255, 250, 238, .0) 55%);
+  animation: luz-respira 2.8s ease-in-out infinite alternate;
+}
+@keyframes luz-respira { from { opacity: .35; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .luz-washi::after { animation: none; } }

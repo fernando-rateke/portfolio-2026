@@ -2,18 +2,17 @@
    com um estande por matéria ("EXHIBITION STAND_221001", de fasih.lisan, CC BY, recolorido nas cores do SESI SENAI) e,
    no fundo, o estande maior da Iniciação Científica ("3d exhibition stand 014", de fasih.lisan, CC BY). Banners com os
    logos (SESI e SENAI 2024, Wikimedia Commons, CC BY-SA), tapete azul no corredor. Sem pessoas.
-   A chegada é um vídeo (chegada.webm/mp4, gravado desta cena com ?filme): do céu da porta até a frente do pavilhão, pela
-   porta, até o primeiro estande; a cena ao vivo assume no mesmo enquadramento.
+   A chegada: a página abre na luz do outro lado da porta do torii (a mesma da cidade, /comum/luz.css); a luz se desfaz
+   e a câmera já está dentro do galpão, no portão, e anda até o primeiro estande.
    Paradas: os cinco estandes (Linguagens, Matemática, Ciências Humanas, Ciências da Natureza, Técnico, alternando os
    lados) e a Iniciação Científica. Da Iniciação, "Entrar na tela" leva ao Ato 3 (a cidade neon). */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const M2 = (window.PAVILHAO = {});
-  const FILME = Q.has("filme");
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
   const canvas = document.getElementById("c");
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: FILME });
-  renderer.setPixelRatio(FILME ? 1 : Math.min(devicePixelRatio || 1, 1)); renderer.outputEncoding = T.sRGBEncoding;
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1)); renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.debug.checkShaderErrors = Q.has("debug");
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(50, 16 / 9, 0.05, 1500); camera.rotation.order = "YXZ";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -101,7 +100,6 @@
       const livre = w - 120 - ws - wn - 80; let fs = 76; c.font = `800 ${fs}px Archivo, sans-serif`; while (c.measureText(txt).width > livre && fs > 30) { fs -= 4; c.font = `800 ${fs}px Archivo, sans-serif`; }
       c.fillStyle = AZUL; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, (60 + ws + w - 60 - wn) / 2, h / 2 + 4); }); }
 
-  const corte = new T.Plane(V3(0, -1, 0), 4.62); // acima do teto, o teto some (a câmera desce para dentro do pavilhão)
   /* ---------- montar a feira ---------- */
   const alvos = [], paradas = [], telas = [];
   let telaIC = null, dados = { materias: [] }, IC = textosIC();
@@ -112,7 +110,7 @@
     dados = d || dados; LOGO = { sesi, senai }; IC = textosIC();
     // o galpão: estrutura clara, piso de feira, luzes acesas
     if (galpao) { galpao.position.set(-HX, 0, 0); galpao.traverse((o) => { if (!o.isMesh) return; const n = o.material.name;
-        if (n === "Metal") { o.material = new T.MeshStandardMaterial({ color: "#3a404c", roughness: 0.6, metalness: 0.45, map: o.material.map || null, envMapIntensity: 0.6, clippingPlanes: [corte] }); }
+        if (n === "Metal") { o.material = new T.MeshStandardMaterial({ color: "#3a404c", roughness: 0.6, metalness: 0.45, map: o.material.map || null, envMapIntensity: 0.6 }); }
         if (n === "Emissive") { o.visible = false; }
         if (n === "WetConcrete") { o.material = new T.MeshStandardMaterial({ color: "#191c24", roughness: 0.28, metalness: 0.1, envMapIntensity: 1.1 }); } });
       scene.add(galpao); }
@@ -308,34 +306,14 @@
     rotulos();
   }
 
-  /* ---------- a chegada (é o que o vídeo mostra): do céu da porta até a frente do pavilhão e pela porta ---------- */
-  // do céu da porta, a câmera mergulha numa camada de nuvens (que só existe no vídeo), sai embaixo dela em cima do
-  // pavilhão com o teto aberto, desce para o corredor e vira para Linguagens. Nunca se vê o pavilhão por fora.
-  const DUR = 5.6;
-  const QUADROS = [ // tempo, posição, giro, inclinação, dia
-    [0.0, V3(0, 70, 30), 0, 0.46, 0],
-    [1.1, V3(0, 60, 8), 0, -0.55, 0.08],
-    [2.3, V3(0, 34, -10), 0, -1.35, 0.15],
-    [3.4, V3(0.2, 11, -12), 0.05, -1.3, 0.2],
-    [4.4, V3(0.4, 2.6, -9.5), 0.55, -0.35, 0.2],
-    [5.6, null, null, null, 0.2],
-  ];
-  let curvaChegada = null; const suaveLeve = (u) => u * u * (3 - 2 * u) * 0.5 + u * 0.5;
-  function chegada(t) { const fim = pose(0); const qs = QUADROS.map((q) => (q[1] ? q : [q[0], fim.p, fim.yaw, fim.pitch, q[4]]));
-    if (!curvaChegada) curvaChegada = new T.CatmullRomCurve3(qs.map((q) => q[1].clone()), false, "centripetal");
-    let i = 0; while (i < qs.length - 2 && t > qs[i + 1][0]) i++; const a = qs[i], b = qs[i + 1], u = cl((t - a[0]) / (b[0] - a[0])), e = suave(u);
-    curvaChegada.getPoint(cl((i + suaveLeve(u)) / (qs.length - 1)), cam.p); cam.yaw = a[2] + (b[2] - a[2]) * e; cam.pitch = a[3] + (b[3] - a[3]) * e; U.uDia.value = a[4] + (b[4] - a[4]) * e; aplicar(cam); }
-  M2.DUR = DUR;
-  // a camada de nuvens da chegada: só existe na gravação do vídeo (a página não carrega nada disso)
-  function nuvensDoVideo() { const t = tex(256, 256, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.5, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-    for (let i = 0; i < 260; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 70, y = 22 + rnd() * 24, sc = 10 + rnd() * 22, k = cl((y - 22) / 24);
-      const sp = new T.Sprite(new T.SpriteMaterial({ map: t, color: new T.Color().setRGB(0.42 + k * 0.5, 0.42 + k * 0.38, 0.6 + k * 0.25), transparent: true, opacity: 0.55 + rnd() * 0.35, depthWrite: false, fog: false }));
-      sp.position.set(Math.cos(a) * r, y, -12 + Math.sin(a) * r); sp.scale.set(sc, sc * 0.6, 1); scene.add(sp); }
-    for (let i = 0; i < 220; i++) { const lado = i % 2 ? 1 : -1, x = lado * (11 + rnd() * 50), z = 10 - rnd() * 70, y = rnd() * 18, sc = 8 + rnd() * 16;
-      const sp = new T.Sprite(new T.SpriteMaterial({ map: t, color: new T.Color().setRGB(0.3, 0.32, 0.46), transparent: true, opacity: 0.6 + rnd() * 0.3, depthWrite: false, fog: false })); sp.position.set(x, y, z); sp.scale.set(sc, sc * 0.6, 1); scene.add(sp); } }
-  // passar pelo portão fechado: bem perto dele, um plano de corte tira a parede da frente
-  renderer.localClippingEnabled = true; // só o galpão é cortado (as nuvens do vídeo não)
-  function cortar() { corte.constant = camera.position.y > 4.7 ? 4.62 : 1e6; }
+  /* ---------- a chegada: a luz da porta se desfaz e a câmera, já no portão, anda até o primeiro estande ---------- */
+  const PORTAO = { p: V3(0.3, OLHO, -0.6), yaw: 0.06, pitch: 0.02 };
+  let entrada = null;
+  function chegar() { const para = pose(0), meio = V3(0.4, OLHO, (PORTAO.p.z + para.p.z) * 0.62); let t0 = null;
+    const curva = new T.QuadraticBezierCurve3(PORTAO.p.clone(), meio, para.p.clone()), dur = 3.4 * (+Q.get("lento") || 1); // ?lento=N só para os testes
+    entrada = (t) => { if (t0 == null) t0 = t; const u = Math.min(1, (t - t0) / dur), e = suave(u), eg = suave(cl((u - 0.3) / 0.7));
+      curva.getPoint(e, cam.p); cam.yaw = PORTAO.yaw + (para.yaw - PORTAO.yaw) * eg; cam.pitch = PORTAO.pitch + (para.pitch - PORTAO.pitch) * eg; aplicar(cam);
+      if (u >= 1) { entrada = null; comecarSala(0); } }; }
 
   /* ---------- os botões "Abrir", o índice e o painel ---------- */
   const camada = document.getElementById("rotulos"), pv = new T.Vector3();
@@ -406,7 +384,7 @@
   M2.fazer = fazer; M2.estado = estado;
 
   /* ---------- tamanho da tela ---------- */
-  function resize() { const w = FILME ? 1920 : innerWidth, h = FILME ? 1080 : innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < 0.8 ? 66 : 50; camera.updateProjectionMatrix(); curvaChegada = null; }
+  function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < 0.8 ? 66 : 50; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize);
 
   /* ---------- começar ---------- */
@@ -416,8 +394,7 @@
     try { renderer.compile(scene, camera); } catch (e) { /* segue */ }
     const gl = renderer.getContext(), ext = gl.getExtension("KHR_parallel_shader_compile");
     if (ext) { const t1 = performance.now(); while (performance.now() - t1 < 20000 && renderer.info.programs.some((p) => !gl.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 40)); } }
-  const desenhar = () => { cortar(); renderer.render(scene, camera); };
-  const filme = document.getElementById("filme");
+  const desenhar = () => renderer.render(scene, camera);
   const clock = new T.Clock(); let pronto = false, last = 0;
   function comecarSala(k) { modo = "sala"; aqui = k; const p = pose(k); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; aplicar(cam); ui();
     if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar, rolar: (dy) => { const c = painel.querySelector(".corpo"); if (c) c.scrollBy(0, dy); },
@@ -425,24 +402,15 @@
       irLugar: (i) => irSala(i), voltar: () => { if (aberto) fechar(); else if (aqui > 0) irSala(aqui - 1); },
       inicio: () => { location.href = "/"; }, ocupado: () => !!mov || modo !== "sala" }); }
   (async () => {
-    resize();
-    let videoAcabou = !filme || FILME || Q.has("sala");
-    if (filme && !videoAcabou) {
-      const fimVideo = () => { videoAcabou = true; };
-      filme.addEventListener("ended", fimVideo); filme.addEventListener("error", fimVideo); const ult = filme.querySelector("source:last-of-type"); if (ult) ult.addEventListener("error", fimVideo);
-      const tocar = () => filme.play().then(() => { filme.classList.add("on"); setTimeout(() => veu.classList.add("fim"), 60); }).catch(fimVideo);
-      if (filme.readyState >= 3) tocar(); else filme.addEventListener("canplay", tocar, { once: true });
-      setTimeout(() => { if (!filme.classList.contains("on")) fimVideo(); }, 6000);
-    }
-    await montar(); criarRotulos(); desenharPlanta(); resize();
-    chegada(FILME ? 0 : DUR); await prepararGPU(); desenhar();
-    if (FILME) { nuvensDoVideo(); document.body.classList.add("filme"); veu.style.display = "none"; M2.quadro = (t) => { U.uT.value = t; chegada(t); desenhar(); }; window.pavilhaoPronto = true; return; }
-    while (!videoAcabou) await new Promise((r) => setTimeout(r, 50));
-    comecarSala(Q.has("sala") ? cl(+Q.get("sala") || 0, 0, paradas.length - 1) : 0);
+    resize(); await montar(); criarRotulos(); desenharPlanta(); resize();
+    U.uDia.value = 0.2; const sala = Q.has("sala") ? cl(+Q.get("sala") || 0, 0, paradas.length - 1) : -1;
+    if (sala >= 0) { const p = pose(sala); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; } else { cam.p.copy(PORTAO.p); cam.yaw = PORTAO.yaw; cam.pitch = PORTAO.pitch; }
+    aplicar(cam); await prepararGPU(); desenhar();
+    if (sala >= 0) comecarSala(sala); else chegar();
     pronto = true; window.pavilhaoPronto = true; last = clock.getElapsedTime();
-    veu.classList.add("fim"); if (filme) { filme.classList.remove("on"); filme.classList.add("sai"); setTimeout(() => filme.remove(), 1200); }
+    veu.classList.add("fim");
   })();
   function frame() { const t = clock.getElapsedTime(), dt = Math.min(0.1, t - last); last = t;
-    if (pronto) { if (saida) { U.uT.value = t; if (saida(t, dt)) saida = null; } else tick(t, dt); desenhar(); } requestAnimationFrame(frame); }
-  if (!FILME) frame();
+    if (pronto) { if (saida) { U.uT.value = t; if (saida(t, dt)) saida = null; } else if (entrada) { U.uT.value = t; entrada(t); for (const f of animar) f(t, dt); } else tick(t, dt); desenhar(); } requestAnimationFrame(frame); }
+  frame();
 })();

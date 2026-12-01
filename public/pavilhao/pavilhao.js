@@ -5,7 +5,7 @@
    A chegada: a página abre na luz do outro lado da porta do torii (a mesma da cidade, /comum/luz.css); a luz se desfaz
    e a câmera já está dentro do galpão, no portão, e anda até o primeiro estande.
    Paradas: os cinco estandes (Linguagens, Matemática, Ciências Humanas, Ciências da Natureza, Técnico, alternando os
-   lados) e a Iniciação Científica. Da Iniciação, "Entrar na tela" leva ao Ato 3 (a cidade neon). */
+   lados) e a Iniciação Científica. Da Iniciação, "Seguir para o futuro" leva ao Ato 3 (a cidade neon): a TV desenha a cidade e ela acende. */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const M2 = (window.PAVILHAO = {});
@@ -274,10 +274,21 @@
     // o logo do SENAI na torre, em cima da TV (cobre o logo de exemplo do modelo)
     { const lg = new T.Mesh(new T.PlaneGeometry(1.5, 0.42), new T.MeshBasicMaterial({ map: tex(600, 168, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); logoEm(c, LOGO.senai, 20, 14, h - 28); }) })); lg.scale.setScalar(0.8); lg.position.set(1.6, 2.4, 0.11); g.add(lg); }
     const a = { obj: painelIC, mat: st.mat, at: { titulo: "Iniciação Científica em Matemática" }, k: 5, j: 0, nome: "Iniciação Científica", ic: true }; alvos.push(a); st.quadros[0] = a;
-    // a tela da TV já mostra o futuro: a foto do primeiro enquadramento do Ato 3 (é por ela que se entra)
-    if (telaIC) { const foto = await imagem("/neon/img/entrada.webp"); const bb = new T.Box3().setFromObject(telaIC), sz = bb.getSize(new T.Vector3()), asp = Math.max(sz.x, sz.z) / Math.max(sz.y, 0.01);
-      telaIC.material = new T.MeshBasicMaterial({ map: tex(1024, Math.round(1024 / asp), (c, w, h) => { c.fillStyle = "#0b1218"; c.fillRect(0, 0, w, h);
-        if (foto) { const k = Math.max(w / foto.width, h / foto.height); c.drawImage(foto, (w - foto.width * k) / 2, (h - foto.height * k) / 2, foto.width * k, foto.height * k); } }), toneMapped: false }); }
+    // a TV da Iniciação: as fotos da própria Iniciação (as mesmas da rua da cidade), trocando devagar
+    if (telaIC) { const bb = new T.Box3().setFromObject(telaIC), sz = bb.getSize(new T.Vector3()), asp = Math.max(sz.x, sz.z) / Math.max(sz.y, 0.01);
+      const t = tex(1024, Math.round(1024 / asp), () => {}), cv = t.image, c = cv.getContext("2d");
+      const FOTOS = [["/vale/trem/grupo-5.jpg", "O antigo Grupo 5 de Iniciação Científica"], ["/vale/trem/ic-2026.jpg", "A seleção da Iniciação Científica 2026"], ["/vale/trem/febic-estande.jpg", "O AcousticBuild na XI FEBIC, em Joinville"], ["/vale/trem/febrace.jpg", "A defesa do projeto na FEBRACE, em São Paulo"]];
+      const ims = await Promise.all(FOTOS.map(([u]) => imagem(u)));
+      const foto = (i, a) => { const im = ims[i], w = cv.width, h = cv.height; if (!im) return; c.globalAlpha = a; const k = Math.max(w / im.width, h / im.height); c.drawImage(im, (w - im.width * k) / 2, (h - im.height * k) / 2, im.width * k, im.height * k);
+        const g = c.createLinearGradient(0, h * 0.7, 0, h); g.addColorStop(0, "rgba(6,10,30,0)"); g.addColorStop(1, "rgba(6,10,30,.85)"); c.fillStyle = g; c.fillRect(0, h * 0.7, w, h * 0.3);
+        c.fillStyle = "#ffffff"; c.font = "600 30px Archivo, sans-serif"; c.textBaseline = "alphabetic"; c.fillText(FOTOS[i][1], 34, h - 30); c.fillStyle = VERDE; c.fillRect(34, h - 76, 60, 5); c.globalAlpha = 1; };
+      let atual = -1;
+      // M2.telaRisco: na saída, a TV passa a mostrar o desenho (ver /comum/risco.js)
+      animar.push((tt) => { if (M2.telaRisco) { if (window.Risco) Risco.desenhar(c, cv.width, cv.height, M2.telaRisco(), 0, tt); t.needsUpdate = true; return; }
+        const n = ims.length, per = 4.5, i = Math.floor(tt / per) % n, f = (tt % per) / per, troca = Math.min(1, f / 0.16);
+        if (i === atual && troca >= 1) return; atual = troca >= 1 ? i : -1;
+        c.fillStyle = "#0b1218"; c.fillRect(0, 0, cv.width, cv.height); foto((i + n - 1) % n, 1); foto(i, troca); t.needsUpdate = true; });
+      telaIC.material = new T.MeshBasicMaterial({ map: t, toneMapped: false }); }
   }
 
 
@@ -363,22 +374,28 @@
   canvas.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && modo === "sala") canvas.style.cursor = acertar(e) ? "pointer" : ""; });
   canvas.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10 || modo !== "sala") return; const a = acertar(e); if (a) { if (a.k !== aqui) irSala(a.k); else abrir(a); } });
 
-  /* ---------- da Iniciação para o futuro: a câmera entra na TV, que já mostra o Ato 3; a imagem da TV toma a tela
-     inteira e o Ato 3 abre nessa mesma imagem (sem corte) ---------- */
-  const pix = document.getElementById("pixels"); let saida = null;
+  /* ---------- da Iniciação para o futuro: a câmera vai até a TV, que troca as fotos por uma planta técnica; a caneta
+     desenha uma cidade linha a linha, a planta toma a tela, o desenho termina e as linhas acendem em néon. O Ato 3 abre
+     nesse desenho aceso (/comum/risco.js, o mesmo nas duas páginas). ---------- */
+  const risco = document.getElementById("risco"); let saida = null;
   function atravessar() { if (modo !== "sala" || !paradas[aqui] || !paradas[aqui].ic) return; fechar(); modo = "saindo"; ui(); for (const r of rots) r.b.classList.remove("on");
     const alvo = V3(); if (telaIC) { telaIC.updateMatrixWorld(true); new T.Box3().setFromObject(telaIC).getCenter(alvo); } else alvo.set(1.6, 1.8, IC_Z);
-    const de = cam.p.clone(), y0 = cam.yaw, p0 = cam.pitch, para = alvo.clone().add(V3(0, 0, 0.5)); let acc = 0;
-    const l = document.createElement("link"); l.rel = "prefetch"; l.href = "/neon/neon.js"; document.head.appendChild(l);
-    saida = (t, dt) => { acc += Math.min(dt, 0.05); const u = Math.min(1, acc / 2.2), e = suave(u);
+    const de = cam.p.clone(), y0 = cam.yaw, p0 = cam.pitch, para = alvo.clone().add(V3(0, 0, 0.5)), L = +Q.get("lento") || 1; let acc = 0, prog = 0, neon = 0;
+    for (const u of ["/neon/", "/neon/neon.js"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); }
+    M2.telaRisco = () => prog;
+    if (window.Risco) Risco.tela(risco, { prog: () => prog, neon: () => neon, ativo: () => !!saida || risco.classList.contains("on") });
+    saida = (t, dt) => { acc += Math.min(dt, 0.05) / L; const u = Math.min(1, acc / 2.0), e = suave(u);
       cam.p.copy(de).lerp(para, e); const dx = alvo.x - cam.p.x, dz = alvo.z - cam.p.z; const yw = Math.atan2(-dx, -dz); cam.yaw = y0 + (yw - y0) * Math.min(1, e * 1.6); cam.pitch = p0 + (Math.atan2(alvo.y - cam.p.y, Math.hypot(dx, dz)) - p0) * Math.min(1, e * 1.6); aplicar(cam);
-      if (u > 0.8) pix.classList.add("on"); if (u >= 1) { setTimeout(() => { location.href = "/neon/?de=pavilhao"; }, 380); return true; } }; }
+      // a caneta começa na TV e termina na tela inteira; depois as linhas acendem
+      prog = Math.min(1, acc / 3.6); neon = cl((acc - 3.7) / 0.8);
+      if (u > 0.85) risco.classList.add("on");
+      if (acc >= 4.7) { setTimeout(() => { location.href = "/neon/?de=pavilhao"; }, 120); return true; } }; }
   telaBtn.addEventListener("click", atravessar);
 
   /* ---------- o controle pelo celular ---------- */
   function estado() { const s = paradas[aqui]; const ac = paradas.map((x, k) => ({ id: "sala:" + k, t: x.mat.nome, sub: k === aqui ? "você está aqui" : "" }));
     if (s) [...s.quadros].reverse().forEach((a) => a && ac.unshift({ id: "abrir:" + a.k + ":" + a.j, t: a.ic ? "Ler: Iniciação Científica" : a.nome, sub: a.ic ? "o que significou" : "abrir a atividade" }));
-    if (s && s.ic) ac.push({ id: "tela", t: "Entrar na tela", sub: "vai para o futuro" });
+    if (s && s.ic) ac.push({ id: "tela", t: "Seguir para o futuro", sub: "a cidade do Ato 3" });
     return { place: aqui, id: s ? s.mat.id : "pavilhao", title: s ? s.mat.nome : "Pavilhão SESI SENAI", sub: "Pavilhão", g: "Pavilhão SESI SENAI", back: aqui > 0, panel: !!aberto, acoes: modo === "sala" ? ac : [] }; }
   function fazer(id) { const [k, a, b] = id.split(":"); if (k === "sala") irSala(+a); else if (k === "abrir") { const al = alvos.find((x) => x.k === +a && x.j === +b); if (al) abrir(al); } else if (k === "tela") atravessar(); }
   M2.fazer = fazer; M2.estado = estado;
@@ -411,6 +428,6 @@
     veu.classList.add("fim");
   })();
   function frame() { const t = clock.getElapsedTime(), dt = Math.min(0.1, t - last); last = t;
-    if (pronto) { if (saida) { U.uT.value = t; if (saida(t, dt)) saida = null; } else if (entrada) { U.uT.value = t; entrada(t); for (const f of animar) f(t, dt); } else tick(t, dt); desenhar(); } requestAnimationFrame(frame); }
+    if (pronto) { if (saida) { U.uT.value = t; for (const f of animar) f(t, dt); if (saida(t, dt)) saida = null; } else if (entrada) { U.uT.value = t; entrada(t); for (const f of animar) f(t, dt); } else tick(t, dt); desenhar(); } requestAnimationFrame(frame); }
   frame();
 })();

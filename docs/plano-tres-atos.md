@@ -53,7 +53,10 @@ O Vale (`/vale`) e o Tokyo Ghoul (`/tg`) ficam como estão, separados; não mexe
   porta" leva a câmera até a frente delas; as folhas se abrem para dentro, atrás só há luz (nunca a floresta), a luz
   toma a tela (`/comum/luz.css`, a mesma nas duas páginas) e o Pavilhão abre nessa luz, que se desfaz com a câmera já no
   portão do galpão, andando pelo corredor até Linguagens. O vídeo antigo (céu, nuvens, teto) foi apagado.
-- Da Iniciação, "Entrar na tela": a câmera entra na TV, os pixels caem e abre o Ato 3.
+- Da Iniciação, "Seguir para o futuro" (01/12): a TV do estande mostra as fotos da própria Iniciação (Grupo 5, seleção
+  2026, AcousticBuild na FEBIC, FEBRACE), não mais o carro do futuro. Na saída, a câmera vai até a TV, que vira uma
+  planta técnica; a caneta desenha uma cidade linha a linha, a planta toma a tela, as linhas acendem em néon e o Ato 3
+  abre nesse desenho aceso (`/comum/risco.js`, o mesmo nas duas páginas), que pulsa enquanto carrega e some na cena.
 - As atividades continuam em `public/pavilhao/atividades.json` (campo vazio = "Em breve").
 
 ## As atividades (duas por matéria)

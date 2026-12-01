@@ -63,7 +63,8 @@
   #cred .pular { position: absolute; right: 22px; bottom: 84px; padding: 8px 14px; border: 1px solid rgba(233,243,255,.35); border-radius: 2px; background: none; color: rgba(233,243,255,.75); font: 600 13px "Archivo", sans-serif; cursor: pointer; pointer-events: auto; }
   #cred.acabou .pular { display: none; }
   /* a chegada: a foto desta cena (a mesma que a TV do Pavilhão mostrava) cobre a tela até a cena ao vivo estar pronta */
-  #entrada { position: fixed; inset: 0; z-index: 30; background: #0b1218 url(/neon/img/entrada.webp) center / cover no-repeat; transition: opacity .9s ease; } #entrada.fim { opacity: 0; pointer-events: none; }
+  /* a chegada: o desenho aceso da cidade (/comum/risco.js), o mesmo em que o Pavilhão termina; pulsa enquanto a cidade carrega */
+  #entrada { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; background: #06040f; transition: opacity 1.2s ease; } #entrada.fim { opacity: 0; pointer-events: none; }
   /* a música (Close in the Distance, instrumental): o mesmo botão de som da cidade, no alto à direita */
   #som { position: fixed; z-index: 6; right: 22px; top: 22px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(233,243,255,.45); background: rgba(6,10,16,.35); color: var(--tinta); cursor: pointer; display: grid; place-items: center; transition: background .2s; }
   #som:hover, #som:focus-visible { background: rgba(233,243,255,.18); outline: none; } #som svg { width: 20px; height: 20px; } #som[aria-pressed="false"] .onda { opacity: 0; }
@@ -90,7 +91,9 @@
 <button id="ler" type="button">Ler o texto</button>
 <aside id="texto" role="dialog" aria-hidden="true"></aside>
 <div id="cred" aria-hidden="true"></div>
-<div id="entrada" aria-hidden="true"></div>
+<canvas id="entrada" aria-hidden="true"></canvas>
+<script src="/comum/risco.js"></script>
+<script>(() => { const e = document.getElementById("entrada"); if (window.Risco && e) Risco.tela(e, { ativo: () => !e.classList.contains("fim") || getComputedStyle(e).opacity !== "0" }); })();</script>
 <div id="marcas"></div>
 <button id="mapa" type="button" title="Ver a cidade de cima (tecla M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Mapa</span><kbd>M</kbd></button>
 <button id="som" type="button" aria-pressed="false" aria-label="Música" title="Ligar a música"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path class="onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>

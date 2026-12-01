@@ -834,8 +834,8 @@
   N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // os três primeiros são para os testes
   N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
-  /* ---------- a chegada é direta: a câmera do Pavilhão entrou na TV, que mostrava esta mesma cena (entrada.webp, uma
-     foto desta cena no enquadramento da primeira parada). A página abre nessa foto e a cena ao vivo assume por baixo. ---------- */
+  /* ---------- a chegada: o Pavilhão termina com o desenho da cidade aceso em néon (/comum/risco.js); a página abre nesse
+     mesmo desenho, que pulsa enquanto a cidade carrega e some devagar com a cena ao vivo por baixo. ---------- */
   const entrada = document.getElementById("entrada");
   /* ---------- a música do futuro: começa assim que o navegador deixar (ou no primeiro toque), sobe devagar ---------- */
   const somBtn = document.getElementById("som"); let musica = null, querSom = true, fadeT = 0;
@@ -867,7 +867,7 @@
     desenhar();
     pronto = true; window.neonPronto = true; last = clock.getElapsedTime();
     const k0 = Q.has("parada") ? cl(+Q.get("parada") || 0, 0, PARADAS.length - 1) : -1;
-    // já no enquadramento da foto: a foto some devagar e a cidade, viva, fica no lugar
+    // o desenho some devagar e a cidade, viva, fica no lugar
     { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0] && PARADAS[k0].id === "creditos") comecarCreditos(); }
     requestAnimationFrame(() => requestAnimationFrame(() => entrada && entrada.classList.add("fim")));
     if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); },

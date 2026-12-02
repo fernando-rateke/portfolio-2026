@@ -63,7 +63,7 @@ Foi por isso que me encantei pela programação. E foi aqui na escola que ela ga
 *1:20 a 2:00*
 
 **A Iniciação Científica e as feiras**  
-Subindo a escada ficam os certificados, que mostram até onde essa curiosidade me levou. Em 2025, foram 180 horas de Iniciação Científica em Matemática, com o professor Wagner. Dela nasceu o AcousticBuild, que foi finalista da Infomatrix e da FEBRACE, na USP, e ficou em 2º lugar na FEBIC, com credencial para uma feira na Argentina.
+Subindo a escada ficam os certificados, que mostram até onde essa curiosidade me levou. Em 2025, foram 180 horas de Iniciação Científica em Matemática. Dela nasceu o AcousticBuild, que foi finalista da Infomatrix e da FEBRACE, na USP, e ficou em 2º lugar na FEBIC, com credencial para uma feira na Argentina.
 
 **A passagem**  
 Mas o que me trouxe até aqui foram as atividades do dia a dia da escola. E é para elas que essa porta leva.
@@ -79,7 +79,7 @@ Enquanto as portas abrem, não precisa falar nada.
 *2:10 a 3:20*
 
 **O Nós**  
-O pavilhão abre com Linguagens, porque foi onde tudo começou. A atividade era criar uma narrativa interativa sobre o álbum de 1973 dos Secos & Molhados, com três caminhos e três finais. Era para ser um jogo simples, mas conversei com a professora Natali e o transformei em um grande projeto: o Nós.
+O pavilhão abre com Linguagens, porque foi onde tudo começou. A atividade era criar uma narrativa interativa sobre o álbum de 1973 dos Secos & Molhados, com três caminhos e três finais. Era para ser um jogo simples, mas conversei com a professora e o transformei em um grande projeto: o Nós.
 
 **O que aprendi e por que importa**  
 Nele eu aprendi a escrever uma história em que cada escolha muda o caminho e a programar essa história, trabalhando as habilidades H15 e H16: produzir um trabalho com técnicas artísticas e relacionar a arte com a minha própria vida. E foi exatamente o que aconteceu: no Nós, a vontade de criar jogos virou o caminho que eu quero seguir.
@@ -94,7 +94,7 @@ O Haketemodu, aqui do lado, foi um RPG de tabuleiro do projeto Classic Games, no
 *3:20 a 4:30*
 
 **O Desafio 360°**  
-Em Matemática, continuei fazendo o que gosto, mas, desta vez, para ensinar. No Desafio 360°, a Luana e eu construímos um ciclo trigonométrico para ser doado a uma escola pública: uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.
+Em Matemática, continuei fazendo o que gosto, mas, desta vez, para ensinar. No Desafio 360°, eu construí um ciclo trigonométrico para ser doado a uma escola pública: uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.
 
 **O que aprendi e por que importa**  
 Esse trabalho foi especial porque foi a primeira vez que eu fiz algo para sair da sala de aula e ajudar outras pessoas a aprender.
@@ -115,7 +115,7 @@ Em Ciências Humanas, no Júri simulado, a turma julgou Getúlio Vargas. Eu fui 
 Isso trabalhou as habilidades H26, H27 e H30, de comparar pontos de vista e analisar a política da época. E foi ali que eu treinei de verdade a minha oratória. É por causa de experiências como essa que hoje eu consigo estar aqui, apresentando para vocês.
 
 **A galeria da Era Vargas**  
-Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu a levei para a programação: transformamos a pesquisa em um site, um museu digital que outras pessoas podem usar para estudar. Essa atividade me mostrou que, mesmo em uma pesquisa de História, eu posso usar o que sei fazer de melhor para criar algo útil para outras pessoas, enquanto aprimoro a minha pesquisa e a minha análise crítica.
+Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu a levei para a programação: transformei a pesquisa em um site, um museu digital que outras pessoas podem usar para estudar. Essa atividade me mostrou que, mesmo em uma pesquisa de História, eu posso usar o que sei fazer de melhor para criar algo útil para outras pessoas, enquanto aprimoro a minha pesquisa e a minha análise crítica.
 
 *→ Júri simulado → Fechar → Seguir*
 
@@ -124,13 +124,13 @@ Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu a levei
 *5:30 a 6:40*
 
 **O Aguenta?**  
-Em Ciências da Natureza, a atividade do 3º ano era uma campanha sobre um problema ambiental da cidade. Nós fizemos um jogo, o Aguenta?, em que você vive uma semana comum em Florianópolis, repetida até 2050, e todas as escolhas se somam.
+Em Ciências da Natureza, a atividade do 3º ano era uma campanha sobre um problema ambiental da cidade, e eu fiz um jogo, o Aguenta?, em que você vive uma semana comum em Florianópolis, repetida até 2050, e todas as escolhas se somam.
 
 **O que aprendi e por que importa**  
-Para isso, identificamos os riscos ambientais da cidade e comparamos propostas de intervenção, o que trabalhou a competência C3 e as habilidades H18 e H15. E, mais uma vez, eu usei um jogo para comunicar uma ideia: desta vez, para fazer as pessoas refletirem nas próprias escolhas.
+Para isso, identifiquei os riscos ambientais da cidade e comparei propostas de intervenção, o que trabalhou a competência C3 e as habilidades H18 e H15. E, mais uma vez, eu usei um jogo para comunicar uma ideia: desta vez, para fazer as pessoas refletirem nas próprias escolhas.
 
 **Os óleos essenciais**  
-Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósito. Nós extraímos o óleo essencial da camomila e obtivemos apenas o hidrolato. Investigando, eu entendi o porquê: a camomila rende de 0,3% a 1% de óleo, e usamos pouco material. Na ciência, um resultado inesperado não é um fracasso, é um dado, e entender esse erro me ensinou mais do que se tivesse dado certo.
+Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósito. Eu extraí o óleo essencial da camomila e obtive apenas o hidrolato. Investigando, eu entendi o porquê: a camomila rende de 0,3% a 1% de óleo, e eu usei pouco material. Na ciência, um resultado inesperado não é um fracasso, é um dado, e entender esse erro me ensinou mais do que se tivesse dado certo.
 
 *→ Vozes pelo Ambiente → Fechar → Seguir*
 
@@ -139,13 +139,13 @@ Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósit
 *6:40 a 7:40*
 
 **O AcousticBuild**  
-No curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu fiz com a Maria Eduarda e a Júlia, junto com a Iniciação Científica. Ele prevê o ruído de uma construção antes de ela existir.
+No curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu desenvolvi junto com a Iniciação Científica. Ele prevê o ruído de uma construção antes de ela existir.
 
 **O que aprendi e por que importa**  
-Nós medimos as salas da escola e construímos o sistema inteiro, do site ao banco de dados, trabalhando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks. Foi ali que a pesquisa e a programação se encontraram, e foi com ele que eu passei por todas aquelas feiras.
+Eu medi as salas da escola e construí o sistema inteiro, do site ao banco de dados, trabalhando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks. Foi ali que a pesquisa e a programação se encontraram, e foi com ele que eu passei por todas aquelas feiras.
 
 **O Hackathon**  
-E no Hackathon do Mundo SENAI com a NSC TV, a nossa equipe, a Vagalume, entrevistou 23 jovens e propôs desafios de tecnologia patrocinados na TV, em que os finalistas ganham estágio ou mentoria.
+E no Hackathon do Mundo SENAI com a NSC TV, eu entrevistei 23 jovens e propus desafios de tecnologia patrocinados na TV, em que os finalistas ganham estágio ou mentoria.
 
 *→ AcousticBuild → Fechar → Seguir*
 
@@ -154,7 +154,7 @@ E no Hackathon do Mundo SENAI com a NSC TV, a nossa equipe, a Vagalume, entrevis
 *7:40 a 8:10*
 
 **A Iniciação Científica**  
-No fundo do pavilhão fica a Iniciação Científica, que foi o que mais marcou o meu Ensino Médio. Com o professor Wagner, eu aprendi a me comunicar, a falar em público e a trabalhar em equipe. E as viagens e as feiras me mostraram o que existe lá fora. É para lá que eu quero ir.
+No fundo do pavilhão fica a Iniciação Científica, que foi o que mais marcou o meu Ensino Médio. Nela, eu aprendi a me comunicar, a falar em público e a trabalhar em equipe. E as viagens e as feiras me mostraram o que existe lá fora. É para lá que eu quero ir.
 
 *→ Seguir para o futuro*
 

@@ -42,15 +42,15 @@
  "matematica": [
   "⏱ 3:20 a 4:30",
   "O Desafio 360°::Em Matemática, continuei fazendo o que gosto, mas, desta vez, para ensinar. No Desafio 360°, a Luana e eu construímos um ciclo trigonométrico para ser doado a uma escola pública: uma roleta de MDF cortada a laser, que mostra o seno, o cosseno e a tangente de cada ângulo, ligada a um quiz no celular.",
-  "O que aprendi e por que importa::Isso trabalhou a competência C2, de criar modelos com a linguagem algébrica, e as habilidades H5 e H16, de ler representações e modelar fenômenos periódicos. E foi a primeira vez que eu fiz um trabalho para sair da sala e ajudar outras pessoas a aprender.",
-  "O Hollow Depths::E o Hollow Depths é o jogo que começou no Haketemodu. Inspirado no filme Quebrando a Banca, ele é um RPG em que o combate depende de chances calculadas com análise combinatória e probabilidade. Foi ali que eu vi que, por trás de todo jogo, existe matemática.",
+  "O que aprendi e por que importa::Esse trabalho foi especial porque foi a primeira vez que eu fiz algo para sair da sala de aula e ajudar outras pessoas a aprender.",
+  "O Hollow Depths::E o Hollow Depths é o jogo que começou no Haketemodu. Inspirado no filme Quebrando a Banca, ele é um RPG em que o combate depende de chances calculadas com análise combinatória e probabilidade. Com ele, eu entendi que é a matemática que torna um jogo justo e divertido.",
   "→ Desafio 360° → Fechar → Seguir"
  ],
  "humanas": [
   "⏱ 4:30 a 5:30",
   "O Júri simulado::Em Ciências Humanas, no Júri simulado, a turma julgou Getúlio Vargas. Eu fui o Oswaldo Aranha, aliado e ministro dele, como testemunha da defesa, e precisei responder à acusação sem sair do personagem.",
   "O que aprendi e por que importa::Isso trabalhou as habilidades H26, H27 e H30, de comparar pontos de vista e analisar a política da época. E foi ali que eu treinei de verdade a minha oratória. É por causa de experiências como essa que hoje eu consigo estar aqui, apresentando para vocês.",
-  "A galeria da Era Vargas::Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu levei a atividade para o que sei fazer de melhor: transformamos a pesquisa em um site, um museu digital que outras pessoas podem usar para estudar. Ela me mostrou que, em qualquer atividade, é possível unir o que eu já sei ao que estou aprendendo.",
+  "A galeria da Era Vargas::Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu a levei para a programação: transformamos a pesquisa em um site, um museu digital que outras pessoas podem usar para estudar. Essa atividade me mostrou que, mesmo em uma pesquisa de História, eu posso usar o que sei fazer de melhor para criar algo útil para outras pessoas, enquanto aprimoro a minha pesquisa e a minha análise crítica.",
   "→ Júri simulado → Fechar → Seguir"
  ],
  "natureza": [
@@ -85,11 +85,11 @@
   "⏱ 8:40 em diante (se passar dos 10 min aqui, tudo bem)",
   "A família::E nada disso eu fiz sozinho. Agradeço à minha família, que é a base de todas as oportunidades que eu tive.",
   "Os professores::Agradeço a todos os professores e a toda a equipe do Colégio SESI de Florianópolis, que fizeram parte de cada etapa que eu mostrei aqui. Em especial, à professora Natali, que despertou em mim a paixão por criar jogos e me mostrou que esse caminho, mesmo difícil, não é impossível; ao professor Wagner, que me orientou na Iniciação Científica e me ensinou muito além da técnica; e ao professor Samuel, padrinho da nossa turma e um grande amigo, que sempre resolveu tudo de que precisamos. Agradeço também à equipe do AcousticBuild e aos colegas da Iniciação Científica.",
-  "Os amigos::E agradeço aos meus amigos: à Ana Maria Clara, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica; à Moana, que despertou em mim o sonho de estudar fora e, quando eu achava que era difícil demais, disse que acreditava em mim e que eu conseguia; e à Luana e à Ana Clara, que deixaram leve o que muitas vezes foi pesado.",
-  "→ Seguir (os créditos começam)"
+  "Os amigos::E agradeço aos meus amigos: à Ana Maria Clara, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica; à Moana, que despertou em mim o sonho de estudar fora; e à Luana, que deixou leve o que muitas vezes foi pesado.",
+  "O fechamento::A todos vocês, meu sincero agradecimento. Cada pessoa mencionada teve uma participação diferente nessa caminhada, mas todas contribuíram, de alguma maneira, para que eu chegasse até aqui.",
+  "→ Seguir"
  ],
  "creditos": [
-  "Os créditos::Os créditos não contam no tempo: deixe rolar.",
-  "O fim::Logo no começo dos créditos: E agradeço também à banca pela atenção. Muito obrigado, e fico à disposição para perguntas."
+  "E agradeço também à banca pela atenção. Muito obrigado, e fico à disposição para perguntas."
  ]
 }

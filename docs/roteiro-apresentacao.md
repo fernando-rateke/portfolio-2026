@@ -54,7 +54,7 @@ Ele conta a minha jornada na escola em três lugares: uma cidade japonesa, que �
 A primeira parada é uma cafeteria, porque é onde nos apresentamos. Eu nasci aqui em Florianópolis e sempre fui curioso: gosto de questionar, de experimentar e de transformar ideias em algo concreto.
 
 **Programação e jogos**  
-Foi por isso que me encantei pela programação. E foi aqui na escola que ela ganhou um rumo: o desenvolvimento de jogos, que junta código, narrativa, música e arte. Este portfólio é um pouco disso: uma experiência, e não só uma lista de trabalhos.
+Foi por isso que me encantei pela programação. E foi aqui na escola que ela ganhou um rumo: o desenvolvimento de jogos, que junta código, narrativa, música e arte. E foi pensando nisso que eu montei este portfólio.
 
 *→ Entrar na cafeteria → Sobre mim → Fechar o texto → Sair da cafeteria → Seguir*
 
@@ -100,7 +100,7 @@ Em Matemática, continuei fazendo o que gosto, mas, desta vez, para ensinar. No 
 Esse trabalho foi especial porque foi a primeira vez que eu fiz algo para sair da sala de aula e ajudar outras pessoas a aprender.
 
 **O Hollow Depths**  
-E o Hollow Depths é o jogo que começou no Haketemodu. Inspirado no filme Quebrando a Banca, ele é um RPG em que o combate depende de chances calculadas com análise combinatória e probabilidade. Com ele, eu entendi que é a matemática que torna um jogo justo e divertido.
+E o Hollow Depths é o jogo que começou no Haketemodu. Inspirado no filme Quebrando a Banca, ele é um RPG em que o combate depende de chances calculadas com análise combinatória e probabilidade. Eu gosto de mostrar esse jogo porque ele prova que os meus projetos aqui na escola não foram coisas soltas: um trabalho foi puxando o outro, e cada um teve continuidade.
 
 *→ Desafio 360° → Fechar → Seguir*
 
@@ -127,10 +127,10 @@ Já a galeria da Era Vargas era uma pesquisa com fotos históricas, e eu a levei
 Em Ciências da Natureza, a atividade do 3º ano era uma campanha sobre um problema ambiental da cidade, e eu fiz um jogo, o Aguenta?, em que você vive uma semana comum em Florianópolis, repetida até 2050, e todas as escolhas se somam.
 
 **O que aprendi e por que importa**  
-Para isso, identifiquei os riscos ambientais da cidade e comparei propostas de intervenção, o que trabalhou a competência C3 e as habilidades H18 e H15. E, mais uma vez, eu usei um jogo para comunicar uma ideia: desta vez, para fazer as pessoas refletirem nas próprias escolhas.
+Para isso, identifiquei os riscos ambientais da cidade e comparei propostas de intervenção, o que trabalhou a competência C3 e as habilidades H18 e H15. E, mais uma vez, eu usei um jogo para comunicar uma ideia: desta vez, para fazer as pessoas refletirem sobre as próprias escolhas.
 
 **Os óleos essenciais**  
-Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósito. Eu extraí o óleo essencial da camomila e obtive apenas o hidrolato. Investigando, eu entendi o porquê: a camomila rende de 0,3% a 1% de óleo, e eu usei pouco material. Na ciência, um resultado inesperado não é um fracasso, é um dado, e entender esse erro me ensinou mais do que se tivesse dado certo.
+Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósito. Eu extraí o óleo essencial da camomila e obtive apenas o hidrolato. Investigando, eu entendi o porquê: a camomila rende de 0,3% a 1% de óleo, e eu usei pouco material. Eu trouxe essa atividade porque foi nela que eu mais aprendi sobre o processo: precisei voltar, entender cada etapa e explicar o resultado com dados.
 
 *→ Vozes pelo Ambiente → Fechar → Seguir*
 
@@ -142,7 +142,7 @@ Aqui do lado está uma atividade que não deu certo, e eu a escolhi de propósit
 No curso técnico está o projeto que mais me levou longe: o AcousticBuild, que eu desenvolvi junto com a Iniciação Científica. Ele prevê o ruído de uma construção antes de ela existir.
 
 **O que aprendi e por que importa**  
-Eu medi as salas da escola e construí o sistema inteiro, do site ao banco de dados, trabalhando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks. Foi ali que a pesquisa e a programação se encontraram, e foi com ele que eu passei por todas aquelas feiras.
+Eu medi as salas da escola e construí o sistema inteiro, do site ao banco de dados, trabalhando as habilidades H1, H4 e H6: requisitos de software, escolha da linguagem e uso de frameworks. E foi com esse projeto que eu passei por todas aquelas feiras que vocês viram nos certificados.
 
 **O Hackathon**  
 E no Hackathon do Mundo SENAI com a NSC TV, eu entrevistei 23 jovens e propus desafios de tecnologia patrocinados na TV, em que os finalistas ganham estágio ou mentoria.
@@ -154,7 +154,7 @@ E no Hackathon do Mundo SENAI com a NSC TV, eu entrevistei 23 jovens e propus de
 *7:40 a 8:10*
 
 **A Iniciação Científica**  
-No fundo do pavilhão fica a Iniciação Científica, que foi o que mais marcou o meu Ensino Médio. Nela, eu aprendi a me comunicar, a falar em público e a trabalhar em equipe. E as viagens e as feiras me mostraram o que existe lá fora. É para lá que eu quero ir.
+No fundo do pavilhão fica a Iniciação Científica, que foi o que mais marcou o meu Ensino Médio. Nela, eu aprendi a me comunicar, a falar em público e a trabalhar em equipe. E as viagens e as feiras ampliaram muito os meus horizontes, o que me leva ao próximo passo.
 
 *→ Seguir para o futuro*
 

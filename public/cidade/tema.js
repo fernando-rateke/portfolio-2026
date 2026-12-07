@@ -1,7 +1,5 @@
-/* Entardecer ou Noite. A noite troca o céu (lua e estrelas), a luz do sol vira luar azulado, a névoa escurece e
-   tudo o que tem luz própria acende de verdade: janelas, placas, lanternas de papel e de pedra, máquinas de bebida,
-   o santuário e a casa do arrozal. A troca não recarrega a página: um véu escuro cobre a tela por um instante.
-   A escolha fica guardada no navegador. */
+/* A luz da cidade: o entardecer. (Havia também uma noite, trocada por um botão no canto; o portfólio agora tem um
+   estilo só, então o botão saiu e a cidade abre sempre no entardecer. Os valores da noite ficam aqui, sem uso.) */
 (() => {
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
@@ -46,24 +44,7 @@
     }
     M.aplicarTema = aplicar;
 
-    /* o botão do canto: sol/lua */
-    const css = document.createElement("style");
-    css.textContent = `.tema{height:40px;min-width:40px;padding:0 13px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid rgba(246,238,226,.45);background:rgba(20,14,18,.28);color:#f6eee2;font:13px "Noto Serif JP",Georgia,serif;cursor:pointer;backdrop-filter:blur(4px)}
-      .tema svg{width:17px;height:17px}@media (max-width:520px){.tema span{display:none}}
-      .veu-tema{position:fixed;inset:0;z-index:9;background:#0a0810;opacity:0;pointer-events:none;transition:opacity .35s}.veu-tema.on{opacity:1}`;
-    document.head.appendChild(css);
-    const veu = document.createElement("div"); veu.className = "veu-tema"; document.body.appendChild(veu);
-    const btn = document.createElement("button"); btn.type = "button"; btn.className = "tema";
-    const LUA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>`;
-    const SOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4.5" fill="currentColor"/><path d="M3 18h18M5 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    const rotulo = () => { const n = M.tema === "noite"; btn.innerHTML = (n ? SOL : LUA) + `<span>${n ? "Entardecer" : "Noite"}</span>`; btn.title = n ? "Voltar ao entardecer" : "Ver a vila à noite, com as luzes acesas"; };
-    btn.addEventListener("click", async (e) => {
-      e.stopPropagation(); const novo = M.tema === "noite" ? "entardecer" : "noite"; try { localStorage.setItem("cidade-tema", novo); } catch (er) { /* sem storage */ }
-      veu.classList.add("on"); await new Promise((r) => setTimeout(r, 360)); await aplicar(novo); rotulo(); setTimeout(() => veu.classList.remove("on"), 80);
-    });
-    if (!M.Q.has("limpo")) (M.cantos || document.body).prepend(btn);
-    let salvo = null; try { salvo = localStorage.getItem("cidade-tema"); } catch (e) { /* sem storage */ }
-    const inicial = M.Q.get("tema") || salvo || "entardecer";
-    await aplicar(TEMAS[inicial] ? inicial : "entardecer"); rotulo();
+    // um estilo só: o entardecer (o botão de trocar para a noite saiu; a escolha antiga guardada no navegador é ignorada)
+    await aplicar("entardecer");
   });
 })();

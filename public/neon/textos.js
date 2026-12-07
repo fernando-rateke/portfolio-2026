@@ -90,10 +90,6 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "Ao Cauã Canova, meu melhor amigo da vida. Ele sempre esteve do meu lado, nos dias bons e nos difíceis, e muito do que vivi nesses anos teria sido bem mais pesado sem ele por perto. Ter um amigo assim, que fica quando as coisas apertam, é uma sorte que eu não troco por nada."
-  ],
-  [
-   "p",
    "À Ana Maria Clara Alves Bittencourt, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica. Obrigado pela amizade, pela parceria e por estar sempre por perto."
   ],
   [

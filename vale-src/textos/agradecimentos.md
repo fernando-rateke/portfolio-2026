@@ -34,8 +34,6 @@ Também gostaria de reconhecer meus colegas da Iniciação Científica: Ana Mari
 
 ### Aos meus amigos
 
-Ao Cauã Canova, meu melhor amigo da vida. Ele sempre esteve do meu lado, nos dias bons e nos difíceis, e muito do que vivi nesses anos teria sido bem mais pesado sem ele por perto. Ter um amigo assim, que fica quando as coisas apertam, é uma sorte que eu não troco por nada.
-
 À Ana Maria Clara Alves Bittencourt, minha melhor amiga, que esteve comigo em tantos momentos dessa trajetória, inclusive na Iniciação Científica. Obrigado pela amizade, pela parceria e por estar sempre por perto.
 
 À Moana Astromecas Santiago, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Quando eu achava que era difícil demais, ela disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só por ser difícil. Levo essas palavras comigo.

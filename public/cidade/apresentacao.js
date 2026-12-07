@@ -1,7 +1,7 @@
 /* A música tema e o modo apresentação.
    Música: começa pela escolha da abertura (ou no primeiro toque), em loop, tocando como veio; só o volume sobe devagar.
    O botão no canto liga e desliga, e a escolha fica guardada.
-   Apresentação (tecla P, o botão "Apresentar" no canto ou o da tela de carregamento): o computador mostra um QR; o
+   Apresentação (o botão "Apresentar" da tela de carregamento ou a tecla P): o computador mostra um QR; o
    primeiro celular que abrir /controle vira o controle. Já funciona na tela de carregamento (o celular escolhe como
    entrar), antes de a cidade terminar de carregar. A conversa (com confirmação de cada toque e reconexão sozinha) fica
    em /comum/ponte.js e canal.js; cada ação diz o seu tipo (seguir, abrir, extra) para o celular separar os botões. */
@@ -34,7 +34,6 @@
   const loadScript = (src) => new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
 
   /* ---------- modo apresentação (existe desde o carregamento) ---------- */
-  const aprBtn = html(`<button class="apr" type="button" title="Controlar pelo celular (tecla P)">Apresentar</button>`); if (limpo) aprBtn.style.display = "none";
   const veu = html(`<div class="veu" role="dialog" aria-hidden="true" aria-labelledby="veuT"><div class="veu-in"><small>MODO APRESENTAÇÃO</small><b id="veuT">Escaneie com o celular</b><div class="qr"></div><p class="code">código <span>------</span></p><p class="note">O primeiro celular que entrar vira o controle. Os outros não conseguem mexer em nada.</p><button type="button">Fechar</button></div></div>`);
   const light = html(`<div class="lightbox" aria-hidden="true"><img alt=""></div>`), chip = html(`<div class="ctl" aria-live="polite" hidden><i></i><span>Controle conectado</span></div>`);
   light.addEventListener("click", () => light.classList.remove("on"));
@@ -93,7 +92,7 @@
   // voltando de outra página da apresentação com o celular já pareado: reconecta sozinho
   { let par = null; try { par = JSON.parse(sessionStorage.getItem("controle-par") || "null"); } catch (e) { par = null; }
     if (par && par.code && par.phone) { code = par.code; ligarPonte(); } }
-  aprBtn.addEventListener("click", open); veu.querySelector("button").addEventListener("click", close);
+  veu.querySelector("button").addEventListener("click", close);
   veu.addEventListener("pointerdown", (e) => e.stopPropagation());
   addEventListener("keydown", (e) => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key.toLowerCase() === "p") { if (veu.classList.contains("on")) close(); else open(); } else if (e.key === "Escape" && veu.classList.contains("on")) close(); });
 

@@ -94,7 +94,7 @@ window.TEXTOS_NEON = {
   ],
   [
    "p",
-   "À Moana Astromecas Santiago, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Nos momentos em que eu achava que era difícil demais, foi ela quem disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só porque o caminho é difícil. Ela acreditou em mim antes de eu mesmo acreditar, e isso eu nunca vou esquecer. A Moana tem um lugar muito especial na minha vida, e o carinho que eu tenho por ela é enorme. Levo as suas palavras comigo, e levo ela também, para onde quer que esse sonho me leve."
+   "À Moana Astromecas Santiago, que despertou em mim o sonho de estudar fora e me mostrou que ele não era impossível. Nos momentos em que eu achava que era difícil demais, foi ela quem disse que acreditava em mim, que eu conseguia e que eu não deveria desistir só porque o caminho é difícil. Ela acreditou em mim antes de eu mesmo acreditar, e isso eu nunca vou esquecer. A Moana tem um lugar muito especial na minha vida, e o carinho que eu tenho por ela é enorme. Levo as suas palavras comigo, para onde quer que esse sonho me leve."
   ],
   [
    "p",

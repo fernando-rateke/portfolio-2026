@@ -1,12 +1,13 @@
 /* Ato 3: o futuro. Uma cidade do futuro, à noite, com chuva, no nível do "Cyber City Orion" (Adrian Red), que o
-   Fernando escolheu como referência: uma passarela suspensa num cânion de arranha-céus, névoa azul-petróleo, janelas
-   que são pontinhos de luz, faixas de néon verdes e amarelas, colunas de telões nas fachadas, um anel holográfico com
-   texto girando, um carro voador pousado num anel roxo, trânsito no ar, luzes vermelhas piscando nos topos, chuva,
-   piso de grade molhado (reflexo de verdade) e brilho do néon com granulação e aberração de cor.
+   Fernando escolheu como referência: uma passarela suspensa num cânion de arranha-céus, névoa roxa, janelas que são
+   pontinhos de luz, faixas de néon, colunas de telões nas fachadas, um anel holográfico com texto girando, trânsito no
+   ar, luzes vermelhas piscando nos topos, chuva, piso de grade molhado (reflexo de verdade) e brilho do néon.
    Modelos prontos (Sketchfab, CC BY): "Low Poly Night City Building Skyline" e "Asian Themed Low Poly Night City
-   Buildings" (99.Miles), "Cyber Vehicle" (Alt), "Japanese neon sign set" (YD Visual). O resto é feito aqui.
-   Três paradas: o futuro (atrás do carro, olhando a praça), os agradecimentos (o letreiro na fachada) e os créditos,
-   que passam enquanto a câmera anda pelo beco da cidade velha até a casa do fim. A chegada é direta: a câmera do Pavilhão entra numa TV que já mostra esta cena. */
+   Buildings" (99.Miles), "Japanese neon sign set" (YD Visual). O resto é feito aqui.
+   Três paradas, todas ligadas por um elevador de vidro na fachada de uma torre: o futuro (o terraço no alto da torre,
+   com a cidade lá embaixo e letreiros que acendem com as palavras do futuro), os agradecimentos (um quarto aconchegante
+   no meio da torre; da janela, um show de drones escreve OBRIGADO) e os créditos, que passam enquanto a câmera anda pelo
+   beco da cidade velha até a casa do fim. Sem mapa: de um lugar ao próximo, a câmera vai de elevador. */
 (() => {
   const T = THREE, Q = new URLSearchParams(location.search);
   const N3 = (window.NEON = {});
@@ -262,7 +263,7 @@
           #include <fog_fragment>
         }` });
     const via = new Float32Array(N * 4);
-    const XS = [-26, -20, 24, 30, -60, 58, 0, -9, 9, -16, 17, -40, 42, -6, 7], YS = [14, 28, 18, 34, 40, 22, 52, 17, 12, 21, 14, 26, 30, 62, 70];
+    const XS = [-15, -11, 16, 12, -6, 6, 0, -9, 9, -16, 17, -3, 3, -6, 7], YS = [14, 28, 18, 34, 40, 22, 46, 17, 12, 21, 14, 26, 30, 38, 44]; // dentro do cânion, sem entrar nos prédios nem passar na frente do quarto
     for (let i = 0; i < N; i++) { const faixa = i % XS.length; const x = XS[faixa] + (rnd() - 0.5) * 3, y = YS[faixa] + (rnd() - 0.5) * 4; via.set([x, y, rnd() * 520, (faixa % 2 ? 1 : -1) * (16 + rnd() * 14)], i * 4); }
     geo.setAttribute("via", new T.InstancedBufferAttribute(via, 4)); transito = new T.InstancedMesh(geo, m, N); transito.frustumCulled = false; scene.add(transito); }
 
@@ -319,23 +320,223 @@
     for (let i = 0; i < N; i++) { const x = (rnd() - 0.5) * 40, z = (rnd() - 0.5) * 40, y0 = rnd() * 30, vel = 18 + rnd() * 8, L = 0.5 + rnd() * 0.6;
       for (let k = 0; k < 2; k++) { const j = i * 2 + k; pos.set([x, 0, z], j * 3); sem.set([y0, vel, k * L, 0], j * 4); } }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("sem", new T.BufferAttribute(sem, 4));
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Vector3() } },
-      vertexShader: `attribute vec4 sem; uniform float uT; uniform vec3 uC; varying float vA; void main(){ vec3 p = position + vec3(uC.x, 0., uC.z); float y = mod(sem.x - uT * sem.y, 30.) - 12. + uC.y; p.y = y + sem.z; p.x += sem.z * .1;
-        vec4 mv = modelViewMatrix * vec4(p, 1.); vA = (sem.z > 0. ? .12 : 1.) * smoothstep(.4, 2., -mv.z) * (1. - smoothstep(10., 22., -mv.z)); gl_Position = projectionMatrix * mv; }`,
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT, uC: { value: new T.Vector3() }, uA0: { value: V3(1e5, 1e5, 1e5) }, uA1: { value: V3(1e5, 1e5, 1e5) }, uB0: { value: V3(1e5, 1e5, 1e5) }, uB1: { value: V3(1e5, 1e5, 1e5) } },
+      vertexShader: `attribute vec4 sem; uniform float uT; uniform vec3 uC, uA0, uA1, uB0, uB1; varying float vA; void main(){ vec3 p = position + vec3(uC.x, 0., uC.z); float y = mod(sem.x - uT * sem.y, 30.) - 12. + uC.y; p.y = y + sem.z; p.x += sem.z * .1;
+        vec4 mv = modelViewMatrix * vec4(p, 1.); vA = (sem.z > 0. ? .12 : 1.) * smoothstep(.4, 2., -mv.z) * (1. - smoothstep(10., 22., -mv.z)); if (all(greaterThan(p, uA0)) && all(lessThan(p, uA1))) vA = 0.; if (all(greaterThan(p, uB0)) && all(lessThan(p, uB1))) vA = 0.; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(vec3(.7, .85, 1.) * vA * .5, 1.); }` });
     chuva = new T.LineSegments(g, m); chuva.frustumCulled = false; scene.add(chuva); chuva.userData.m = m; }
 
+  /* ---------- a torre: o segundo prédio à esquerda do cânion, mais alto que os vizinhos. No alto, o terraço (o futuro):
+     a cidade inteira lá embaixo e letreiros que acendem, um por um, com as palavras do futuro. Pela fachada, um elevador
+     de vidro, ligado à passarela por uma ponte. No meio da fachada, o quarto (os agradecimentos): aconchegante, com uma
+     janela para o céu, onde um show de drones escreve OBRIGADO. Lá embaixo, uma calçada leva ao beco dos créditos. ---------- */
+  const TORRE = { i: -1, e: null };
+  let cabine = null, cabY = 0, cabPortas = 0, quartoPorta = 0, showDr = null, showT0 = null; const portasCab = [], portasQ = [];
+  function definirTorre(e, i) { const [x, z, w, d] = e, XF = x + w / 2, ZE = z - d / 2 + 1.95, A = e[5], RY = 62;
+    Object.assign(TORRE, { i, e, x, z, w, d, XF, ZE, A, RY, CX: XF + 0.95, Rz0: ZE - 1.0, Rz1: ZE + 5.6, janZ: ZE + 3.2 });
+    Object.assign(PARADAS[0], { p: V3(XF - 0.9, A + 1.72, ZE - 1.15), yaw: -0.62, pitch: -0.24, fov: 64 }); // no canto do terraço (o elevador fica atrás), olhando o cânion lá embaixo
+    Object.assign(PARADAS[1], { p: V3(XF - 2.5, RY + 1.62, ZE + 3.2), yaw: -Math.PI / 2, pitch: 0.2, fov: 62 }); } // no meio do quarto, a janela emoldurando o céu
+  // onde o elevador fica parado em cada lugar: na ponte (chegada), no terraço, no quarto e lá embaixo (créditos)
+  const nivel = (k) => (k === 0 ? TORRE.A : k === 1 ? TORRE.RY : k === 2 ? BECO.y : 0);
+  // a torre é feita em pedaços (para o quarto caber dentro dela); as janelas usam a posição no mundo, então continuam de um pedaço ao outro
+  const torreMatW = new T.ShaderMaterial({ fog: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 } }]),
+    vertexShader: torreMat.vertexShader.replace("vL = position;", "vL = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;").replace("vS = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));", "vS = vec3(1.);"),
+    fragmentShader: torreMat.fragmentShader });
+  function pecasTorre() { const T0 = TORRE, [x, z, w, d, base] = T0.e, x0 = x - w / 2, x1 = T0.XF, z0 = z - d / 2, z1 = z + d / 2, fx = x1 - 6.2, RY = T0.RY, RT = RY + 3.3;
+    const P = [[x0, fx, base, T0.A, z0, z1], [fx, x1, base, RY - 0.2, z0, z1], [fx, x1, RT, T0.A, z0, z1], [fx, x1, RY - 0.2, RT, z0, T0.Rz0], [fx, x1, RY - 0.2, RT, T0.Rz1, z1]];
+    torreMatW.uniforms.uT = U.uT; const geo = new T.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
+    const im = new T.InstancedMesh(geo, torreMatW, P.length), M4 = new T.Matrix4(), cor = new Float32Array(P.length * 4), c = new T.Color("#36e2ff");
+    P.forEach(([a0, a1, y0, y1, b0, b1], k) => { M4.makeScale(a1 - a0, y1 - y0, b1 - b0).setPosition((a0 + a1) / 2, y0, (b0 + b1) / 2); im.setMatrixAt(k, M4); cor.set([c.r, c.g, c.b, 0.3], k * 4); });
+    geo.setAttribute("cor", new T.InstancedBufferAttribute(cor, 4)); im.frustumCulled = false; scene.add(im); }
+  const caixaEm = (g) => (w, h, dd, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); g.add(o); return o; };
+
+  /* o terraço: piso molhado, mureta com néon, caixa d'água, ar-condicionado, saída da escada, antena, banco, vasos e um
+     varal de lâmpadas; à volta, os letreiros do futuro no alto dos prédios, apagados até a câmera chegar */
+  function montarTerraco(lista, palUsados) { const T0 = TORRE, [x, z, w, d] = T0.e, A = T0.A, x0 = x - w / 2, x1 = T0.XF, z0 = z - d / 2, z1 = z + d / 2, ZE = T0.ZE;
+    const cx = caixaEm(scene), mur = new T.MeshStandardMaterial({ color: "#14151b", roughness: 0.9 }), aco = new T.MeshStandardMaterial({ color: "#2a323c", roughness: 0.45, metalness: 0.7 });
+    const neonR = new T.MeshBasicMaterial({ color: new T.Color("#ff4f9a").multiplyScalar(1.15) }), quente = new T.MeshBasicMaterial({ color: new T.Color(2.4, 1.6, 0.8) });
+    cx(w - 0.5, 0.06, d - 0.5, new T.MeshStandardMaterial({ color: "#16181e", roughness: 0.28, metalness: 0.45 }), x, A + 0.03, z);
+    const segs = [[x, z0 + 0.125, w, 0.25], [x, z1 - 0.125, w, 0.25], [x0 + 0.125, z, 0.25, d - 0.5], [x1 - 0.125, (z0 + 0.25 + ZE - 1.0) / 2, 0.25, ZE - 1.0 - z0 - 0.25], [x1 - 0.125, (ZE + 1.0 + z1 - 0.25) / 2, 0.25, z1 - 0.25 - ZE - 1.0]];
+    segs.forEach(([sx, sz, sw, sd], k) => { cx(sw, 1.0, sd, mur, sx, A + 0.5, sz); if (k === 1 || k === 2) cx(sw < 1 ? 0.05 : sw, 0.04, sd < 1 ? 0.05 : sd, neonR, sx, A + 1.02, sz); }); // o fio de néon só nas muretas do fundo (perto da câmera ele ofuscaria)
+    // a caixa d'água sobre quatro pés
+    { const tq = new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 2.4, 24), aco); tq.position.set(x0 + 2.6, A + 2.2, z1 - 2.6); scene.add(tq);
+      for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) cx(0.12, 1.0, 0.12, aco, x0 + 2.6 + a, A + 0.5, z1 - 2.6 + b); }
+    // ar-condicionado
+    for (const k of [0, 1]) { cx(1.2, 0.9, 1.0, mur, x0 + 5.2 + k * 1.6, A + 0.45, z1 - 1.3); const v = new T.Mesh(new T.CylinderGeometry(0.38, 0.38, 0.04, 20), aco); v.position.set(x0 + 5.2 + k * 1.6, A + 0.92, z1 - 1.3); scene.add(v); }
+    // a saída da escada, com a porta acesa
+    cx(2.6, 2.8, 2.4, mur, x0 + 3.0, A + 1.4, z0 + 2.2);
+    { const p = new T.Mesh(new T.PlaneGeometry(0.9, 2.0), new T.MeshBasicMaterial({ color: new T.Color(1.6, 1.15, 0.7) })); p.rotation.y = Math.PI / 2; p.position.set(x0 + 4.31, A + 1.0, z0 + 2.2); scene.add(p);
+      cx(0.18, 0.1, 0.18, quente, x0 + 4.4, A + 2.25, z0 + 2.2); }
+    // a antena (a luz vermelha do alto entra nas luzes de aviso)
+    { const m = new T.Mesh(new T.CylinderGeometry(0.06, 0.1, 10, 8), aco); m.position.set(x0 + 1.2, A + 5, z0 + 1.2); scene.add(m); }
+    // banco e vasos
+    cx(1.6, 0.08, 0.5, new T.MeshStandardMaterial({ color: "#5a3a26", roughness: 0.7 }), x1 - 3.6, A + 0.45, z1 - 3.0); for (const s of [-0.65, 0.65]) cx(0.08, 0.42, 0.42, aco, x1 - 3.6 + s, A + 0.21, z1 - 3.0);
+    for (const vz of [z1 - 1.0, z1 - 4.4]) { cx(0.7, 0.6, 0.7, mur, x1 - 1.0, A + 0.3, vz); const f = new T.Mesh(new T.SphereGeometry(0.42, 10, 8), new T.MeshStandardMaterial({ color: "#2f6b3f", roughness: 0.9 })); f.scale.set(1, 1.3, 1); f.position.set(x1 - 1.0, A + 1.05, vz); scene.add(f); }
+    // o varal de lâmpadas, atravessando o terraço na frente da câmera
+    { const zv = z1 - 3.0, xa = x0 + 1.0, xb = x1 - 0.9, ya = A + 2.9; // atrás de quem olha o cânion
+      for (const xp of [xa, xb]) cx(0.08, 2.9, 0.08, aco, xp, A + 1.45, zv);
+      const n = 16; for (let i = 0; i <= n; i++) { const u = i / n, xx = xa + (xb - xa) * u, yy = ya - Math.sin(u * Math.PI) * 0.55; const b = new T.Mesh(new T.SphereGeometry(0.07, 8, 6), quente); b.position.set(xx, yy - 0.08, zv); scene.add(b);
+        if (i < n) { const u2 = (i + 1) / n, x2 = xa + (xb - xa) * u2, y2 = ya - Math.sin(u2 * Math.PI) * 0.55, fio = new T.Mesh(new T.BoxGeometry(Math.hypot(x2 - xx, y2 - yy), 0.012, 0.012), aco); fio.position.set((xx + x2) / 2, (yy + y2) / 2, zv); fio.rotation.z = Math.atan2(y2 - yy, x2 - xx); scene.add(fio); } } }
+    { const l = new T.PointLight("#ffb37a", 0.9, 14, 1.6); l.position.set(x1 - 4, A + 3, z1 - 4); scene.add(l); }
+
+    // os letreiros do futuro: no alto dos prédios que a câmera vê do terraço, da esquerda para a direita, na ordem da fala
+    const PAL = [["2027", "preparação", "#46e8ff"], ["ESTADOS UNIDOS", "universidade", "#ff4f9a"], ["INOVAÇÃO", "", "#ffe14a"], ["TECNOLOGIA", "programação", "#3dffb0"], ["JOGOS", "a carreira", "#b06cff"]];
+    const C = PARADAS[0].p, yaw = PARADAS[0].yaw, fw = V3(-Math.sin(yaw), 0, -Math.cos(yaw)), rt = V3(Math.cos(yaw), 0, -Math.sin(yaw));
+    // os cinco flutuam como hologramas, em arco na frente do terraço, alternando a altura (nenhum encosta no outro nem num prédio)
+    const dentro = (x, y, z, r) => lista.some(([bx, bz, bw, bd, bb, ba]) => Math.hypot(Math.max(0, Math.abs(x - bx) - bw / 2), Math.max(0, Math.abs(z - bz) - bd / 2)) < r && y < ba + 4);
+    const escolha = [];
+    [-0.52, -0.26, 0, 0.26, 0.52].forEach((sx, j) => { for (let k = 0; k < 12; k++) { const dist = 58 + k * 6, pos = C.clone().add(fw.clone().multiplyScalar(dist)).add(rt.clone().multiplyScalar(sx * dist)); pos.y = A - (j % 2 ? 10 : 4.5);
+      if (!dentro(pos.x, pos.y, pos.z, 9) || k === 11) { escolha.push({ ar: pos, sx }); break; } } });
+    const placas = [];
+    escolha.forEach((o, j) => { const [t1, t2, cor] = PAL[j], bw = o.e ? o.e[2] : 20, larg = 13.5, alt = larg * 0.42;
+      const bx = o.e ? o.e[0] : o.ar.x, bz = o.e ? o.e[1] : o.ar.z, y = o.e ? o.e[5] + 1.3 + alt / 2 : o.ar.y, ry = Math.atan2(C.x - bx, C.z - bz);
+      const m = placa(t2 ? [[t1, 300, 800], [t2, 110, 500]] : [[t1, 300, 800]], cor, larg, alt, "8px", 0, 110); por(m, bx, y, bz, ry); fundoEscuro(m);
+      if (o.e) { const viga = new T.Mesh(new T.BoxGeometry(larg, 0.25, 0.25), new T.MeshStandardMaterial({ color: "#1a1d24", metalness: 0.6, roughness: 0.5 })); viga.position.set(bx, o.e[5] + 1.15, bz); viga.rotation.y = ry; scene.add(viga); }
+      else { const mo = moldura(larg + 0.2, alt + 0.2, cor); mo.position.set(bx, y, bz); mo.rotation.y = ry; mo.translateZ(-0.02); scene.add(mo); m.userData.mo = mo; }
+      placas.push(m); });
+    N3.letreirosFuturo = escolha.map((o) => (o.e ? "predio" : "ar"));
+    PARADAS[0].placas = placas; }
+
+  /* o elevador de vidro, os trilhos pela fachada, a ponte da passarela até ele e a calçada lá embaixo */
+  function montarElevador() { const T0 = TORRE, CX = T0.CX, ZE = T0.ZE, XF = T0.XF, topo = T0.A + 3.4;
+    const aco = new T.MeshStandardMaterial({ color: "#1e2630", roughness: 0.45, metalness: 0.75 }), neonE = new T.MeshBasicMaterial({ color: new T.Color("#46e8ff").multiplyScalar(2) });
+    const cx = caixaEm(scene), alt = topo - BECO.y;
+    for (const s of [-1, 1]) { cx(0.14, alt, 0.14, aco, XF + 0.07, BECO.y + alt / 2, ZE + s * 1.05); cx(0.03, alt, 0.03, neonE, XF + 0.16, BECO.y + alt / 2, ZE + s * 1.05); }
+    cx(0.3, 0.3, 2.4, aco, XF + 0.15, topo, ZE);
+    cabine = new T.Group(); cabine.position.set(CX, 0, ZE); scene.add(cabine); const cc = caixaEm(cabine);
+    cc(1.7, 0.12, 1.9, aco, 0, -0.06, 0); cc(1.7, 0.12, 1.9, aco, 0, 2.66, 0);
+    { const l = new T.Mesh(new T.PlaneGeometry(1.2, 1.4), new T.MeshBasicMaterial({ color: new T.Color(2.0, 2.2, 2.5) })); l.rotation.x = Math.PI / 2; l.position.y = 2.59; cabine.add(l); }
+    for (const [px, pz] of [[-0.82, -0.92], [-0.82, 0.92], [0.82, -0.92], [0.82, 0.92]]) cc(0.06, 2.6, 0.06, aco, px, 1.3, pz);
+    const vid = new T.MeshStandardMaterial({ color: "#a8d8ff", transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.3, depthWrite: false, side: T.DoubleSide });
+    for (const s of [-1, 1]) { const v = new T.Mesh(new T.PlaneGeometry(1.6, 2.54), vid); v.position.set(0, 1.3, s * 0.92); cabine.add(v); }
+    // a frente: dois vidros fixos nas pontas e duas portas no meio, que correm por trás deles
+    for (const s of [-1, 1]) { const v = new T.Mesh(new T.PlaneGeometry(0.42, 2.54), vid); v.rotation.y = Math.PI / 2; v.position.set(0.84, 1.3, s * 0.71); cabine.add(v);
+      const pt = new T.Mesh(new T.PlaneGeometry(0.5, 2.54), vid); pt.rotation.y = Math.PI / 2; pt.position.set(0.8, 1.3, s * 0.25); cabine.add(pt); portasCab.push({ m: pt, s }); }
+    for (const y of [0.01, 2.59]) for (const s of [-1, 1]) cc(1.62, 0.03, 0.03, neonE, 0, y, s * 0.9);
+    // a ponte: da beira da passarela até a porta do elevador, com corrimão aceso
+    { const xa = -4.2, xb = XF + 1.8, L = xa - xb; cx(L, 0.3, 2.2, aco, (xa + xb) / 2, -0.15, ZE);
+      for (const s of [-1, 1]) { cx(L, 0.04, 0.04, neonE, (xa + xb) / 2, 0.03, ZE + s * 1.05); cx(L, 0.05, 0.05, neonE, (xa + xb) / 2, 1.05, ZE + s * 1.05);
+        for (let px = xa - 0.6; px > xb + 0.3; px -= 2.2) cx(0.06, 1.05, 0.06, aco, px, 0.52, ZE + s * 1.05); } }
+    // a calçada lá embaixo, entre o elevador e a entrada do beco
+    { const px0 = XF + 1.8, px1 = -10.6, pz0 = -12.9, pz1 = ZE + 1.4;
+      cx(px1 - px0, 0.4, pz1 - pz0, new T.MeshStandardMaterial({ color: "#2a2f3a", roughness: 0.35, metalness: 0.45 }), (px0 + px1) / 2, BECO.y - 0.2, (pz0 + pz1) / 2);
+      const neonB = new T.MeshBasicMaterial({ color: new T.Color("#3dffb0").multiplyScalar(1.8) });
+      cx(px1 - px0, 0.05, 0.05, neonB, (px0 + px1) / 2, BECO.y + 1.0, pz1 - 0.05); cx(0.05, 0.05, pz1 - pz0, neonB, px1 - 0.05, BECO.y + 1.0, (pz0 + pz1) / 2);
+      for (let px = px0 + 1.5; px < px1; px += 2.2) cx(0.06, 1.0, 0.06, aco, px, BECO.y + 0.5, pz1 - 0.05);
+      for (let pz = pz1 - 1.5; pz > pz0; pz -= 2.2) cx(0.06, 1.0, 0.06, aco, px1 - 0.05, BECO.y + 0.5, pz); } }
+
+  /* o quarto: aconchegante, de madeira e luz morna; escrivaninha com o computador, pôsteres, estante, cama, tapete,
+     luminária de papel, varal de luzinhas, uma planta e a janela grande para o céu */
+  function montarQuarto() { const T0 = TORRE, XF = T0.XF, ZE = T0.ZE, RY = T0.RY, z0 = T0.Rz0, z1 = T0.Rz1, fx = XF - 6.2, ix0 = fx + 0.2, ix1 = XF - 0.2, iz0 = z0 + 0.2, iz1 = z1 - 0.2, H = 3.1;
+    const g = new T.Group(); scene.add(g); const cx = caixaEm(g);
+    const parede = new T.MeshStandardMaterial({ color: "#6e5a4c", roughness: 0.95 }), fora = new T.MeshStandardMaterial({ color: "#0b0c14", roughness: 0.6, metalness: 0.3 });
+    const mad = tex(512, 512, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = `hsl(26, 36%, ${24 + (i % 3) * 4}%)`; c.fillRect(0, (i * h) / 8, w, h / 8); c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(0, (i * h) / 8, w, 3);
+      for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(60,30,10,${rnd() * 0.16})`; c.fillRect(rnd() * w, (i * h) / 8 + rnd() * (h / 8), 40 + rnd() * 120, 2); } } });
+    mad.wrapS = mad.wrapT = T.RepeatWrapping; mad.repeat.set(2, 2); const madeira = new T.MeshStandardMaterial({ map: mad, roughness: 0.7 }), moveis = new T.MeshStandardMaterial({ color: "#6b4a33", roughness: 0.75 });
+    cx(XF - fx, 0.2, z1 - z0, madeira, (fx + XF) / 2, RY - 0.1, (z0 + z1) / 2);
+    cx(XF - fx, 0.2, z1 - z0, new T.MeshStandardMaterial({ color: "#2b2329", roughness: 0.9 }), (fx + XF) / 2, RY + H + 0.1, (z0 + z1) / 2);
+    cx(0.2, H, z1 - z0, parede, fx + 0.1, RY + H / 2, (z0 + z1) / 2);
+    cx(ix1 - ix0, H, 0.2, parede, (ix0 + ix1) / 2, RY + H / 2, z0 + 0.1); cx(ix1 - ix0, H, 0.2, parede, (ix0 + ix1) / 2, RY + H / 2, z1 - 0.1);
+    // a parede da fachada: por dentro, a cor do quarto; por fora, a da torre. Tem a porta do elevador e a janela
+    const mf = [fora, parede, parede, parede, parede, parede], pf = (za, zb, ya, yb) => { const o = new T.Mesh(new T.BoxGeometry(0.2, yb - ya, zb - za), mf); o.position.set(XF - 0.1, (ya + yb) / 2, (za + zb) / 2); g.add(o); };
+    pf(z0, ZE - 0.75, RY, RY + H); pf(ZE - 0.75, ZE + 0.75, RY + 2.4, RY + H); pf(ZE + 0.75, ZE + 1.35, RY, RY + H); pf(ZE + 1.35, ZE + 5.05, RY, RY + 0.75); pf(ZE + 1.35, ZE + 5.05, RY + 2.75, RY + H); pf(ZE + 5.05, z1, RY, RY + H);
+    // a porta do elevador: duas folhas que correm para dentro da parede
+    const metal = new T.MeshStandardMaterial({ color: "#3a4048", roughness: 0.35, metalness: 0.8 });
+    for (const s of [-1, 1]) { const f = cx(0.04, 2.4, 0.75, metal, XF - 0.1, RY + 1.2, ZE + s * 0.375); portasQ.push({ m: f, s, z0: ZE + s * 0.375 }); }
+    // a janela: moldura escura, vidro quase invisível e o peitoril de madeira
+    const aro = new T.MeshStandardMaterial({ color: "#1c1a20", roughness: 0.5, metalness: 0.5 });
+    cx(0.14, 0.06, 3.8, aro, XF - 0.2, RY + 2.75, ZE + 3.2); cx(0.14, 0.06, 3.8, aro, XF - 0.2, RY + 0.75, ZE + 3.2); cx(0.14, 2.0, 0.06, aro, XF - 0.2, RY + 1.75, ZE + 1.35); cx(0.14, 2.0, 0.06, aro, XF - 0.2, RY + 1.75, ZE + 5.05);
+    { const v = new T.Mesh(new T.PlaneGeometry(3.7, 2.0), new T.MeshBasicMaterial({ color: "#9fc4ff", transparent: true, opacity: 0.04, depthWrite: false, side: T.DoubleSide })); v.rotation.y = Math.PI / 2; v.position.set(XF - 0.1, RY + 1.75, ZE + 3.2); g.add(v); }
+    cx(0.34, 0.05, 3.8, moveis, ix1 - 0.17, RY + 0.73, ZE + 3.2);
+    // escrivaninha, computador e cadeira (na parede do fundo)
+    const dz = ZE + 1.2; cx(0.75, 0.05, 1.7, moveis, ix0 + 0.38, RY + 0.74, dz);
+    for (const [a, b] of [[0.06, -0.8], [0.7, -0.8], [0.06, 0.8], [0.7, 0.8]]) cx(0.05, 0.72, 0.05, moveis, ix0 + a, RY + 0.36, dz + b);
+    { const tela = tex(512, 300, (c, w, h) => { c.fillStyle = "#0a0f1e"; c.fillRect(0, 0, w, h); const cs = ["#46e8ff", "#ff4f9a", "#ffe14a", "#3dffb0", "#c8d2ff"];
+        for (let i = 0; i < 16; i++) { const ind = (i % 5) * 14; c.fillStyle = cs[i % cs.length]; c.globalAlpha = 0.85; c.fillRect(20 + ind, 18 + i * 17, 60 + rnd() * 260, 7); } c.globalAlpha = 1; });
+      const m = new T.Mesh(new T.PlaneGeometry(0.9, 0.52), new T.MeshBasicMaterial({ map: tela, color: new T.Color(1.4, 1.4, 1.4) })); m.rotation.y = Math.PI / 2; m.position.set(ix0 + 0.1, RY + 1.18, dz); g.add(m);
+      cx(0.04, 0.56, 0.94, metal, ix0 + 0.07, RY + 1.18, dz); cx(0.05, 0.2, 0.05, metal, ix0 + 0.12, RY + 0.86, dz); cx(0.2, 0.02, 0.5, metal, ix0 + 0.5, RY + 0.775, dz); }
+    cx(0.14, 0.06, 0.14, new T.MeshBasicMaterial({ color: new T.Color(2.4, 1.7, 0.9) }), ix0 + 0.25, RY + 1.08, dz + 0.7); cx(0.03, 0.3, 0.03, metal, ix0 + 0.25, RY + 0.91, dz + 0.7);
+    cx(0.46, 0.06, 0.46, new T.MeshStandardMaterial({ color: "#2a2f3a", roughness: 0.8 }), ix0 + 1.05, RY + 0.48, dz); cx(0.06, 0.55, 0.46, new T.MeshStandardMaterial({ color: "#2a2f3a", roughness: 0.8 }), ix0 + 1.3, RY + 0.78, dz); cx(0.05, 0.45, 0.05, metal, ix0 + 1.05, RY + 0.22, dz);
+    // pôsteres acima da escrivaninha
+    const poster = (fn) => new T.MeshStandardMaterial({ map: tex(280, 400, fn), roughness: 0.8, emissive: new T.Color("#ffffff"), emissiveIntensity: 0.06 });
+    { const p1 = new T.Mesh(new T.PlaneGeometry(0.62, 0.88), poster((c, w, h) => { c.fillStyle = "#14102a"; c.fillRect(0, 0, w, h); c.fillStyle = "#ff4f9a"; c.font = "800 150px 'Noto Sans JP', sans-serif"; c.textAlign = "center"; c.fillText("未来", w / 2, h * 0.55); c.font = "600 30px Archivo, sans-serif"; c.fillStyle = "#46e8ff"; c.fillText("FUTURO", w / 2, h * 0.85); }));
+      p1.rotation.y = Math.PI / 2; p1.position.set(ix0 + 0.01, RY + 2.05, dz - 0.5); g.add(p1);
+      const p2 = new T.Mesh(new T.PlaneGeometry(0.62, 0.88), poster((c, w, h) => { c.fillStyle = "#0e1a16"; c.fillRect(0, 0, w, h); c.fillStyle = "#3dffb0"; for (let i = 0; i < 9; i++) for (let k = 0; k < 6; k++) if ((i * 7 + k * 3) % 5 < 2) c.fillRect(40 + k * 34, 60 + i * 26, 28, 20); c.font = "800 40px Archivo, sans-serif"; c.textAlign = "center"; c.fillStyle = "#ffe14a"; c.fillText("GAME DEV", w / 2, h * 0.9); }));
+      p2.rotation.y = Math.PI / 2; p2.position.set(ix0 + 0.01, RY + 2.05, dz + 0.5); g.add(p2); }
+    // a estante com livros
+    for (const y of [RY + 1.05, RY + 1.65]) { cx(0.3, 0.04, 1.3, moveis, ix0 + 0.15, y, ZE + 3.05);
+      let zz = ZE + 2.45; const cs = ["#8a3b3b", "#2f4f7a", "#c9a24a", "#3b6b4f", "#6b4a7a", "#d8d0c0"]; while (zz < ZE + 3.62) { const bw = 0.05 + rnd() * 0.05, bh = 0.24 + rnd() * 0.14; cx(0.2, bh, bw, new T.MeshStandardMaterial({ color: cs[Math.floor(rnd() * cs.length)], roughness: 0.8 }), ix0 + 0.13, y + 0.02 + bh / 2, zz + bw / 2); zz += bw + 0.01; } }
+    // a cama, com a cabeceira na parede do fundo
+    { const bz = iz1 - 0.7; cx(2.0, 0.35, 1.4, moveis, ix0 + 1.0, RY + 0.175, bz); cx(1.96, 0.2, 1.36, new T.MeshStandardMaterial({ color: "#e8e2d8", roughness: 0.95 }), ix0 + 1.0, RY + 0.45, bz);
+      cx(1.15, 0.07, 1.4, new T.MeshStandardMaterial({ color: "#34497f", roughness: 0.95 }), ix0 + 1.4, RY + 0.58, bz); cx(0.42, 0.12, 0.9, new T.MeshStandardMaterial({ color: "#f4efe6", roughness: 0.95 }), ix0 + 0.3, RY + 0.61, bz); }
+    // o tapete
+    { const t = tex(256, 160, (c, w, h) => { c.fillStyle = "#7a3b3b"; c.fillRect(0, 0, w, h); c.strokeStyle = "#e8c98a"; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28); c.strokeStyle = "#2a4a6a"; c.lineWidth = 3; c.strokeRect(30, 30, w - 60, h - 60); });
+      const r = new T.Mesh(new T.PlaneGeometry(2.4, 1.6), new T.MeshStandardMaterial({ map: t, roughness: 1 })); r.rotation.x = -Math.PI / 2; r.rotation.z = Math.PI / 2; r.position.set((ix0 + ix1) / 2 - 0.3, RY + 0.006, ZE + 2.2); g.add(r); }
+    // a luminária de papel no teto e o varal de luzinhas nas paredes
+    { const lz = (iz0 + iz1) / 2, lx = (ix0 + ix1) / 2; const lp = new T.Mesh(new T.SphereGeometry(0.3, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(1.7, 1.2, 0.75) })); lp.scale.y = 0.85; lp.position.set(lx, RY + 2.55, lz); g.add(lp); cx(0.01, 0.3, 0.01, metal, lx, RY + 2.95, lz);
+      const l = new T.PointLight("#ffb06a", 1.0, 8, 1.6); l.position.set(lx, RY + 2.4, lz); g.add(l);
+      const bulbo = new T.MeshBasicMaterial({ color: new T.Color(2.2, 1.5, 0.7) });
+      for (let i = 0; i < 14; i++) { const zz = iz0 + 0.3 + ((iz1 - iz0 - 0.6) * i) / 13; const b = new T.Mesh(new T.SphereGeometry(0.035, 6, 5), bulbo); b.position.set(ix0 + 0.06, RY + 2.92 - Math.sin(((i % 4) / 4) * Math.PI) * 0.12, zz); g.add(b); }
+      for (let i = 0; i < 10; i++) { const xx = ix0 + 0.4 + ((ix1 - ix0 - 0.8) * i) / 9; const b = new T.Mesh(new T.SphereGeometry(0.035, 6, 5), bulbo); b.position.set(xx, RY + 2.92 - Math.sin(((i % 4) / 4) * Math.PI) * 0.12, iz1 - 0.06); g.add(b); } }
+    // a planta perto da janela
+    { const vaso = new T.Mesh(new T.CylinderGeometry(0.22, 0.17, 0.42, 16), new T.MeshStandardMaterial({ color: "#b86a4a", roughness: 0.8 })); vaso.position.set(ix1 - 0.4, RY + 0.21, ZE + 5.0); g.add(vaso);
+      const fo = new T.MeshStandardMaterial({ color: "#3a7a46", roughness: 0.85 }); for (let i = 0; i < 7; i++) { const f = new T.Mesh(new T.SphereGeometry(0.16, 8, 6), fo); const a = i * 0.9; f.scale.set(1, 1.6, 0.5); f.position.set(ix1 - 0.4 + Math.cos(a) * 0.12, RY + 0.62 + (i % 3) * 0.12, ZE + 5.0 + Math.sin(a) * 0.12); f.rotation.set(Math.cos(a) * 0.5, a, Math.sin(a) * 0.5); g.add(f); } } }
+
+  /* o show de drones: centenas de luzinhas que sobem da cidade e escrevem OBRIGADO no céu, na frente da janela */
+  function montarShow() { const T0 = TORRE, cv = document.createElement("canvas"); cv.width = 1000; cv.height = 240; const c = cv.getContext("2d");
+    c.fillStyle = "#fff"; let tam = 205; c.font = `800 ${tam}px Archivo, sans-serif`; while (c.measureText("OBRIGADO").width > 930 && tam > 60) { tam -= 5; c.font = `800 ${tam}px Archivo, sans-serif`; } c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("OBRIGADO", 500, 128);
+    const px = c.getImageData(0, 0, 1000, 240).data, pts = []; for (let y = 0; y < 240; y += 7) for (let x = 0; x < 1000; x += 7) if (px[(y * 1000 + x) * 4 + 3] > 140) pts.push([x / 1000, y / 240]);
+    const N = pts.length, W = 24, H = W * 0.24, XS = 3, YS = T0.RY + 9.5, ZS = T0.janZ, alvo = new Float32Array(N * 3), ini = new Float32Array(N * 3), fs = new Float32Array(N * 2);
+    pts.forEach(([u, v], i) => { alvo.set([XS + (rnd() - 0.5) * 0.3, YS + (0.5 - v) * H, ZS + (u - 0.5) * W], i * 3); ini.set([XS - 4 + rnd() * 14, T0.RY - 30 + rnd() * 14, ZS + (rnd() - 0.5) * 40], i * 3); fs.set([rnd(), rnd()], i * 2); });
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(alvo, 3)); g.setAttribute("ini", new T.BufferAttribute(ini, 3)); g.setAttribute("fs", new T.BufferAttribute(fs, 2));
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, uniforms: { uT: U.uT, uS: { value: 0 } },
+      vertexShader: `attribute vec3 ini; attribute vec2 fs; uniform float uT, uS; varying float vA; varying vec3 vC;
+        void main(){ float k = clamp((uS - fs.x * .4) / .6, 0., 1.); k = k * k * (3. - 2. * k);
+          vec3 p = mix(ini, position, k); float arco = sin(k * 3.1416); p.x += arco * (fs.y - .5) * 10.; p.y += arco * 3.;
+          p += vec3(sin(uT * 1.7 + fs.x * 50.), sin(uT * 1.3 + fs.y * 40.), cos(uT * 1.1 + fs.x * 30.)) * (.04 + (1. - k) * .5);
+          vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = (64. + 44. * k) / -mv.z;
+          vA = smoothstep(0., .06, uS) * (.35 + .65 * k) * (.8 + .2 * sin(uT * 4. + fs.x * 70.));
+          vC = fs.y < .1 ? vec3(1., .3, .62) : fs.y < .18 ? vec3(.3, .9, 1.) : vec3(1., .95, .86); }`,
+      fragmentShader: `varying float vA; varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vC * vA * smoothstep(.5, .08, d) * 2.2, 1.); }` });
+    showDr = new T.Points(g, m); showDr.frustumCulled = false; showDr.visible = false; scene.add(showDr); }
+
+  /* ---------- as viagens: de um lugar ao próximo, a câmera anda, entra no elevador, sobe ou desce pela fachada e sai.
+     Voltar ou pular lugares é um corte rápido (a tela escurece um instante). ---------- */
+  const giro = (a, b) => b + Math.atan2(Math.sin(a - b), Math.cos(a - b)); // o ângulo a, levado para perto de b
+  function viagem(k) { const T0 = TORRE, XF = T0.XF, ZE = T0.ZE, CX = T0.CX, A = T0.A, RY = T0.RY, PI = Math.PI;
+    const K = [{ t: 0, p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }], C = []; let tt = 0;
+    const LV = +Q.get("lento") || 1; // ?lento=N só para os testes (o navegador de teste é lento)
+    const vai = (dt, p, yaw, pitch = 0, op = {}) => { tt += dt * LV; K.push({ t: tt, p, yaw, pitch, fov: op.fov || 62, cab: !!op.cab }); };
+    const sobe = (dt, y0, y1, yaw, pitch) => { C.push({ t0: tt + 0.25 * LV, t1: tt + (dt - 0.2) * LV, y0, y1 }); vai(dt, V3(CX, y1 + 1.65, ZE), yaw, pitch, { cab: true }); };
+    const naCab = (y) => V3(CX, y + 1.65, ZE);
+    if (k === 0) { // da chegada ao terraço: pela ponte até o elevador, que sobe pela fachada
+      vai(1.3, V3(-2.6, 1.75, ZE), giro(PI / 2, cam.yaw), 0); const y0 = K[K.length - 1].yaw;
+      vai(2.1, V3(XF + 2.7, 1.72, ZE), y0, 0); vai(0.8, naCab(0), y0, 0, { cab: true }); vai(0.8, naCab(0), y0 + PI, 0.02, { cab: true });
+      sobe(4.6, 0, A, y0 + PI, -0.05); vai(0.8, naCab(A), y0 + 2 * PI, 0, { cab: true }); vai(1.0, V3(XF - 1.3, A + 1.72, ZE), y0 + 2 * PI, 0);
+      const P = PARADAS[0]; vai(1.5, P.p.clone(), giro(P.yaw, y0 + 2 * PI), P.pitch); }
+    else if (k === 1) { // do terraço ao quarto: volta ao elevador, desce, entra no quarto, olha em volta e vai à janela
+      vai(1.3, V3(XF - 1.2, A + 1.72, ZE), giro(-PI / 2, cam.yaw), 0); const yA = K[K.length - 1].yaw;
+      vai(1.0, naCab(A), yA, 0, { cab: true }); sobe(4.0, A, RY, yA, -0.04); vai(0.8, naCab(RY), yA - PI, 0, { cab: true });
+      vai(1.3, V3(XF - 1.35, RY + 1.65, ZE), yA - PI, -0.02); vai(2.2, V3(XF - 2.0, RY + 1.65, ZE + 0.9), yA - PI / 2, 0.02);
+      vai(1.4, V3(XF - 2.3, RY + 1.65, ZE + 2.2), yA - PI * 0.15, 0.08); const P = PARADAS[1]; vai(1.3, P.p.clone(), giro(P.yaw, yA), P.pitch); }
+    else if (k === 2) { // do quarto ao beco: de volta ao elevador, desce até lá embaixo e vai pela calçada até a entrada do beco
+      const y0 = cam.yaw; vai(1.1, V3(XF - 1.3, RY + 1.65, ZE + 0.2), giro(-PI * 0.38, y0), 0); vai(1.0, naCab(RY), giro(-PI / 2, y0), 0, { cab: true });
+      sobe(4.8, RY, BECO.y, giro(-PI / 2, y0), -0.06); vai(1.3, V3(-15.2, BECO.y + 1.65, ZE - 0.6), giro(-PI / 2, y0) + 0.2, 0);
+      vai(1.3, V3(-13, BECO.y + 1.65, -11.6), giro(0, y0), 0.02); const P = PARADAS[2]; vai(1.5, P.p.clone(), giro(P.yaw, y0), P.pitch); }
+    if (PARADAS[aqui] && PARADAS[aqui].id === "creditos") pararCreditos();
+    mov = { K, C, t: null, dur: tt, fim: () => chegar(k) }; modo = "andando"; ui(); }
+
   /* ---------- montar a cidade ---------- */
-  // a chegada (atrás do carro) não mostra nada do conteúdo; cada lugar só se revela quando se chega nele
+  // a chegada (na passarela, perto da ponte da torre) não mostra nada do conteúdo; cada lugar só se revela quando se chega nele
   const CHEGADA = { p: V3(0, 2.1, 9), yaw: 0, pitch: 0.06, fov: 62 };
   const PARADAS = [
-    { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro", marca: V3(3, 2, -30) },
-    { id: "agradecimentos", nome: "Agradecimentos", kj: "感謝", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos", marca: V3(-20, 8, -18) },
+    // o futuro e os agradecimentos ficam na torre: as posições são definidas quando ela é montada (definirTorre)
+    { id: "futuro", nome: "O futuro", kj: "未来", cor: "#46e8ff", p: V3(0, 2.0, -26.5), yaw: 0, pitch: 0.1, fov: 64, texto: "futuro", titulo: "O futuro" },
+    { id: "agradecimentos", nome: "Agradecimentos", kj: "感謝", cor: "#ff4f9a", p: V3(2.6, 2.2, -18), yaw: Math.PI / 2 - 0.05, pitch: 0.16, fov: 60, texto: "agradecimentos", titulo: "Agradecimentos" },
     // os créditos andam pelo beco: começam na entrada, os nomes sobem enquanto a câmera caminha entre as casas,
     // e acabam na casa do fim, com a porta correndo e a câmera entrando na sala acesa
     { id: "creditos", nome: "Créditos", kj: "終", cor: "#3dffb0", p: V3(-13, -22.3, -19), yaw: 0, pitch: 0.05, fov: 62, marca: V3(-13, -17, -58), anda: V3(0, -0.05, -74.6) },
   ];
-  const MAPA = { p: V3(0, 175, 28), yaw: 0, pitch: -1.2, fov: 58 };
   /* ---------- o beco: lá embaixo, sob a passarela, a cidade velha. Um corredor estreito entre casas de muitas janelas,
      com um riacho de esgoto no meio, letreiros, lanternas, cabos e vapor; no fim, uma casa com a porta acesa. É ela que
      leva ao final do portfólio: nos créditos a porta corre e a câmera entra na luz. Tudo com a própria semente, para não
@@ -559,9 +760,8 @@
     while (REF.length < 10) REF.push([999, 0, 0]);
     agua.uniforms.uR.value = REF.slice(0, 10).map(([z, k, f]) => new T.Vector4(z, k, f, 0)); facMat.uniforms.uR.value = agua.uniforms.uR.value; facMat.uniforms.uT = U.uT;
   }
-  let carro = null; const frota = [];
   async function montar() {
-    const [sky, asia, car, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/carro.glb"), carregar("/neon/modelos/placas-jp.glb"),
+    const [sky, asia, placasJP] = await Promise.all([carregar("/neon/modelos/skyline.glb"), carregar("/neon/modelos/asia.glb"), carregar("/neon/modelos/placas-jp.glb"),
       montarAtlas(), document.fonts ? Promise.all(["800 120px Archivo", "500 60px Archivo", "600 40px Archivo", "800 60px 'Noto Sans JP'"].map((f) => document.fonts.load(f).catch(() => 0))) : 0]);
 
     // a passarela suspensa: piso de grade molhado, vigas por baixo, faixas de néon ciano nas bordas, e a praça redonda no fim
@@ -573,25 +773,17 @@
     for (const x of [-4, 4]) { const viga = new T.Mesh(new T.BoxGeometry(0.4, 1.2, 74), aco); viga.position.set(x, -0.6, -22); scene.add(viga); }
     for (let z = 14; z > -58; z -= 4) { const tr = new T.Mesh(new T.BoxGeometry(8.4, 0.25, 0.25), aco); tr.position.set(0, -1.1, z); scene.add(tr); const d = new T.Mesh(new T.BoxGeometry(0.15, 1.6, 0.15), aco); d.position.set(0, -0.9, z); d.rotation.x = 0.7; scene.add(d); }
     const neonC = new T.MeshBasicMaterial({ color: new T.Color("#46e8ff").multiplyScalar(2.2), fog: true });
-    for (const x of [-3.95, 3.95]) { const f = new T.Mesh(new T.BoxGeometry(0.06, 0.06, 46), neonC); f.position.set(x, 0.04, -3); scene.add(f); const cor = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 46), neonC); cor.position.set(x, 1.05, -3); scene.add(cor);
-      for (let z = 19; z > -26; z -= 2.5) { const po = new T.Mesh(new T.BoxGeometry(0.06, 1.05, 0.06), aco); po.position.set(x, 0.52, z); scene.add(po); } }
+    // o corrimão da passarela (com uma abertura à esquerda, onde sai a ponte para o elevador da torre)
+    const corrimao = (gz) => { for (const x of [-3.95, 3.95]) { const f = new T.Mesh(new T.BoxGeometry(0.06, 0.06, 46), neonC); f.position.set(x, 0.04, -3); scene.add(f);
+        const trechos = x < 0 && gz != null ? [[20, gz + 1.3], [gz - 1.3, -26]] : [[20, -26]];
+        for (const [za, zb] of trechos) { const cor = new T.Mesh(new T.BoxGeometry(0.05, 0.05, za - zb), neonC); cor.position.set(x, 1.05, (za + zb) / 2); scene.add(cor); }
+        for (let z = 19; z > -26; z -= 2.5) { if (x < 0 && gz != null && Math.abs(z - gz) < 1.4) continue; const po = new T.Mesh(new T.BoxGeometry(0.06, 1.05, 0.06), aco); po.position.set(x, 0.52, z); scene.add(po); } } };
     { const borda = new T.Mesh(new T.TorusGeometry(10, 0.05, 6, 128), neonC); borda.rotation.x = Math.PI / 2; borda.position.set(0, 0.04, -36); scene.add(borda); }
     // setas no chão apontando para a frente (como as da referência)
     { const t = tex(256, 256, (c, w, h) => { c.strokeStyle = "#3dffb0"; c.lineWidth = 18; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(30, 200 - i * 70); c.lineTo(128, 130 - i * 70); c.lineTo(226, 200 - i * 70); c.stroke(); } });
       for (const z of [-12, -20]) { const s = new T.Mesh(new T.PlaneGeometry(3, 3), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: true, color: new T.Color(1.6, 1.6, 1.6) })); s.rotation.x = -Math.PI / 2; s.position.set(0, 0.02, z); scene.add(s); } }
 
-    // o carro voador, pousado num anel roxo logo à frente da câmera (como o da referência)
-    { const pad = new T.Mesh(new T.TorusGeometry(3.2, 0.08, 8, 96), new T.MeshBasicMaterial({ color: new T.Color("#8a5cff").multiplyScalar(2.6), fog: true })); pad.rotation.x = Math.PI / 2; pad.position.set(0, 0.06, 2); scene.add(pad);
-      const pad2 = new T.Mesh(new T.TorusGeometry(3.6, 0.03, 6, 96), new T.MeshBasicMaterial({ color: new T.Color("#5a7cff").multiplyScalar(2), fog: true })); pad2.rotation.x = Math.PI / 2; pad2.position.set(0, 0.06, 2); scene.add(pad2);
-      anel(0, 0.25, 2, 3.4, "#8a5cff", null, 220, 0.05);
-      if (car) { car.scale.setScalar(0.85); car.position.set(0, 0.75, 2.4); car.rotation.y = Math.PI; car.traverse((o) => { if (o.isMesh) { o.material.color.multiplyScalar(0.8); o.material.envMapIntensity = 0.6; if (o.material.emissiveMap) o.material.emissiveIntensity = 3; o.material.transparent = false; o.material.depthWrite = true; } }); scene.add(car); carro = car;
-        // lanternas traseiras acesas (vermelhas) e a placa, como o carro da referência
-        { const bb = new T.Box3().setFromObject(car), tz = bb.max.z + 0.02, ty = bb.min.y + (bb.max.y - bb.min.y) * 0.62, lv = new T.MeshBasicMaterial({ color: new T.Color(2.4, 0.08, 0.06), toneMapped: false });
-          const g = new T.Group(); carro.userData.lanternas = g; scene.add(g);
-          for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const b2 = new T.Mesh(new T.BoxGeometry(0.42, 0.045, 0.02), lv); b2.position.set(sx * 0.42, ty - i * 0.09, tz); g.add(b2); }
-          const pl = new T.Mesh(new T.PlaneGeometry(0.7, 0.15), new T.MeshBasicMaterial({ map: tex(512, 112, (c, w, h) => { c.fillStyle = "#e8eef4"; c.fillRect(0, 0, w, h); c.fillStyle = "#0a0f14"; c.font = "800 70px Archivo, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("RATEKE · 27", w / 2, h / 2 + 4); }), color: new T.Color(0.75, 0.75, 0.75) }));
-          pl.position.set(0, ty - 0.36, tz); g.add(pl); g.userData.y0 = 0.75; }
-        const l1 = new T.PointLight("#9ad8ff", 4, 11, 1.6); l1.position.set(0, 3.6, 7); scene.add(l1); const l2 = new T.PointLight("#b06cff", 1.4, 7, 1.8); l2.position.set(0, 0.4, 2); scene.add(l2); } }
+    { const l1 = new T.PointLight("#9ad8ff", 4, 11, 1.6); l1.position.set(0, 3.6, 7); scene.add(l1); }
 
     // o anel holográfico grande, sobre a praça, com o texto do futuro girando, e a coluna de luz no meio
     anel(0, 10.5, -36, 8.5, "#3dffb0", "  CIDADE DO FUTURO  ·  未来都市  ·  SETOR 27  ·  ", 1400);
@@ -611,22 +803,25 @@
     const livre = (x, z, w, d) => !lista.concat(bloqueios).some(([x2, z2, w2, d2]) => Math.abs(x - x2) < (w + w2) / 2 + 2 && Math.abs(z - z2) < (d + d2) / 2 + 2) && !(Math.abs(x) < w / 2 + 12 && z > -60 && z < 30);
     for (const lado of [-1, 1]) { let z = 30; while (z > -170) { const w = 12 + rnd() * 10, d = 12 + rnd() * 8; lista.push([lado * (22 + w / 2 + rnd() * 6), z - d / 2, w, d, -160, (z > -110 ? 38 : 18) + Math.pow(rnd(), 1.2) * 80]); z -= d + 2.5 + rnd() * 5; } }
     const nCanion = lista.length;
+    // a torre: o prédio à esquerda que passa por z = -2 (antes da entrada do beco), agora o mais alto da vizinhança
+    { const i = lista.findIndex(([x, z, w, d], k) => k < nCanion && x < 0 && z - d / 2 < -2 && z + d / 2 > -2 && d >= 12); if (i >= 0) { lista[i][5] = 112; definirTorre(lista[i], i); } }
+    corrimao(TORRE.e ? TORRE.ZE : null);
     for (let i = 0, t = 0; i < 60 && t < 600; t++) { const lado = t % 2 ? 1 : -1, x = lado * (55 + rnd() * 160), z = 30 - rnd() * 300, w = 14 + rnd() * 20, d = 14 + rnd() * 20; if (livre(x, z, w, d)) { lista.push([x, z, w, d, -160, 20 + rnd() * 140]); i++; } }
     for (let i = 0, t = 0; i < 16 && t < 300; t++) { const x = (rnd() - 0.5) * 90, z = -110 - rnd() * 140, w = 16 + rnd() * 16, d = 16 + rnd() * 16; if (livre(x, z, w, d)) { lista.push([x, z, w, d, -160, 40 + rnd() * 120]); i++; } }
-    torres(lista);
-    luzesDeAviso(lista.map(([x, z, w, d, b, a]) => V3(x + (rnd() - 0.5) * w * 0.5, a + 0.6, z + (rnd() - 0.5) * d * 0.5)));
+    torres(lista.filter((e) => e !== TORRE.e)); if (TORRE.e) pecasTorre();
+    luzesDeAviso(lista.map((e) => { const [x, z, w, d, b, a] = e, r1 = rnd(), r2 = rnd(); return e === TORRE.e ? V3(x - w / 2 + 1.2, a + 10.2, z - d / 2 + 1.2) : V3(x + (r1 - 0.5) * w * 0.5, a + 0.6, z + (r2 - 0.5) * d * 0.5); })); // na torre, no alto da antena
     // os prédios prontos (99.Miles): o skyline à noite atrás do cânion, e as torres asiáticas ao longe
     if (sky) { for (const [x, z, ry, s] of SKY) { const c = sky.clone(true); c.scale.setScalar(s); c.position.set(x, -100, z); c.rotation.y = ry; c.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.2; o.material.envMapIntensity = 0.3; } }); scene.add(c); } }
     if (asia) { asia.scale.setScalar(0.55); asia.position.set(0, -110, -380); asia.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2; o.material.envMapIntensity = 0.3; } }); scene.add(asia); }
 
     // as colunas de telões nas fachadas que dão para a passarela
     const faces = lista.slice(0, nCanion).filter(([x, z]) => z < 20 && z > -110).sort((a, b) => b[1] - a[1]);
-    faces.forEach(([x, z, w, d, b, a], k) => { if (k % 4 === 3 || (x < 0 && Math.abs(z + 18) < d / 2 + 4)) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.12);
+    faces.forEach(([x, z, w, d, b, a], k) => { if (k % 4 === 3 || (TORRE.e && x === TORRE.e[0] && z === TORRE.e[1])) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.12);
       const larg = Math.min(3.6 + rnd() * 1.4, d - 2), passo = larg * 1.5 + 0.7, y0 = -6 + (k % 4) * 3, n = Math.min(5 + (k % 3), Math.floor((a - 3 - y0) / passo));
       if (n >= 2) colunaDeTeloes(fx, y0, z + (rnd() - 0.5) * (d - larg - 1) * 0.5, n, lado > 0 ? -Math.PI / 2 : Math.PI / 2, larg); });
     // letreiros verticais em japonês (palavras de verdade) e os letreiros prontos de YD Visual
     const vs = [["未来", "#46e8ff"], ["夢", "#ff4f9a"], ["ゲーム", "#ffe14a"], ["ラテケ", "#3dffb0"], ["感謝", "#8a5cff"], ["学ぶ", "#46e8ff"]];
-    faces.filter(([x, z, w, d], k) => k % 4 === 3 && !(x < 0 && Math.abs(z + 18) < d / 2 + 4)).forEach(([x, z, w, d, b, a], k) => { if (k >= vs.length) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.3), [t, c] = vs[k]; const h = [...t].length * 2.6 + 0.8, alt = h * 2.4, y = Math.min(10 + (k % 3) * 6, a - 2 - alt / 2); if (y - alt / 2 < -20) return;
+    faces.filter(([x, z, w, d], k) => k % 4 === 3 && !(TORRE.e && x === TORRE.e[0] && z === TORRE.e[1])).forEach(([x, z, w, d, b, a], k) => { if (k >= vs.length) return; const lado = x > 0 ? 1 : -1, fx = x - lado * (w / 2 + 0.3), [t, c] = vs[k]; const h = [...t].length * 2.6 + 0.8, alt = h * 2.4, y = Math.min(10 + (k % 3) * 6, a - 2 - alt / 2); if (y - alt / 2 < -20) return;
       const m = vertical(t, c, h); m.scale.setScalar(2.4); por(m, fx, y, z - d * 0.3 + (lado > 0 ? 0 : 0), lado > 0 ? -Math.PI / 2 : Math.PI / 2); });
     const tJP = lista.find(([x, z, w, d, b, a]) => x < 0 && z < -45 && z > -110 && d > 14 && a > 30 && !faces.some((f, k) => f[0] === x && f[1] === z && k % 4 !== 3));
     if (placasJP && tJP) { const esc = Math.min(0.006, (tJP[3] - 2) / 3940); placasJP.scale.setScalar(esc); placasJP.position.set(tJP[0] + tJP[2] / 2 + 0.3, Math.min(22, tJP[5] - 4 - 500 * esc), tJP[1]); placasJP.rotation.y = Math.PI / 2; placasJP.traverse((o) => { if (o.isMesh) { o.material.emissiveIntensity = 2.5; } }); scene.add(placasJP); }
@@ -635,23 +830,17 @@
     nevoa(0, -30, -60, 400, 400, "#3a1d5e", 0.8, -Math.PI / 2); nevoa(0, -14, -40, 300, 300, "#6a2a78", 0.4, -Math.PI / 2);
     for (const [z, w, y, k] of [[-70, 120, 30, 0.35], [-120, 200, 40, 0.4], [-190, 320, 50, 0.45], [-280, 500, 60, 0.5]]) nevoa(0, y, z, w, y * 2.4, z < -150 ? "#7a2f6e" : "#4a2a7a", k);
     montarTransito(); montarTrem(); montarDrones(); montarHolofotes();
-    // carros voadores de verdade (o mesmo modelo do carro pousado) cruzando o cânion em faixas, com lanterna e farol
-    if (car) { const lv = new T.MeshBasicMaterial({ color: new T.Color(3.2, 0.5, 0.1), toneMapped: false }), fv = new T.MeshBasicMaterial({ color: new T.Color(2.6, 2.5, 2.2), toneMapped: false });
-      const FAIXAS = [[8, 10, 1], [-9, 17, -1], [15, 13, -1], [-15, 20, 1], [6, 24, -1], [-6, 28, 1], [20, 18, 1], [-20, 24, -1], [11, 32, 1], [-12, 36, -1], [3, 42, -1], [25, 30, 1]];
-      FAIXAS.forEach(([x, y, sent], i) => { const g = new T.Group(); const c2 = car.clone(true); c2.position.set(0, 0, 0); c2.rotation.set(0, sent > 0 ? 0 : Math.PI, 0); g.add(c2);
-        const bb = new T.Box3().setFromObject(c2), tz = sent > 0 ? bb.min.z - 0.02 : bb.max.z + 0.02, hz = sent > 0 ? bb.max.z + 0.02 : bb.min.z - 0.02, ty = bb.min.y + (bb.max.y - bb.min.y) * 0.55;
-        for (const sx of [-0.45, 0.45]) { const t = new T.Mesh(new T.BoxGeometry(0.42, 0.1, 0.04), lv); t.position.set(sx, ty, tz); g.add(t); const f = new T.Mesh(new T.BoxGeometry(0.3, 0.08, 0.04), fv); f.position.set(sx * 1.1, ty - 0.1, hz); g.add(f); }
-        scene.add(g); frota.push({ g, x, y, sent, v: 16 + (i % 5) * 4, fase: (i * 0.37) % 1 }); }); }
     // letreiros saindo das fachadas, pendurados no cânion e virados para quem vem pela passarela (como na referência)
     { const LS = [["INOVAÇÃO", "#ffb347", 0], ["未来", "#ff2fb4", 1], ["NEON 27", "#36e2ff", 0], ["夢", "#b04dff", 1], ["ARCADE", "#3dffb0", 0], ["電気", "#ff3b6b", 1], ["CYBER", "#ff2fb4", 0], ["ゲーム", "#36e2ff", 1], ["HOTEL", "#ffd24a", 0], ["ラーメン", "#ff7a1a", 1]];
       const lados = lista.slice(0, nCanion).filter(([x, z]) => z < -2 && z > -125).sort((a, b) => b[1] - a[1]);
-      let k = 0; const porLado = { "-1": 0, "1": 0 }; lados.forEach(([x, z, w, d], i) => { const ld = x > 0 ? 1 : -1; if (porLado[ld] >= 6 || (ld > 0 && i % 2)) return; porLado[ld]++; const lado = x > 0 ? 1 : -1, face = x - lado * w / 2; if (x < 0 && Math.abs(z + 18) < d / 2 + 5) return; // longe do OBRIGADO
+      let k = 0; const porLado = { "-1": 0, "1": 0 }; lados.forEach(([x, z, w, d], i) => { const ld = x > 0 ? 1 : -1; if (porLado[ld] >= 6 || (ld > 0 && i % 2)) return; porLado[ld]++; const lado = x > 0 ? 1 : -1, face = x - lado * w / 2; if (TORRE.e && x === TORRE.e[0] && z === TORRE.e[1]) return; // a fachada da torre fica livre para o elevador
         // à direita só verticais (o trem e as faixas de carros passam perto dessa fachada); à esquerda, horizontais grandes
         const vert = lado > 0 ? 1 : 0, op = LS.filter((e) => e[2] === vert); const [t, c] = op[k++ % op.length]; const m = vert ? vertical(t, c, [...t].length * 1.4 + 0.6) : placa([[t, 200, 800]], c, 8.4, 2.5, "8px", 1, 100);
         if (vert) m.scale.setScalar(1.9); const larg = vert ? 1.75 : 8.4, y = vert ? 9 + (k % 3) * 2 : 4.5 + (k % 4) * 1.6;
         por(m, face - lado * (larg / 2 + 0.35), y, z + (k % 2 ? 0.25 : -0.25) * d); fundoEscuro(m); m.userData.fundo.material.opacity = 0.75;
         const braco = new T.Mesh(new T.BoxGeometry(larg + 0.4, 0.08, 0.08), new T.MeshStandardMaterial({ color: "#20242c", metalness: 0.6, roughness: 0.5 })); braco.position.set(face - lado * (larg / 2 + 0.2), y + (vert ? m.geometry.parameters.height * 0.95 + 0.1 : 1.35), m.position.z); scene.add(braco); }); }
     // letreiros de néon no alto dos prédios do cânion, de frente para quem vem pela passarela
+    const palUsados = new Set(lista.slice(0, nCanion).filter(([x, z, w, d, b, a]) => z < -30 && z > -175 && a < 95).filter((_, i) => i % 2 === 0).slice(0, 9));
     { const PAL = [["未来", "#ff2fb4"], ["INOVAÇÃO", "#36e2ff"], ["夢", "#ff7a1a"], ["SETOR 27", "#b04dff"], ["ゲーム", "#3dffb0"], ["FUTURO", "#ff3b6b"], ["ラテケ", "#ffd24a"], ["2027", "#36e2ff"], ["電脳", "#ff2fb4"]];
       lista.slice(0, nCanion).filter(([x, z, w, d, b, a]) => z < -30 && z > -175 && a < 95).filter((_, i) => i % 2 === 0).slice(0, PAL.length).forEach(([x, z, w, d, b, a], i) => {
         const [t, c] = PAL[i], larg = Math.min(w * 0.9, 16), alt = larg * 0.28; const m = placa([[t, 190, 800]], c, larg, alt, "8px", 1, 90);
@@ -659,25 +848,8 @@
         const viga = new T.Mesh(new T.BoxGeometry(larg, 0.25, 0.25), new T.MeshStandardMaterial({ color: "#1a1d24", metalness: 0.6, roughness: 0.5 })); viga.position.set(x, a + 0.35, z + d / 2 - 0.5); scene.add(viga);
       }); }
 
-    // o futuro: três carros voadores passam pelo cânion, cada um puxando uma faixa holográfica (do texto futuro.md).
-    // Só existem quando se está no lugar "O futuro"
-    const f = PARADAS[0]; f.placas = []; f.voos = [];
-    const faixas = [[["2027", 330, 800], ["transição e preparação", 85, 500]], [["ESTADOS UNIDOS", 220, 800], ["universidade", 85, 500]], [["JOGOS", 330, 800], ["a carreira", 85, 500]]], coresF = ["#46e8ff", "#ff4f9a", "#ffe14a"];
-    faixas.forEach((ls, i) => { const g = new T.Group(); scene.add(g); g.visible = false;
-      if (car) { const c2 = car.clone(true); c2.position.set(0, 0, 0); c2.rotation.set(0, Math.PI, 0); g.add(c2); }
-      const pl = placa(ls, coresF[i], 4.4, 2.6); pl.position.set(0, -2.4, 3.2); g.add(pl); fundoEscuro(pl); g.add(pl.userData.fundo); pl.userData.fundo.position.set(0, -2.4, 3.19);
-      const mo = moldura(4.5, 2.7, coresF[i]); mo.position.set(0, -2.4, 3.18); g.add(mo); pl.userData.mo = mo;
-      for (const sx of [-1.7, 1.7]) { const cabo = new T.Mesh(new T.BoxGeometry(0.02, 1.4, 0.02), new T.MeshBasicMaterial({ color: coresF[i] })); cabo.position.set(sx, -0.6, 2.4); cabo.rotation.x = 0.5; g.add(cabo); }
-      f.placas.push(pl); f.voos.push({ g, x: [-2.2, 2.2, 0][i], y: [5.8, 6.4, 7.2][i], fase: i / 3 }); });
-    // os agradecimentos: um letreiro enorme na fachada à esquerda da passarela
-    const a = PARADAS[1];
-    const muro = lista.find(([x, z]) => x < 0 && z < -6 && z > -40) || [-24, -18, 16, 16];
-    const ax = muro[0] + muro[2] / 2 + 0.25;
-    const ax2 = Math.max(ax, -21); a.placas = [por(placa([["OBRIGADO", 900, 800], ["a quem veio junto", 220, 500]], "#ff4f9a", 18, 7.6, "16px", 1, 160), ax2, 9.5, -18, Math.PI / 2), por(placa([["família  ·  professores  ·  iniciação científica  ·  amigos  ·  ", 150, 600]], "#46e8ff", 18, 2, null, 1, 160), ax2, 4.6, -18, Math.PI / 2)];
-    a.placas.forEach(fundoEscuro);
-    a.placas[1].material.uniforms.uR.value = 0.045; // a faixa de baixo corre como um letreiro de rodapé
-    { const mo = moldura(18.4, 10.4, "#ff4f9a"); mo.position.set(ax2 - 0.02, 8.4, -18); mo.rotation.y = Math.PI / 2; scene.add(mo); a.placas[0].userData.mo = mo; }
     montarBeco();
+    if (TORRE.e) { montarTerraco(lista, palUsados); montarElevador(); montarQuarto(); montarShow(); }
     for (const P of PARADAS) P.placas = P.placas || [];
     // nada de cada lugar aparece antes de chegar nele: tudo começa apagado
     for (const P of PARADAS) for (const m of P.placas) { m.material.uniforms.uA.value = 0; if (m.userData.mo) m.userData.mo.userData.m.opacity = 0; if (m.userData.fundo) m.userData.fundo.material.opacity = 0; }
@@ -719,68 +891,59 @@
   /* ---------- a câmera: poucos passos pela rua e um olhar para cima; começa e termina devagar ---------- */
   const cam = { p: V3(0, 1.55, 2.3), yaw: 0, pitch: 1.0, fov: 66 };
   let modo = "chegada", aqui = -1, mov = null, mx = 0, my = 0;
-  const pose = (k) => { if (k === -2) return { p: MAPA.p.clone(), yaw: MAPA.yaw, pitch: MAPA.pitch, fov: camera.aspect < 0.8 ? MAPA.fov + 18 : MAPA.fov };
-    const P = PARADAS[k] || CHEGADA; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add((P.anda || V3(0, 0, 0)).clone().multiplyScalar(av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
+  const pose = (k) => { const P = PARADAS[k] || CHEGADA; const av = P.id === "creditos" && credT != null ? (credT < 0 ? 1 : cl((performance.now() - credT) / 1000 / DUR_C)) : 0; return { p: P.p.clone().add((P.anda || V3(0, 0, 0)).clone().multiplyScalar(av)), yaw: P.yaw, pitch: P.pitch, fov: camera.aspect < 0.8 ? P.fov + 16 : P.fov }; };
   const aplicar = () => { camera.position.copy(cam.p); camera.rotation.set(cam.pitch, cam.yaw, 0); if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } };
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
-  let chegouEm = 0;
-  function ir(k, dur) { if (!(PARADAS[k] || k === -2 || k === -1) || mov || (modo !== "parada" && modo !== "mapa") || (k === aqui && modo === "parada")) return; fecharTexto(); if (PARADAS[aqui] && PARADAS[aqui].id === "creditos" && k !== aqui) pararCreditos();
-    const de = { p: cam.p.clone(), yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov }, para = pose(k), d = de.p.distanceTo(para.p);
-    mov = { de, para, t: null, dur: dur || Math.min(3.4, 1.0 + d * (d > 60 ? 0.016 : 0.07) + Math.abs(para.pitch - de.pitch) * 0.45),
-      fim: () => { aqui = k; modo = k === -2 ? "mapa" : "parada"; chegouEm = clock.getElapsedTime(); chegouMs = performance.now(); ui(); if (PARADAS[k] && PARADAS[k].id === "creditos") comecarCreditos(); } };
-    modo = "andando"; ui(); }
-  // ir a um lugar "pelo mapa" (o índice, o mapa e o celular): sobe ao mapa e desce no lugar, como no Ato 1
-  let pendente = null, chegouMs = 0; // um pedido feito durante um voo espera a câmera parar (o mouse nunca "falha")
-  function pelo(k) { if (mov || (modo !== "parada" && modo !== "mapa")) { pendente = () => pelo(k); return; } if (k === aqui && modo === "parada") return; if (modo === "mapa") return ir(k); if (modo !== "parada") return; abrirMapa(() => setTimeout(() => ir(k), 350)); }
-  function abrirMapa(depois) { if (mov || modo !== "parada") return; ir(-2, 2.2); const f = mov.fim; mov.fim = () => { f(); aqui = -2; if (depois) depois(); }; }
-  function fecharMapa() { if (modo !== "mapa" || mov) return; const k = ultimo; ir(k >= 0 ? k : -1); }
-  let ultimo = -1;
-  N3.ir = ir; N3.mapa = () => { if (mov || (modo !== "parada" && modo !== "mapa")) { pendente = () => N3.mapa(); return; } return modo === "mapa" ? fecharMapa() : abrirMapa(); };
+  let chegouEm = 0, pendente = null, chegouMs = 0; // um pedido feito durante uma viagem espera a câmera parar (o mouse nunca "falha")
+  function chegar(k) { aqui = k; modo = "parada"; chegouEm = clock.getElapsedTime(); chegouMs = performance.now(); cabY = nivel(k); const P = PARADAS[k];
+    if (P) cam.yaw = giro(cam.yaw, P.yaw); ui(); if (P && P.id === "creditos") comecarCreditos(); if (P && P.id === "agradecimentos") showT0 = clock.getElapsedTime(); }
+  // voltar ou pular lugares: a tela escurece um instante e a câmera já está lá
+  const veuC = document.getElementById("corte");
+  function corte(k) { fecharTexto(); if (PARADAS[aqui] && PARADAS[aqui].id === "creditos") pararCreditos(); modo = "andando"; ui(); if (veuC) veuC.classList.add("on");
+    setTimeout(() => { const p = pose(k); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; chegar(k); aplicar(); if (veuC) setTimeout(() => veuC.classList.remove("on"), 80); }, 420); }
+  function pelo(k) { if (mov || modo !== "parada") { pendente = () => pelo(k); return; } if (k === aqui || !PARADAS[k]) return; fecharTexto(); if (k === aqui + 1 && TORRE.e) viagem(k); else corte(k); }
   function tick(t, dt) {
-    if (mov) { if (mov.t == null) mov.t = t; const u = cl((t - mov.t) / mov.dur), e = 0.5 - 0.5 * Math.cos(Math.PI * u);
-      cam.p.copy(mov.de.p).lerp(mov.para.p, e); cam.p.y += Math.sin(e * Math.PI) * 0.03; cam.yaw = mov.de.yaw + (mov.para.yaw - mov.de.yaw) * e; cam.pitch = mov.de.pitch + (mov.para.pitch - mov.de.pitch) * e; cam.fov = mov.de.fov + (mov.para.fov - mov.de.fov) * e;
-      if (u >= 1) { const f = mov.fim; mov = null; f(); } }
-    else if (modo === "parada" || modo === "mapa") { const p = pose(modo === "mapa" ? -2 : aqui), k = 1 - Math.exp(-dt * 2.5); if (modo === "parada") ultimo = aqui;
+    if (mov) { if (mov.t == null) mov.t = t; const s = t - mov.t, K = mov.K; let i = 0; while (i < K.length - 2 && s > K[i + 1].t) i++;
+      const a = K[i], b = K[i + 1], u = cl((s - a.t) / Math.max(1e-3, b.t - a.t)), e = u * u * (3 - 2 * u);
+      cam.p.lerpVectors(a.p, b.p, e); cam.yaw = a.yaw + (b.yaw - a.yaw) * e; cam.pitch = a.pitch + (b.pitch - a.pitch) * e; cam.fov = a.fov + (b.fov - a.fov) * e;
+      for (const c of mov.C) if (s >= c.t0) { const v = cl((s - c.t0) / (c.t1 - c.t0)); cabY = c.y0 + (c.y1 - c.y0) * v * v * (3 - 2 * v); }
+      if (a.cab && b.cab) cam.p.y = cabY + 1.65; else if (a.p.distanceTo(b.p) > 0.5) cam.p.y += Math.sin(s * 8.5) * 0.012; // um passo de leve
+      if (s >= mov.dur) { const f = mov.fim; mov = null; f(); } }
+    else if (modo === "parada") { const p = pose(aqui), k = 1 - Math.exp(-dt * 2.5);
       if (PARADAS[aqui] && PARADAS[aqui].id === "creditos" && credT != null && credT >= 0) { p.p.y += Math.sin(t * 4.2) * 0.025; p.p.x += Math.sin(t * 2.1) * 0.03; }
       cam.p.lerp(p.p, k); cam.yaw += (p.yaw - mx * 0.07 + Math.sin(t * 0.13) * 0.01 - cam.yaw) * k; cam.pitch += (p.pitch - my * 0.05 + Math.sin(t * 0.17) * 0.005 - cam.pitch) * k; cam.fov += (p.fov - cam.fov) * k; }
     aplicar(); U.uT.value = t;
     { const alto = cl((camera.position.y - 30) / 120); scene.fog.density = 0.0058 * (1 - alto * 0.72); }
-    // os carros do futuro: passam por cima da câmera e seguem cânion adentro, um a cada 6 s
-    for (const v of PARADAS[0].voos || []) { const vis = PARADAS[0].placas[0].material.uniforms.uA.value > 0.02; v.g.visible = vis; if (!vis) continue;
-      // vêm de trás da câmera, descem, passam devagar na frente (mais devagar no meio, para dar tempo de ler) e somem na neblina
-      const sg = ((t / 18 + v.fase) % 1) * 2 - 1, f = 0.22 * sg + 0.78 * sg * sg * sg, z = -42 - f * (f < 0 ? 64 : 164); v.g.position.set(v.x, v.y + Math.max(0, (z + 30) * 0.14), z); v.g.rotation.z = Math.sin(t * 0.8 + v.fase * 9) * 0.04; }
-    if (pendente && !mov && (modo === "parada" || modo === "mapa") && performance.now() - chegouMs > 600) { const f = pendente; pendente = null; f(); }
+    if (pendente && !mov && modo === "parada" && performance.now() - chegouMs > 600) { const f = pendente; pendente = null; f(); }
     if (trem) { trem.position.z = 60 - ((t * 16) % 300); }
-    for (const f of frota) { const L = 340, u = ((t * f.v / L + f.fase) % 1), z = f.sent > 0 ? -280 + u * L : 60 - u * L; f.g.position.set(f.x + Math.sin(t * 0.4 + f.fase * 9) * 0.8, f.y + Math.sin(t * 0.9 + f.fase * 5) * 0.3, z); f.g.rotation.z = Math.sin(t * 0.7 + f.fase * 7) * 0.06; }
     for (const k of koi) { const a2 = t * 0.45 + k.f, rx = 1.2, rz = 2.2, x = BECO.x + Math.cos(a2) * rx, z = k.z0 + Math.sin(a2) * rz, y = BECO.y + 2.9 + Math.sin(t * 0.8 + k.f * 2) * 0.45;
       k.piv.position.set(x, y, z); k.piv.rotation.y = Math.atan2(Math.cos(a2) * rz, Math.sin(a2) * rx); /* a cabeça vai na frente */ k.piv.rotation.z = Math.cos(t * 0.8 + k.f * 2) * 0.15; }
     if (drone) { const u = (t / 26) % 1; drone.g.position.set(BECO.x + Math.sin(t * 0.3) * 0.3, BECO.y + 12.5 + Math.sin(t * 1.7) * 0.15, -12 - u * 90); drone.g.rotation.y = Math.sin(t * 0.4) * 0.3; drone.cone.rotation.x = 0.25 * Math.sin(t * 0.8); drone.luz.visible = (t * 2) % 1 < 0.5; }
     if (porta) { const P = PARADAS[aqui]; const uc = credT == null ? 0 : credT < 0 ? 1 : (performance.now() - credT) / 1000 / DUR_C; porta.alvo = P && P.id === "creditos" && modo === "parada" && uc > 0.8 ? 1 : 0; porta.k += (porta.alvo - porta.k) * Math.min(1, dt * 1.4);
       for (const f of porta.folhas) f.f.position.x = f.x0 + f.sx * porta.k * 1.15; }
     for (const h of holofotes) { h.c.rotation.set(0.35 * Math.sin(t * 0.21 + h.f), 0, 0.4 * Math.cos(t * 0.17 + h.f)); }
-    marcasMapa();
+    // a torre: o elevador, as portas (da cabine e do quarto), a chuva que não entra e o show de drones
+    if (cabine) { cabine.position.y = cabY; const ab = Math.abs(cabY) < 0.05 || Math.abs(cabY - BECO.y) < 0.05 ? 1 : 0, aq = Math.abs(cabY - TORRE.RY) < 0.05 ? 1 : 0;
+      cabPortas += (ab - cabPortas) * Math.min(1, dt * 3); quartoPorta += (aq - quartoPorta) * Math.min(1, dt * 3);
+      for (const q of portasCab) q.m.position.z = q.s * (0.25 + cabPortas * 0.46); for (const q of portasQ) q.m.position.z = q.z0 + q.s * quartoPorta * (q.s < 0 ? 0.75 : 0.6);
+      const um = chuva.userData.m.uniforms; um.uB0.value.set(TORRE.XF + 0.1, cabY, TORRE.ZE - 0.95); um.uB1.value.set(TORRE.XF + 1.85, cabY + 2.75, TORRE.ZE + 0.95);
+      um.uA0.value.set(TORRE.XF - 6.2, TORRE.RY - 0.2, TORRE.Rz0); um.uA1.value.set(TORRE.XF + 0.05, TORRE.RY + 3.3, TORRE.Rz1); }
+    if (showDr) { const vis = aqui === 1 && showT0 != null; showDr.visible = vis; if (vis) showDr.material.uniforms.uS.value = cl((t - showT0 - 0.6) / 5.5); }
     for (const a of aneis) { a.g.rotation.y += a.v * dt; if (a.g.userData.faixa) a.g.userData.faixa.rotation.y -= a.v * 2.2 * dt; }
-    if (carro) { const dy = Math.sin(t * 1.3) * 0.06; carro.position.y = 0.75 + dy; carro.rotation.z = Math.sin(t * 0.9) * 0.012; if (carro.userData.lanternas) carro.userData.lanternas.position.y = dy; }
     chuva.userData.m.uniforms.uC.value.copy(camera.position);
-    const pisca = t - chegouEm < 1.6 ? (Math.random() < 0.55 ? 1 : 0.08) : 1; // o letreiro acende piscando, como néon velho
-    for (const [k, P] of PARADAS.entries()) for (const m of P.placas || []) { const alvo = aqui === k && modo === "parada" ? (P.id === "agradecimentos" ? pisca : 1) : 0; const un = m.material.uniforms.uA; un.value = P.id === "agradecimentos" && alvo > 0 && t - chegouEm < 1.6 ? alvo : un.value + (alvo - un.value) * Math.min(1, dt * 2.2); if (m.userData.mo) m.userData.mo.userData.m.opacity = cl(un.value); if (m.userData.fundo) m.userData.fundo.material.opacity = 0.62 * cl(un.value * 1.4); }
+    // os letreiros do futuro acendem um por um (piscando, como néon velho), no ritmo da fala; os outros acendem ao chegar
+    const ACENDE = [1.0, 4.0, 7.5, 11.0, 16.5];
+    for (const [k, P] of PARADAS.entries()) for (const [j, m] of (P.placas || []).entries()) { const un = m.material.uniforms.uA; let alvo = aqui === k && modo === "parada" ? 1 : 0;
+      if (P.id === "futuro" && alvo) { const dj = t - chegouEm - ACENDE[j % ACENDE.length]; if (dj < 0) alvo = 0; else if (dj < 0.9) { un.value = Math.random() < 0.55 ? 1 : 0.08; alvo = -1; } }
+      if (alvo >= 0) un.value += (alvo - un.value) * Math.min(1, dt * 2.2);
+      if (m.userData.mo) m.userData.mo.userData.m.opacity = cl(un.value); if (m.userData.fundo) m.userData.fundo.material.opacity = 0.62 * cl(un.value * 1.4); }
   }
 
   /* ---------- o índice, o botão de ler e a coluna de texto ---------- */
   const indice = document.getElementById("indice"), lerBtn = document.getElementById("ler"), texto = document.getElementById("texto");
   indice.innerHTML = `<span class="tit">O futuro</span><ol>${PARADAS.map((p, k) => `<li><button type="button" data-k="${k}" style="--cor:${p.cor}"><i>${String(k + 1).padStart(2, "0")}</i>${esc(p.nome)}</button></li>`).join("")}</ol>`;
   indice.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => pelo(+el.dataset.k)));
-  /* ---------- o mapa: a câmera sobe acima do cânion e mostra a cidade; um selo de néon em cada lugar ---------- */
-  const mapaBtn = document.getElementById("mapa"), marcas = document.getElementById("marcas");
-  marcas.innerHTML = PARADAS.map((P, k) => `<button type="button" class="selo" data-k="${k}" style="--cor:${P.cor}"><i>${esc(P.kj)}</i><span>${esc(P.nome)}</span></button>`).join("");
-  marcas.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); pelo(+el.dataset.k); }));
-  mapaBtn.addEventListener("click", (e) => { e.stopPropagation(); N3.mapa(); });
-  const pm = new T.Vector3();
-  function marcasMapa() { const ver = modo === "mapa" && !mov; document.body.classList.toggle("no-mapa", modo === "mapa" || (mov && mov.para.p.y > 100));
-    marcas.querySelectorAll("[data-k]").forEach((el) => { const P = PARADAS[+el.dataset.k]; pm.copy(P.marca).project(camera);
-      el.style.transform = `translate(${((pm.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pm.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`; el.classList.toggle("on", ver && pm.z < 1); }); }
   function ui() { indice.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", +el.dataset.k === aqui));
-    mapaBtn.querySelector("span").textContent = modo === "mapa" ? "Voltar" : "Mapa";
     const P = PARADAS[aqui]; lerBtn.classList.toggle("on", !!P && !!P.texto && modo === "parada" && !aberto);
     document.body.classList.toggle("chegando", modo === "chegada"); document.body.classList.toggle("creditos", !!P && P.id === "creditos" && modo === "parada"); }
   let aberto = null;
@@ -793,8 +956,7 @@
   lerBtn.addEventListener("click", abrirTexto);
   addEventListener("keydown", (e) => { if (e.key === "Escape") { if (aberto) fecharTexto(); return; }
     if (aberto) return; const n = PARADAS.length;
-    if (e.key === "m" || e.key === "M") { N3.mapa(); return; }
-    if (modo !== "parada" && modo !== "mapa") return; const base = modo === "mapa" ? ultimo : aqui;
+    if (modo !== "parada") return; const base = aqui;
     if (e.key === "Enter" && PARADAS[aqui] && PARADAS[aqui].texto && modo === "parada") { e.preventDefault(); abrirTexto(); }
     else if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) pelo(Math.min(n - 1, base + 1)); else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) && base > 0) pelo(base - 1); });
   const rc = new T.Raycaster(), pt = new T.Vector2(); let down = null;
@@ -809,7 +971,7 @@
     { t: "Equipe do AcousticBuild", itens: [["", "Maria Eduarda Tessari", "Julia Veríssimo", "Sara Rotenski Pereira"]] },
     { t: "Iniciação Científica em Matemática", itens: [["", "Ana Maria Clara Alves Bittencourt", "Naiara Alicia Broering Rech Farrell", "Lucas Ferrari", "Maria Eduarda dos Santos Bernardo", "Larissa Miranda Medeiros", "Vitor Cunha de Souza"]] },
     { t: "Amigos", itens: [["", "Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Moana Astromecas Santiago", "Luana Lupi Vergara", "Ana Clara de Melo Dalma"]] },
-    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)", "experimentos: JaysonStauffer, KimTsyhanovskyi, topfrank2013, glowbox3d, Smoggybeard, eugen_vahrushin, TiSzma, SfDragonDojo, maxdragon, Proframe_Studios, ChubbyPanda (CC BY)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "“Cyber Vehicle”, de Alt (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
+    { t: "Modelos, texturas e imagens", itens: [["Ato 1, o Japão", "Poly Haven (CC0)"], ["Ato 2, a feira", "“Warehouse”, de Nicholas-3D (CC BY)", "estandes de fasih.lisan (CC BY)", "logos SESI e SENAI: Wikimedia Commons (CC BY-SA)", "experimentos: JaysonStauffer, KimTsyhanovskyi, topfrank2013, glowbox3d, Smoggybeard, eugen_vahrushin, TiSzma, SfDragonDojo, maxdragon, Proframe_Studios, ChubbyPanda (CC BY)"], ["Ato 3, a cidade", "prédios de 99.Miles (CC BY)", "letreiros de YD Visual (CC BY)", "inspirado no Cyber City Orion, de Adrian Red"], ["", "Modelos da Sketchfab, sob licença Creative Commons Atribuição 4.0"]] },
   ];
   const cred = document.getElementById("cred");
   cred.innerHTML = `<div class="faixa"></div><div class="rolo"><div class="abre"></div>${BLOCOS.map((b) => `<section><h3>${esc(b.t)}</h3>${b.itens.map(([papel, ...nomes]) => `<div class="it">${papel ? `<small>${esc(papel)}</small>` : ""}${nomes.map((n) => `<span${n.length > 40 ? ' class="mini"' : ""}>${esc(n)}</span>`).join("")}</div>`).join("")}</section>`).join("")}<div style="height:40vh"></div></div>
@@ -824,16 +986,15 @@
   function rolarCreditos() { if (credT == null || credT < 0) return; const u = (performance.now() - credT) / 1000 / DUR_C; rolo.style.transform = `translate(-50%, ${(-u * (rolo.offsetHeight - innerHeight * 0.3)).toFixed(1)}px)`; if (u >= 1) acabarCreditos(); }
 
   /* ---------- o controle pelo celular ---------- */
-  // as ações têm tipo: "seguir" (o próximo lugar, um só), "abrir" (o texto daqui), "extra" (mapa, pular os créditos)
+  // as ações têm tipo: "seguir" (o próximo lugar, um só), "abrir" (o texto daqui), "extra" (pular os créditos)
   function estado() { const P = PARADAS[aqui], ac = [];
     if (modo === "parada" && PARADAS[aqui + 1]) ac.push({ id: "ir:" + (aqui + 1), t: "Seguir: " + PARADAS[aqui + 1].nome, sub: "próximo lugar", tipo: "seguir" });
     if (P && P.texto && !aberto) ac.push({ id: "ler", t: "Ler o texto", sub: P.nome, tipo: "abrir" });
     if (P && P.id === "creditos" && credT != null && credT >= 0) ac.push({ id: "pular", t: "Pular para o fim", sub: "créditos", tipo: "extra" });
-    ac.push({ id: "mapa", t: modo === "mapa" ? "Fechar o mapa" : "Mapa", tipo: "extra" });
-    return { place: aqui, id: P ? P.id : modo === "mapa" ? "mapa" : "neon", title: P ? P.nome : modo === "mapa" ? "O mapa" : "A cidade do futuro", sub: aqui >= 0 ? (aqui + 1) + " de " + PARADAS.length : "", g: "Ato 3 · o futuro", back: modo === "mapa" || aqui > 0, panel: !!aberto,
-      music: !!(musica && !musica.paused), acoes: modo === "parada" || modo === "mapa" ? ac : [] }; }
-  function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "mapa") N3.mapa(); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
-  N3.cena = () => scene; N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // os três primeiros são para os testes
+    return { place: aqui, id: P ? P.id : "neon", title: P ? P.nome : "A cidade do futuro", sub: aqui >= 0 ? (aqui + 1) + " de " + PARADAS.length : "", g: "Ato 3 · o futuro", back: aqui > 0, panel: !!aberto,
+      music: !!(musica && !musica.paused), acoes: modo === "parada" ? ac : [] }; }
+  function fazer(id) { if (querSom) somOn(); const [k, a] = id.split(":"); if (k === "ir") pelo(+a); else if (k === "ler") abrirTexto(); else if (k === "pular") acabarCreditos(); }
+  N3.cena = () => scene; N3.torre = TORRE; N3.pelo = (k) => pelo(k); N3.dbg = () => ({ z: cam.p.z, credT, agora: performance.now(), modo, aqui }); N3.credito = (u) => { if (credT != null && credT >= 0) credT = performance.now() - u * DUR_C * 1000; }; // os três primeiros são para os testes
   N3.fazer = fazer; N3.estado = estado; N3.abrirTexto = abrirTexto;
 
   /* ---------- a chegada: o Pavilhão termina com o desenho da cidade aceso em néon (/comum/risco.js); a página abre nesse
@@ -870,13 +1031,13 @@
     pronto = true; window.neonPronto = true; last = clock.getElapsedTime();
     const k0 = Q.has("parada") ? cl(+Q.get("parada") || 0, 0, PARADAS.length - 1) : -1;
     // o desenho some devagar e a cidade, viva, fica no lugar
-    { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; aplicar(); ui(); if (PARADAS[k0] && PARADAS[k0].id === "creditos") comecarCreditos(); }
+    { const p = pose(k0); cam.p.copy(p.p); cam.yaw = p.yaw; cam.pitch = p.pitch; cam.fov = p.fov; aqui = k0; modo = "parada"; cabY = nivel(k0); chegouEm = clock.getElapsedTime(); if (PARADAS[k0] && PARADAS[k0].id === "agradecimentos") showT0 = chegouEm; aplicar(); ui(); if (PARADAS[k0] && PARADAS[k0].id === "creditos") comecarCreditos(); }
     requestAnimationFrame(() => requestAnimationFrame(() => entrada && entrada.classList.add("fim")));
     if (window.Ponte) Ponte.iniciar({ estado, fazer, fechar: fecharTexto, rolar: (dy) => { const c = texto.querySelector(".corpo"); if (c) c.scrollBy(0, dy); },
       lugares: () => PARADAS.map((P, k) => ({ i: k, id: "ir:" + k, t: P.nome, g: "Ato 3 · o futuro", sub: P.kj })),
-      irLugar: (i) => pelo(i), voltar: () => { if (aberto) fecharTexto(); else if (modo === "mapa") N3.mapa(); else if (aqui > 0) pelo(aqui - 1); },
-      musica: () => somBtn.click(), mapa: () => N3.mapa(), creditos: () => pelo(PARADAS.findIndex((P) => P.id === "creditos")),
-      inicio: () => { location.href = "/"; }, ocupado: () => !!mov || (modo !== "parada" && modo !== "mapa") });
+      irLugar: (i) => pelo(i), voltar: () => { if (aberto) fecharTexto(); else if (aqui > 0) pelo(aqui - 1); },
+      musica: () => somBtn.click(), creditos: () => pelo(PARADAS.findIndex((P) => P.id === "creditos")),
+      inicio: () => { location.href = "/"; }, ocupado: () => !!mov || modo !== "parada" });
   })();
   // resolução automática: se a média de dois segundos passar de 30 ms por quadro, desenha com menos pixels
   let soma = 0, nq = 0, ajustes = 0;

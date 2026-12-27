@@ -97,6 +97,15 @@ Não inventar nada: o que não veio dele fica em branco.
   néon por lugar), o **controle pelo celular** com "Abrir o mapa" e os lugares, e **mais coisas se mexendo**: os textos do
   futuro passam como faixas puxadas por carros voadores (desaceleram na frente da câmera para dar tempo de ler), um trem
   suspenso, drones, holofotes varrendo o céu, o OBRIGADO acendendo como néon velho e a faixa de nomes correndo.
+- Refeito em dezembro, pelo pedido do Fernando: **sem o carro e sem o mapa**. Tudo acontece numa **torre** (o segundo
+  prédio à esquerda do cânion, mais alto que os vizinhos), com um **elevador de vidro** na fachada, ligado à passarela
+  por uma ponte. **O futuro** é o terraço no alto da torre, com a cidade lá embaixo; cinco letreiros holográficos
+  (2027 · Estados Unidos · Inovação · Tecnologia · Jogos) acendem um por um, no ritmo da fala. **Os agradecimentos**
+  são um quarto aconchegante no meio da torre: o elevador desce, a porta abre, a câmera entra, olha o quarto
+  (escrivaninha, pôsteres, estante, cama, luminária de papel, luzinhas) e vai até a janela, onde um **show de drones**
+  sobe da cidade e escreve OBRIGADO no céu. Para os **créditos**, o elevador desce até uma calçada lá embaixo, que leva
+  à entrada do beco. Voltar ou pular lugares é um corte rápido (a tela escurece um instante). O letreiro OBRIGADO da
+  fachada, os carros voadores do futuro e o carro pousado saíram (o modelo "Cyber Vehicle" foi apagado).
 - 30/11, mais tarde: o **beco da cidade velha** (casas de muitas janelas, riacho de esgoto, lanternas, letreiros, vapor)
   e a **casa do fim**. Os **créditos acontecem no beco**: os nomes sobem enquanto a câmera anda devagar da entrada até
   a casa; a porta de papel corre e a câmera entra na sala acesa, onde aparece o fim.

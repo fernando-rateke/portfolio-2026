@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
         // os atos 2 e 3 do portfólio (docs/plano-tres-atos.md)
         { source: "/pavilhao", destination: "/pavilhao/index.html" },
         { source: "/neon", destination: "/neon/index.html" },
+        // a versão rápida do portfólio, sem 3D, para recrutadores e universidades
+        { source: "/resumo", destination: "/resumo/index.html" },
         // o portfólio de Tokyo Ghoul (o 20º distrito), separado e do jeito que era
         { source: "/tg", destination: "/tg/index.html" },
         // moderação das emas: página estática; a senha é conferida nas rotas /api/admin

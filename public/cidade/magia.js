@@ -36,7 +36,7 @@
 
     /* 4. pétalas de cerejeira caindo no pátio do santuário e na beira do lago */
     {
-      const N = 260, geo = new T.PlaneGeometry(0.05, 0.035); const m = new T.MeshStandardMaterial({ color: "#f8c8d4", emissive: new T.Color("#ff9ab8"), emissiveIntensity: 0.12, side: T.DoubleSide, roughness: 0.8 });
+      const N = 260, geo = new T.PlaneGeometry(0.05, 0.035); const m = new T.MeshStandardMaterial({ color: "#e2d4d6", emissive: new T.Color("#c8b0b6"), emissiveIntensity: 0.06, side: T.DoubleSide, roughness: 0.8 });
       // cada pétala anda sozinha na placa de vídeo (anim.js): cai 9 m girando e volta ao alto, em ciclo
       const P = []; const zonas = [[0, null, (L.Z_ESC0 + L.Z_ESC1) / 2, 6, 21], [0, null, (L.Z_ESC0 + L.Z_ESC1) / 2, 6, 21]]; // só a escadaria das cerejeiras (o resto saiu)
       for (let i = 0; i < N; i++) { const zz = zonas[i % zonas.length]; const z = zz[2] + (rnd() - 0.5) * zz[4] * 2; P.push({ c: zz, gy: zz[1] == null ? M.yEsc(z) : zz[1], x: zz[0] + (rnd() - 0.5) * zz[3] * 2, z, y0: rnd(), ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.35 }); }

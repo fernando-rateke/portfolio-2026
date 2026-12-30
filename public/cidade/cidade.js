@@ -1,4 +1,4 @@
-/* A cidade: uma rua estreita de bairro japonês ao entardecer. Tudo o que é objeto vem de modelos prontos
+/* A cidade: uma rua estreita de uma cidade japonesa do interior, num dia nublado e chuvoso. Tudo o que é objeto vem de modelos prontos
    (Poly Haven, CC0); o código só monta a rua, a luz, o céu e os detalhes de papel e luz. */
 (() => {
   const T = window.THREE;
@@ -25,14 +25,14 @@
 
   const M0 = (window.MUNDO = window.MUNDO || {}); M0.ceu = M0.ceu || {}; const M = M0;
   /* ---------------- céu e luz ---------------- */
-  texL.load("/cidade/tex/sky.jpg", (t) => {
+  texL.load("/cidade/tex/ceu-nublado.jpg", (t) => { // um céu encoberto e pesado (Poly Haven, "overcast soil", CC0)
     t.mapping = T.EquirectangularReflectionMapping; t.encoding = T.sRGBEncoding;
     const pm = new T.PMREMGenerator(renderer); M.ceu.entardecer = { fundo: t, env: pm.fromEquirectangular(t).texture }; if (!M.tema || M.tema === "entardecer") { scene.background = t; scene.environment = M.ceu.entardecer.env; }
   });
-  scene.fog = new T.FogExp2("#b98a7a", 0.0068); M0.fogDens = 0.0068; // a densidade do tema; o passeio afina a névoa lá no céu
-  const sun = new T.DirectionalLight("#ff9a58", 2.4); sun.position.set(-26, 11, -72); sun.castShadow = true;
+  scene.fog = new T.FogExp2("#7f8780", 0.024); M0.fogDens = 0.024; // a densidade do tema; o passeio afina a névoa lá no céu
+  const sun = new T.DirectionalLight("#cdd5d2", 0.45); sun.position.set(-26, 11, -72); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 95 }); sun.shadow.bias = -0.0004; scene.add(sun);
-  const hemi = new T.HemisphereLight("#8f86b8", "#4a3028", 0.42); scene.add(hemi);
+  const hemi = new T.HemisphereLight("#9aa49f", "#2c302a", 0.62); scene.add(hemi);
 
   /* ---------------- materiais com textura de verdade ---------------- */
   const texCache = new Map();
@@ -44,7 +44,7 @@
 
   /* ---------------- a rua ---------------- */
   const LEN = 96, RW = 5.2, SW = 1.6, ZC = -16; // comprimento, largura da pista, calçada, centro da rua em z
-  const road = new T.Mesh(new T.PlaneGeometry(RW, LEN), pbr("asphalt_02", [RW / 4, LEN / 4])); road.rotation.x = -Math.PI / 2; road.position.z = ZC; road.receiveShadow = true; scene.add(road);
+  const road = new T.Mesh(new T.PlaneGeometry(RW, LEN), pbr("asphalt_02", [RW / 4, LEN / 4], { color: new T.Color("#9a9c98"), roughness: 0.42, envMapIntensity: 1.6 })); road.rotation.x = -Math.PI / 2; road.position.z = ZC; road.receiveShadow = true; scene.add(road);
   for (const sd of [-1, 1]) {
     const walk = new T.Mesh(new T.BoxGeometry(SW, 0.12, LEN), pbr("brick_pavement_02", [SW / 2, LEN / 2])); walk.position.set(sd * (RW / 2 + SW / 2), 0.06, ZC); walk.receiveShadow = true; scene.add(walk);
     const curb = new T.Mesh(new T.BoxGeometry(0.14, 0.14, LEN), pbr("concrete", [0.2, LEN / 2])); curb.position.set(sd * (RW / 2 + 0.07), 0.07, ZC); curb.receiveShadow = true; scene.add(curb);
@@ -137,7 +137,7 @@
   }
   // as laterais e o fundo do prédio: concreto de verdade, um tom abaixo da fachada
   const bodyMats = new Map();
-  const bodyMat = (tint) => { const k = tint.getHexString(); if (!bodyMats.has(k)) bodyMats.set(k, pbr("concrete", [3, 3], { color: tint.clone().multiplyScalar(0.62), metalness: 0 })); return bodyMats.get(k); };
+  const bodyMat = (tint) => { const k = tint.getHexString(); if (!bodyMats.has(k)) bodyMats.set(k, pbr("concrete", [3, 3], { color: tint.clone().multiplyScalar(0.44), metalness: 0 })); return bodyMats.get(k); };
   // varanda: laje fina, guarda-corpo de barras de alumínio e, às vezes, o ar-condicionado e roupa no varal
   const railTex = canvasTex(256, 128, (c, W, Hh) => { c.clearRect(0, 0, W, Hh); c.fillStyle = "#fff"; c.fillRect(0, 0, W, 10); c.fillRect(0, Hh - 8, W, 8); for (let x = 4; x < W; x += 12) c.fillRect(x, 0, 4, Hh); });
   railTex.wrapS = T.RepeatWrapping; railTex.repeat.set(3, 1);

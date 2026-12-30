@@ -10,6 +10,12 @@
 <style>
   html, body { margin: 0; height: 100%; background: #1a1418; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  /* o clima: a cidade com as cores lavadas de um dia de chuva (menos saturação, um pouco mais de contraste), os cantos
+     escurecidos e um grão de filme bem leve por cima. Só filtro de cor e uma camada fixa: quase não custa nada. */
+  #c { filter: saturate(.55) contrast(1.12) brightness(.95); }
+  #clima { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,14,12,.42) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
   /* a abertura: o ensō pintado no papel (abertura.js) e, quando a cidade fica pronta, a escolha de entrar com música */
   #abertura { position: fixed; inset: 0; z-index: 40; background: #ece2cd; }
   #abertura canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -28,6 +34,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="clima" aria-hidden="true"></div>
 <div id="abertura" role="dialog" aria-label="Abertura do portfólio"><canvas aria-hidden="true"></canvas>
   <div class="escolha"><h1>Fernando Rateke Neto</h1><p class="cargo" data-en="Systems Development Technician · software developer and web designer">Técnico em Desenvolvimento de Sistemas · desenvolvedor de software e web designer</p><div class="bts"><button type="button" data-som="1" data-en="Enter with music"><i>音</i><span>Entrar com música</span></button><button type="button" data-som="0" data-en="Enter in silence"><i>静</i><span>Entrar em silêncio</span></button></div><small data-en="Music can be turned on or off at any time in the corner of the screen.">A música pode ser ligada ou desligada a qualquer momento no canto da tela.</small></div></div>
 </div>
@@ -44,6 +51,7 @@
 <script src="/cidade/caminho.js"></script>
 <script src="/cidade/magia.js"></script>
 <script src="/cidade/neblina.js"></script>
+<script src="/cidade/chuva.js"></script>
 <script src="/cidade/conteudo.js"></script>
 <script src="/cidade/lojas.js"></script>
 <script src="/cidade/apresentacao.js"></script>

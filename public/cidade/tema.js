@@ -1,4 +1,4 @@
-/* A luz da cidade: o entardecer. (Havia também uma noite, trocada por um botão no canto; o portfólio agora tem um
+/* A luz da cidade: um dia nublado e chuvoso (antes era o entardecer). (Havia também uma noite, trocada por um botão no canto; o portfólio agora tem um
    estilo só, então o botão saiu e a cidade abre sempre no entardecer. Os valores da noite ficam aqui, sem uso.) */
 (() => {
   const M = (window.MUNDO = window.MUNDO || {});
@@ -6,8 +6,9 @@
   M.builders.push(async (M) => {
     const { T, scene, renderer, sun, hemi } = M;
     const TEMAS = {
-      entardecer: { exp: 0.78, fog: "#b98a7a", dens: 0.0068, sol: ["#ff9a58", 2.4], hemi: ["#8f86b8", "#4a3028", 0.42], dir: [-26, 11, -72],
-        bb: ["#ffb27a", "#8a86a8"], flor: ["#ffc8a0", "#9a8ab8"], luz: 1, emis: 1, janela: [0, 0], estrelas: "#fff4e8" },
+      // o nome ficou "entardecer", mas agora é um dia nublado e chuvoso: céu cinza, neblina densa verde-acinzentada, luz difusa
+      entardecer: { exp: 0.7, fog: "#7f8780", dens: 0.024, sol: ["#cdd5d2", 0.45], hemi: ["#9aa49f", "#2c302a", 0.62], dir: [-26, 30, -40],
+        bb: ["#a7b1a8", "#606a63"], flor: ["#bdb3b4", "#686e6a"], luz: 1.5, emis: 1.2, janela: [0.12, 1.3], estrelas: "#fff4e8" },
       noite: { exp: 0.95, fog: "#141a30", dens: 0.0078, sol: ["#a8bcff", 0.55], hemi: ["#30406e", "#120c16", 0.5], dir: [-10.4, 16.9, -40.4],
         bb: ["#7a88b8", "#28304e"], flor: ["#c8b8e8", "#4a4a78"], luz: 2.2, emis: 1.9, janela: [0.22, 1.7], estrelas: "#ffffff" },
     };

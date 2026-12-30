@@ -297,8 +297,8 @@
       .capa button:focus-visible{outline:none}`;
     document.head.appendChild(cs2);
     const capa = document.createElement("div"); capa.className = "capa";
-    capa.innerHTML = `<div class="sl"><i>ラテケ</i><span>Portfólio · 3º ano · Colégio SESI de Florianópolis</span></div><h1>Fernando<br>Rateke Neto</h1>
-      <p class="frase">O meu Ensino Médio, contado em três lugares.</p>
+    capa.innerHTML = `<div class="sl"><i>ラテケ</i><span>Portfólio · Florianópolis</span></div><h1>Fernando<br>Rateke Neto</h1>
+      <p class="frase">Técnico em Desenvolvimento de Sistemas, desenvolvedor de software e web designer. Esta cidade conta quem eu sou e o que eu faço.</p>
       <button type="button" aria-label="Entrar na cidade"><i>入</i><span>Entrar na cidade</span></button>`;
     if (!limpo) document.body.appendChild(capa);
     function comecar() { if (modo !== "capa") return; document.body.classList.remove("capa-on"); pousar(0, false); }

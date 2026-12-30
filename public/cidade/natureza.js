@@ -99,7 +99,7 @@
       return model;
     }
     const duplaFace = (o) => o && o.traverse((m) => { if (m.isMesh) m.material.side = T.DoubleSide; });
-    if (sak) recolor(sak, /leaves|branches/, "#f6c4d2"); if (mom) recolor(mom, /leaves/, "#d8502a");
+    if (sak) recolor(sak, /leaves|branches/, "#cdbcc0"); if (mom) recolor(mom, /leaves/, "#d8502a");
     [sak, mom, isl1, isl2].forEach(duplaFace);
     const pos = (x, z, s, ry = rnd() * 6.28) => TRS(x, h(x, z) - 0.15, z, ry, s);
     const YT = L.Y_TOPO;
@@ -113,7 +113,7 @@
     /* a copa florida: o modelo leve tem poucas folhas, então cada cerejeira ganha nuvens de flores (pontos com uma
        textura de flores desenhada aqui) espalhadas onde estão as folhas dela. Quase não pesa e deixa a copa cheia. */
     if (sak) {
-      const flor = M.canvasTex(256, 256, (c, W, Hh) => { c.clearRect(0, 0, W, Hh); const cores = ["#ffe6ee", "#f9c2d3", "#f4a9c0", "#fbd6e1", "#ee98b2", "#fff4f7"];
+      const flor = M.canvasTex(256, 256, (c, W, Hh) => { c.clearRect(0, 0, W, Hh); const cores = ["#ebe1e1", "#dccbce", "#cdb6bc", "#e3d6d8", "#c2a8af", "#f1e9e9"]; // flores pálidas, quase brancas, de um dia de chuva
         const nucleos = []; for (let k = 0; k < 6; k++) nucleos.push([W / 2 + (rnd() - 0.5) * 120, Hh / 2 + (rnd() - 0.5) * 100, 34 + rnd() * 26]);
         for (let k = 0; k < 900; k++) { const nb = nucleos[(rnd() * nucleos.length) | 0], a = rnd() * 6.28, r = Math.sqrt(rnd()) * nb[2], x = nb[0] + Math.cos(a) * r, y = nb[1] + Math.sin(a) * r, s = 2.2 + rnd() * 2.6;
           const baixo = Math.max(0, (y - Hh * 0.35) / (Hh * 0.65)); c.globalAlpha = 1; c.fillStyle = cores[(rnd() * cores.length) | 0];

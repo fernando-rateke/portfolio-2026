@@ -1,8 +1,8 @@
 /* A abertura do portfólio: enquanto a cidade carrega, um ensō (o círculo zen pintado de uma vez só) é pintado num papel
    washi por um pincel de cerdas de verdade: cada cerda carrega a sua tinta, vai secando e falha (pincel seco), a tinta
    empoça no começo, escorre pelas fibras do papel (borrão) e respinga no fim do traço. Um galho de cerejeira cresce
-   no canto e floresce conforme carrega. Logo no começo aparecem duas portas: a versão rápida (/resumo), que abre na hora,
-   e "Explorar a cidade"; quando a cidade fica pronta, o selo vermelho carimba e a pessoa escolhe entrar com música ou em silêncio. Ao escolher, o papel se desfaz em tinta a partir do centro do círculo e revela a capa (a
+   no canto e floresce conforme carrega. Quando a cidade fica pronta, o selo vermelho carimba e a pessoa escolhe entrar
+   com música ou em silêncio. Ao escolher, o papel se desfaz em tinta a partir do centro do círculo e revela a capa (a
    cidade vista de cima). Tudo em canvas 2D, desenhado aos poucos (cada quadro só pinta o pedaço novo), leve.
    ?s=... ou ?limpo (testes e links diretos) pulam a escolha. */
 (() => {
@@ -118,7 +118,7 @@
     if (prog > 0) pinta(Math.min(pts.length - 1, Math.floor(prog * (pts.length - 1))));
     if (quadro % 5 === 0) { const bb = borraoBlur.getContext("2d"); bb.clearRect(0, 0, W, H); bb.filter = `blur(${6 * DPR}px)`; bb.drawImage(borrao, 0, 0); bb.filter = "none"; }
     if (fase === "pintando" && prog >= 0.999 && pronto()) { fase = "selo"; tSelo = now; }
-    if (fase === "selo" && now - tSelo > 700 && !feitaEscolha) { if (direto) { feitaEscolha = true; escolher(null); } else if (esc.classList.contains("quer3d")) mostraMusica(); }
+    if (fase === "selo" && now - tSelo > 700 && !feitaEscolha) { if (direto) { feitaEscolha = true; escolher(null); } else mostraMusica(); }
     // composição: papel, galho, borrão, tinta (que seca: fica um pouco mais quente com o tempo), selo, pétalas
     const k = fase === "revelando" ? Math.min(1, (now - tRev) / 1700) : 0, e = k * k * (3 - 2 * k);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
@@ -151,11 +151,8 @@
     if (som !== null) { try { localStorage.setItem("cidade-som", som ? "1" : "0"); } catch (e) { /* sem storage */ } const M = window.MUNDO || {}; if (M.somEscolha) M.somEscolha(som); }
   }
   esc.querySelectorAll("[data-som]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); escolher(b.dataset.som === "1"); }));
-  // as duas portas aparecem logo, enquanto o ensō é pintado: a versão rápida é um link comum; a cidade espera ficar pronta
   let feitaEscolha = false;
-  function mostraMusica() { feitaEscolha = true; esc.classList.add("pede-som"); esc.querySelector("[data-som]").focus({ preventScroll: true }); }
+  function mostraMusica() { feitaEscolha = true; esc.classList.add("on"); esc.querySelector("[data-som]").focus({ preventScroll: true }); }
   if (!/^pt/i.test(navigator.language || "pt")) esc.querySelectorAll("[data-en]").forEach((el) => { const sp = el.querySelector("span") || el; sp.textContent = el.dataset.en; });
-  esc.querySelector("[data-porta='3d']").addEventListener("click", (e) => { e.stopPropagation(); esc.classList.add("quer3d"); if (fase === "selo" && performance.now() - tSelo > 700) mostraMusica(); });
-  if (!direto) setTimeout(() => esc.classList.add("on"), 900);
   window.ABERTURA = { pronta: () => fase === "revelando" || !document.body.contains(ab) };
 })();

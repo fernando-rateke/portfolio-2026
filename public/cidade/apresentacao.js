@@ -107,7 +107,7 @@
     const setSomBtn = () => { const on = !!(music && !music.paused); somBtn.setAttribute("aria-pressed", String(on)); somBtn.title = on ? "Desligar a música" : "Ligar a música"; };
     const fadeTo = (v, ms, then) => { clearInterval(fadeT); const v0 = music.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); music.volume = v0 + (v - v0) * k; if (k >= 1) { clearInterval(fadeT); if (then) then(); } }, 50); };
     function musicOn() {
-      if (!music) { music = new Audio("/cidade/audio/tema.mp3"); music.loop = true; music.volume = 0; music.addEventListener("play", setSomBtn); music.addEventListener("pause", setSomBtn); }
+      if (!music) { music = new Audio("/cidade/audio/poison-tree.m4a"); music.loop = true; music.volume = 0; music.addEventListener("play", setSomBtn); music.addEventListener("pause", setSomBtn); }
       if (music.paused) music.play().then(() => fadeTo(0.5, 3000)).catch(() => {});
     }
     M.musica = () => { musicWant = true; musicOn(); };

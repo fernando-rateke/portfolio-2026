@@ -35,7 +35,7 @@ public/cidade/
   magia.js         lanternas que se acendem, vaga-lumes, pétalas, lanternas subindo do lago, estrelas
   conteudo.js      o portfólio: lojas = matérias, painel de papel, certificados, agradecimentos, quadro de emas,
                    jornada (1º e 2º ano) e futuro
-  apresentacao.js  música tema (audio/tema.mp3) e o modo apresentação com o controle pelo celular (/controle)
+  apresentacao.js  música da cidade (audio/poison-tree.m4a: "Poison Tree (Instrumental)", de Grouper; a antiga, tema.mp3, não toca mais) e o modo apresentação com o controle pelo celular (/controle)
   notas.json       anotações do apresentador por lugar e por seção, mostradas no celular
   modelos/ tex/    modelos e texturas do Poly Haven (CC0), reduzidos para a web; ver CREDITOS.txt
 ```

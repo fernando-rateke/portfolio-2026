@@ -14,6 +14,8 @@ Texturas de dentro da cafeteria: dark_wood, herringbone_parquet, clay_plaster, v
 
 Céu: overcast_soil.
 
+Música da cidade: "Poison Tree (Instrumental)", de Grouper.
+
 Ato 2, o Pavilhão SESI SENAI (Sketchfab, CC BY 4.0):
 - "Warehouse FBX Model Free", de Nicholas-3D: https://sketchfab.com/3d-models/warehouse-fbx-model-free-daa7fd3ff88945298d00045ca40a4c03
 - "EXHIBITION STAND_221001", de fasih.lisan (recolorido nas cores do SESI SENAI): https://sketchfab.com/3d-models/exhibition-stand-221001-3f887914aaa147b6a754e6a92dcf43b9

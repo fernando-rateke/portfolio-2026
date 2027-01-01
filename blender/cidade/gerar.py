@@ -8,7 +8,7 @@ Coordenadas: as mesmas do site (public/cidade), em metros. No Blender, X = x do 
 
 Uso: /opt/blender/bin/python gerar.py --tex PASTA_TEXTURAS --saida cidade.blend [--glb cidade.glb]
 """
-import argparse, math, os, random, sys
+import argparse, json, math, os, random, sys
 import numpy as np
 import bpy
 from mathutils import Matrix
@@ -39,6 +39,7 @@ MATS = {
     "pedra": ("mossy_stone_wall", 2.4, 1.0),
     "pedra2": ("japanese_stone_wall", 2.2, 1.0),
     "chao": ("stone_pathway", 2.4, 0.42),
+    "terra": ("aerial_grass_rock", 7.0, 1.0),
     "telha": (None, 1, 0.5), "vidro": (None, 1, 0.12), "luz": (None, 1, 0.9), "papel": (None, 1, 0.95),
     "fio": (None, 1, 0.6), "agua": (None, 1, 0.05), "flor": (None, 1, 0.6), "folha": (None, 1, 0.7),
     "ferro": (None, 1, 0.5), "pano": (None, 1, 0.95),
@@ -49,12 +50,18 @@ CLAREAR = {"queimada": 3.2, "ripa2": 1.5, "tabua2": 1.5, "viga": 1.35, "pedra": 
 
 
 # ---------------------------------------------------------------- a malha: junta tudo por material e por pedaco do mapa
+LUZES = []
+LONGE = False   # casas dos morros: sem ondas nas telhas nem chapas dobradas
+
+
 class Malha:
     def __init__(s): s.d = {}
 
     def add(s, mat, V, Q, UV, C):
         V = np.asarray(V, float)
-        ck = (mat, int(math.floor((V[:, 1].mean() + 40) / 24)))
+        ck = (mat, ("l%d" % (math.floor((V[:, 1].mean() + 70) / 50)) + ("e" if V[:, 0].mean() < 0 else "d")) if LONGE else "p%d" % math.floor((V[:, 1].mean() + 40) / 24))
+        if mat == "luz":  # anota de onde vem a luz quente, para a luz assada (luz.py)
+            m = V.mean(0); n = np.cross(V[1] - V[0], V[3] - V[0]) if len(V) == 4 else np.zeros(3); a = float(np.linalg.norm(n)); LUZES.append([*m, *(n / a if a else n), a or 0.6, float(np.mean(C))])
         e = s.d.setdefault(ck, [[], [], [], [], 0])
         C = np.asarray(C, float)
         if C.ndim == 1: C = np.tile(C, (len(V), 1))
@@ -159,6 +166,10 @@ def grade(f, mat, xs, ys, Z, c=B, esc=None):
 # ---------------------------------------------------------------- telhados. f: x ao longo da cumeeira, y descendo NEGATIVO
 def agua_telha(f, W, L, sag, perto, c):
     """uma agua de telha japonesa (sangawara): ondas de lado a lado e um degrau em cada fiada. O beiral fica em y = -L"""
+    if LONGE:
+        n = max(2, int(L / 0.6)); ys, zs = [], []; xs = np.linspace(0, W, 4); cai = sag * np.sin(math.pi * xs / W)
+        for k in range(n): a, b = -L + L * k / n, -L + L * (k + 1) / n - 0.001; ys += [a, b]; zs += [0.05 - cai, 0.0 - cai]
+        return grade(f, "telha", xs, ys, zs, c)
     passo, fiada = 0.29, 0.25 if perto else 0.5; am = 5 if perto else 3
     xs = np.linspace(0, W, max(3, int(W / passo) * (am - 1) + 1)); n = max(2, int(L / fiada)); ys, zs = [], []
     onda = np.power(np.abs(np.sin(math.pi * xs / passo)), 0.7) * (0.05 if perto else 0.045); cai = sag * np.sin(math.pi * xs / W)
@@ -179,9 +190,9 @@ def agua_zinco(f, W, L, sag, perto, c):
     """uma agua de chapas de zinco onduladas de verdade, sobrepostas, cada uma com a sua ferrugem e um pouco torta"""
     x = -0.05
     while x < W:
-        w = min(U(0.7, 0.95), W - x + 0.08); mat = R.choice(["zinco", "zinco", "zinco2", "zinco2", "zinco3"]); y1 = 0.02
+        w = min(U(0.7, 0.95) * (2.2 if LONGE else 1), W - x + 0.08); mat = R.choice(["zinco", "zinco", "zinco2", "zinco2", "zinco3"]); y1 = 0.02
         while y1 > -L + 0.05:
-            l = min(U(1.5, 2.3), L + y1 + U(0.0, 0.12)); n = max(4, int(w / 0.08) * (4 if perto else 2))
+            l = min(U(1.5, 2.3) * (2 if LONGE else 1), L + y1 + U(0.0, 0.12)); n = 1 if LONGE else max(4, int(w / 0.08) * (4 if perto else 2))
             xs = np.linspace(0, w, n + 1); xm = (x + w / 2) / W
             o = 0.014 * np.sin(2 * math.pi * xs / 0.08) if perto else 0.0 * xs
             g = f.t(x, y1, U(0.0, 0.03) - sag * math.sin(math.pi * min(1, max(0, xm)))).rz(U(-0.02, 0.02)).rx(U(-0.008, 0.012))
@@ -205,6 +216,7 @@ def telhado(f, W, L, incl, tipo, perto, sag, c, forro=True):
 
 
 def cumeeira(f, W, z, sag, tipo, c):
+    if LONGE: return caixa(f, "telha" if tipo == "telha" else "zinco3", 0, W, -0.13, 0.13, z - sag, z + 0.16, tom(c, 0.9) if tipo == "telha" else (0.5, 0.42, 0.37), "fdte")
     for i in range(6):
         a, b = W * i / 6, W * (i + 1) / 6; za, zb = (z - sag * math.sin(math.pi * k / 6) for k in (i, i + 1)); m = math.atan2(zb - za, b - a); g = f.t(a, 0, za).ry(-m); w = b - a + 0.01
         if tipo == "telha":
@@ -264,11 +276,22 @@ def paredes_de(f, W, z0, z1, mats, cor, frente, perto, terreo, aceso):
     if R.random() < 0.7: painel(f, mA, 0, W, z0, corte, 0.0, cor); painel(f, mB, 0, W, corte, z1, 0.0, tom(cor, U(0.85, 1.1)), False); caixa(f, "viga", 0, W, -0.035, 0.0, corte - 0.03, corte + 0.04, tom(cor, 0.6), "fec")
     else: painel(f, mA, 0, W, z0, z1, 0.0, cor)
     if not perto:
-        x = U(0.3, 0.9)
-        while x < W - 1.0:
-            w = U(0.7, 1.3); a = z0 + H * 0.35; ac = aceso and R.random() < 0.09; painel(f, "luz" if ac else "vidro", x, x + w, a, a + H * 0.42, -0.02, tom(B, U(0.4, 0.9)), False)
-            for q in ((x - 0.04, x, a, a + H * 0.42), (x + w, x + w + 0.04, a, a + H * 0.42), (x, x + w, a + H * 0.42, a + H * 0.42 + 0.05), (x, x + w, a - 0.05, a), (x + w / 2 - 0.02, x + w / 2 + 0.02, a, a + H * 0.42)): caixa(f, "viga", q[0], q[1], -0.05, 0, q[2], q[3], tom(cor, 0.6), "fdec")
-            x += w + U(0.5, 1.8)
+        guarda = R.getstate()
+        x = U(0.2, 1.1)
+        while x < W - 0.7:
+            p = R.random(); w = U(0.45, 0.7) if p < 0.25 else U(0.8, 1.7); w = min(w, W - x - 0.15); h = H * (U(0.16, 0.26) if p < 0.25 else U(0.3, 0.5)); a = z1 - h - H * U(0.1, 0.22); ac = aceso and R.random() < 0.07
+            if p < 0.66:
+                painel(f, "luz" if ac else "vidro", x, x + w, a, a + h, -0.02, tom(B, U(0.4, 0.9)) if ac else tom((0.12, 0.135, 0.13), U(0.25, 1.3)), False); m = tom(cor, U(0.45, 0.8))
+                if LONGE: painel(f, "viga", x - 0.06, x + w + 0.06, a - 0.06, a + h + 0.06, -0.01, m, False)
+                else:
+                    for q in ((x - 0.05, x, a, a + h), (x + w, x + w + 0.05, a, a + h), (x - 0.05, x + w + 0.05, a + h, a + h + 0.05), (x - 0.05, x + w + 0.05, a - 0.05, a)): caixa(f, "viga", q[0], q[1], -0.07, 0, q[2], q[3], m, "fdec")
+                k = R.choice([1, 2, 3, 3, 7]) if w > 0.7 else 1
+                for i in range(1, k): xx = x + w * i / k; caixa(f, "viga", xx - 0.015, xx + 0.015, -0.05, 0, a, a + h, m, "f" if LONGE else "fdc")
+                if R.random() < 0.5: zz = a + h * U(0.35, 0.6); caixa(f, "viga", x, x + w, -0.045, 0, zz, zz + 0.03, m, "f")
+            elif p < 0.84: caixa(f, R.choice(["tabua", "ripa2", "tabua2"]), x, x + w, -0.07, 0, a - 0.1, a + h, tom(cor, U(0.6, 0.95)), "fdec")  # fechada
+            x += w + U(0.35, 2.4)
+        R.setstate(guarda); x = U(0.3, 0.9)  # gasta o sorteio como na versao aprovada, para o beco nunca mudar
+        while x < W - 1.0: w = U(0.7, 1.3); aceso and R.random(); [R.random() for _ in range(13)]; x += w + U(0.5, 1.8)
         return
     xs = [0.0]
     while xs[-1] < W - 1.0: xs.append(xs[-1] + U(0.7, 2.0))
@@ -436,9 +459,11 @@ def cafeteria(f, W, D):
     for x in (0.05, xp - 0.12, W - 0.08): caixa(f, "viga", x - 0.07, x + 0.07, -0.1, 0.03, 0.16, 0.16 + h, tom(cor, 0.6))
     caixa(f, "viga", 0, W, -0.1, 0, 2.38, 2.62, tom(cor, 0.5)); caixa(f, "tabua", 0.35, xp - 0.35, -0.42, -0.05, 0.62, 0.68, tom(cor, 0.9))
     for x in np.arange(0.5, xp - 0.5, 0.33): cilindro(f, "ferro", x, -0.25, 0.68, 0.8, 0.045, 0.06, (0.5, 0.47, 0.4), 10)  # vasinhos na vitrine
-    telhado(f.t(-0.15, 0, 2.95).ry(0.02), W + 0.2, 1.05, 0.38, "telha", True, 0.03, cT)
+    guarda = R.getstate(); caixa(f, "tabua", xp * 0.5 - 0.48, xp * 0.5 + 0.42, -0.165, -0.1, 2.28, 2.7, (0.42, 0.34, 0.27))
+    tubo("ferro", [f.p((xp * 0.5, -0.1, 2.95)), f.p((xp * 0.5, -0.5, 3.0)), f.p((xp * 0.5, -0.58, 2.9))], 0.015, (0.05,) * 3, 5); cilindro(f, "ferro", xp * 0.5, -0.58, 2.78, 2.9, 0.15, 0.04, (0.08, 0.13, 0.1), 12); cilindro(f, "luz", xp * 0.5, -0.58, 2.73, 2.79, 0.03, 0.045, (2.2, 2.0, 1.6), 8); R.setstate(guarda)
+    telhado(f.t(-0.15, 0, 3.02).ry(0.02), W + 0.2, 1.05, 0.38, "telha", True, 0.03, cT)
     n = 4; w = (W - xp - 0.3) / n  # a cortina da porta (noren), em quatro folhas
-    for k in range(n): a = xp + 0.1 + k * w; xs = np.linspace(a + 0.01, a + w - 0.01, 5); zs = [1.62 + U(-0.02, 0.02), 2.2]; X, Z = np.meshgrid(xs, zs); Yy = -0.14 - 0.02 * np.sin(X * 14 + k) * (2.2 - Z) * 2; M.add("pano", f.p(np.stack([X.ravel(), Yy.ravel(), Z.ravel()], 1)), [(i, i + 1, i + 6, i + 5) for i in range(4)], [(0, 0)] * 10, (0.025, 0.04, 0.1))
+    for k in range(n): a = xp + 0.1 + k * w; xs = np.linspace(a + 0.01, a + w - 0.01, 5); zs = [1.62 + U(-0.02, 0.02), 2.2]; X, Z = np.meshgrid(xs, zs); Yy = -0.14 - 0.02 * np.sin(X * 14 + k) * (2.2 - Z) * 2; M.add("pano", f.p(np.stack([X.ravel(), Yy.ravel(), Z.ravel()], 1)), [(i, i + 1, i + 6, i + 5) for i in range(4)], [(0, 0)] * 10, (0.07, 0.13, 0.32))
     zt = volume(f.t(-0.1, -0.3, 0).rz(0.015), W * 0.72, D, 2.72, [2.2], [("ripa2", "reboco")], (0.85, 0.82, 0.76), True, "telha", "lado", 0.52, False, True, 0.6, cT)
     volume(f.t(W * 0.7, 0.35, 0).rz(-0.03), W * 0.32, D * 0.8, 2.72, [1.85], [("tabua2", "zinco2")], (0.7, 0.68, 0.62), True, "zinco", "agua", 0.22, False, True, 0.5, cT)
     PLACA.append((f, W, xp))
@@ -479,6 +504,63 @@ while y < 46:  # a vala: duas guias de pedra e a agua correndo entre elas
     y += 1.0
 
 for y in np.arange(Y0 - 2, Y1 + 12, 12): quad(F(), "chao", [(-34, y, -0.13), (34, y, -0.13), (34, y + 12, -0.13), (-34, y + 12, -0.13)], c=(0.2, 0.22, 0.2))  # a terra por baixo de tudo
+
+# ---- o fim do beco: a escada de pedra, o patio dos certificados e o armazem (kura) cuja porta leva ao Pavilhao
+YP, ZP = 58.6, 2.24
+guarda = R.getstate()
+for k in range(14): caixa(F(), "pedra2", -2.3 + U(-0.05, 0.05), 2.3 + U(-0.05, 0.05), YP + k * 0.3, YP + k * 0.3 + 0.34, -0.3, (k + 1) * 0.16, tom(B, U(0.6, 0.85)), "fec")
+for sx in (-1, 1):
+    a, b = sorted((sx * 2.3, sx * 15)); caixa(F(), "pedra", a, b, YP + 0.2, YP + 4.5, -0.4, ZP + 0.02, tom(B, 0.75))
+    a, b = sorted((sx * 2.3, sx * 2.72)); caixa(F(), "pedra2", a, b, YP - 0.1, YP + 4.3, -0.3, ZP + 0.42, tom(B, 0.7))
+    for _ in range(26): mato(F().t(sx * U(2.9, 8), YP + U(0.1, 0.5), R.choice([0.0, ZP])), R.randrange(7, 15), U(0.2, 0.5), 0.12)
+xs = np.linspace(-15, 15, 31); yy = np.arange(YP + 4.1, 79, 1.0); grade(F(), "chao", xs, yy, [ZP + 0.02 * np.sin(xs * 1.9 + y * 0.8) for y in yy], (0.5, 0.58, 0.62))
+for l, x in ((-1, -6.4), (1, 7.0)):
+    y = 63.0
+    while y < 73: W = U(3.6, 5.4); casa(F().t(x + U(-0.2, 0.2), y if l < 0 else y + W, ZP).rz(l * -math.pi / 2 + U(-0.05, 0.05)), W, U(4.4, 5.6), True, True, 2 if y < 66 else None); y += W + U(0, 0.3)
+for _ in range(30): lirio(F().t(4.4 + U(-1.6, 1.9), 69.6 + U(-1.9, 1.5), ZP))
+for _ in range(50): mato(F().t(R.choice([-5.9, 6.3, 5.0]) + U(-0.5, 0.4), U(63.2, 73.6), ZP), R.randrange(7, 15), U(0.15, 0.45), 0.12)
+
+
+def armazem():
+    g = F().t(-5.3, 74, ZP).torto(0.006, 0); W, D, H, a, b = 10.6, 9.0, 5.7, 3.45, 7.15; cal = (0.92, 0.9, 0.86); cT = (0.055, 0.058, 0.066); vt = 4.37
+    for x0, x1 in ((0, a), (b, W)):
+        painel(g, "queimada", x0, x1, 0.35, 2.5, 0, (1.3, 1.3, 1.3)); painel(g, "reboco", x0, x1, 2.5, H, 0, cal, False); caixa(g, "pedra2", x0 - (0.1 if x0 == 0 else -0.05), x1 + (0.1 if x1 == W else -0.05), -0.16, 0.1, -0.2, 0.38, tom(B, 0.75)); caixa(g, "viga", x0, x1, -0.07, 0, 2.44, 2.58, tom(B, 0.7))
+    painel(g, "reboco", a, b, vt, H, 0, cal, False)
+    for x in (a - 0.3, b): caixa(g, "viga", x, x + 0.3, -0.24, 0.16, 0, vt + 0.35, tom(B, 0.8))
+    caixa(g, "viga", a - 0.7, b + 0.7, -0.3, 0.16, vt, vt + 0.36, tom(B, 0.75)); caixa(g, "pedra2", a - 0.5, b + 0.5, -0.9, 0.2, -0.1, 0.03, tom(B, 0.85))
+    for q, w in ((g.t(W, 0, 0).rz(math.pi / 2), D), (g.t(0, D, 0).rz(-math.pi / 2), D), (g.t(W, D, 0).rz(math.pi), W)): painel(q, "queimada", 0, w, 0, 2.5, 0, B); painel(q, "reboco", 0, w, 2.5, H, 0, cal, False)
+    quad(g, "viga", [(0.1, D - 0.3, 0), (W - 0.1, D - 0.3, 0), (W - 0.1, D - 0.3, H), (0.1, D - 0.3, H)], c=tom(B, 0.05)); quad(g, "viga", [(0, 0.02, 0.02), (W, 0.02, 0.02), (W, D, 0.02), (0, D, 0.02)], c=tom(B, 0.1))
+    inc = 0.55; zr = H + inc * W / 2; L = D + 1.4   # a empena virada para o patio, com a janelinha alta dos armazens
+    telhado(g.t(W / 2, D + 0.5, zr).rz(-math.pi / 2), L, W / 2 + 0.7, inc, "telha", True, 0.05, cT); telhado(g.t(W / 2, -0.9, zr).rz(math.pi / 2), L, W / 2 + 0.7, inc, "telha", True, 0.05, cT); cumeeira(g.t(W / 2, -0.9, zr).rz(math.pi / 2), L, 0.02, 0.05, "telha", cT)
+    quad(g, "reboco", [(0, 0, H), (W, 0, H), (W / 2 + 0.01, 0, zr - 0.05), (W / 2, 0, zr - 0.05)], [(0, 0), (4, 0), (2, 1.1), (2, 1.1)], cal)
+    vao(g, W / 2 - 0.55, W / 2 + 0.55, H + 0.5, H + 1.5, "trelica", 2, B); telhado(g.t(a - 0.9, 0, vt + 1.15), b - a + 1.8, 1.15, 0.4, "telha", True, 0.03, cT)
+    for x in (a - 0.95, b + 0.95): tubo("ferro", [g.p((x, 0, 3.55)), g.p((x, -0.45, 3.75)), g.p((x, -0.62, 3.6))], 0.02, (0.05,) * 3, 5); cilindro(g, "ferro", x, -0.62, 3.46, 3.6, 0.2, 0.05, (0.08, 0.13, 0.1), 14); cilindro(g, "luz", x, -0.62, 3.39, 3.47, 0.035, 0.05, (2.2, 2.0, 1.6), 8)
+    for x in (0.9, 1.7, W - 1.2): cilindro(g, "viga", x, -0.5, 0, U(0.6, 0.85), 0.3, 0.33, tom(B, U(0.6, 0.9)), 14)
+    for i in range(34): mato(g.t(U(0, W) if i % 3 else U(0, 3), -0.25, 0), 10, U(0.15, 0.4), 0.1)
+
+
+armazem()
+# a entrada do beco, fechada por uma casa atravessada
+casa(F().t(5.2, -37.2, 0).rz(math.pi + 0.05), 5.4, 5, True, True, 2); casa(F().t(-0.3, -38.2, 0).rz(math.pi - 0.06), 5.6, 5, True, True, 2)
+
+
+# ---- os morros em volta, cobertos de casas ate sumirem na nevoa
+def relevo(x, y):
+    a = max(0, abs(x) - 23); z = min(4.6, a * 1.2) + max(0, a - 4) * 0.17 if a else 0
+    b = max(0, y - 82); d = max(0, -44 - y); return max(z, min(4, b * 0.8) + b * 0.13, min(3, d * 0.6) + d * 0.12) + (0.5 * math.sin(x * 0.11 + y * 0.07) if a or b or d else 0)
+
+
+LONGE = True
+gx, gy = np.arange(-100, 101, 5.0), np.arange(-90, 146, 5.0)
+grade(F(), "terra", gx, gy, [[relevo(x, y) - 0.6 for x in gx] for y in gy], (0.15, 0.155, 0.165))
+for x in list(np.arange(-28.5, -90, -7.4)) + list(np.arange(29, 90, 7.4)) + list(np.arange(-26, 30, 7.2)):
+    y = -80 + U(0, 5); meio = abs(x) < 29
+    while y < 134:
+        W = U(4, 7.5)
+        if meio and -47 < y + W / 2 < 87: y = 87.0; continue
+        xx = x + U(-1.2, 1.2); z = relevo(xx, y + W / 2) + U(-0.3, 0.9); g = F().t(xx, y if x < 0 else y + W, 0).rz((math.pi / 2 if x < 0 else -math.pi / 2) + U(-0.3, 0.3) + (math.pi / 2 if R.random() < 0.22 else 0)); casa(g, W, U(4.4, 6), False, True, None, z); caixa(g, "pedra", -0.5, W + 0.5, -0.5, 6.2, z - 2.5, z + 0.05, tom(B, U(0.4, 0.6)), "fdec"); y += W + U(0.1, 2.6)
+LONGE = False
+R.setstate(guarda)
 
 # ---- postes de madeira, transformador, lampada com prato esmaltado e os fios embolados
 topos = []
@@ -548,8 +630,25 @@ def letras(f, txt, x, y, z, tam, cor, em_pe=False):
 
 ml = bpy.data.materials.new("letra"); ml.use_nodes = True; bb = next(n for n in ml.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); bb.inputs["Base Color"].default_value = (0.75, 0.62, 0.4, 1); bb.inputs["Roughness"].default_value = 0.6; mats["letra"] = ml
 f, W, xp = PLACA[0]
-letras(f, "珈琲", xp * 0.5 - 0.22, -0.125, 2.4, 0.2, None); letras(f.t(W + 0.02, -0.34, 0).rz(-math.pi / 2), "喫茶店", 0.3, -0.035, 4.0, 0.34, None, True)
+letras(f, "珈琲", xp * 0.5 - 0.2, -0.17, 2.36, 0.3, None); letras(f.t(W + 0.02, -0.34, 0).rz(-math.pi / 2), "喫茶店", 0.3, -0.035, 4.0, 0.34, None, True)
 letras(f.t(W + 0.02, -0.34, 0).rz(-math.pi / 2).t(0.6, 0, 0).rz(math.pi), "喫茶店", 0.3, -0.035, 4.0, 0.34, None, True)
+q = {}
+for (m_, c_), e_ in M.d.items(): q[c_[0]] = q.get(c_[0], 0) + sum(len(a) for a in e_[1]) * 2
+print("perto/longe", q)
 print("triangulos", tri, "malhas", len(M.d), "cafeteria em y =", round(CAFE[3], 1), "porta", [round(float(v), 2) for v in CAFE[0].p((CAFE[1] * 0.78, 0, 1.6))])
+letras(F().t(0, 74, ZP), "門", -0.02, -0.34, 4.98 - 0.4, 0.34, None)
+ls = [o for o in bpy.data.objects if o.name.startswith("placa_")]
+for o in ls: o.select_set(True)
+cena.view_layers[0].objects.active = ls[0]; bpy.ops.object.join(); ls[0].name = "letra"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.saida))
-if A.glb: bpy.ops.export_scene.gltf(filepath=os.path.abspath(A.glb), export_image_format="NONE", export_vertex_color="ACTIVE")
+with open(os.path.splitext(A.saida)[0] + "-luzes.json", "w") as q:
+    sitio = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(-float(p[1]), 3)]  # do Blender para o site
+    f, W = CAFE[0], CAFE[1]; json.dump({"luzes": LUZES, "cafeteria": {"a": sitio(f.p((0, -0.1, 0))), "b": sitio(f.p((W, -0.1, 0))), "porta": sitio(f.p((W * 0.78, 0, 1.6)))}}, q)
+if A.glb:  # para o site: a cor vai pela metade (o glTF corta acima de 1) e o site multiplica por dois
+    for me in bpy.data.meshes:
+        ca = me.color_attributes.get("Col")
+        if ca: v = np.empty(len(ca.data) * 4); ca.data.foreach_get("color", v); v = v.reshape(-1, 4); v[:, :3] = np.clip(v[:, :3] * 0.5, 0, 1); ca.data.foreach_set("color", v.ravel())
+    for m in bpy.data.materials:  # so o nome do material importa: as texturas sao do site
+        for n in list(m.node_tree.nodes):
+            if n.type == "TEX_IMAGE": m.node_tree.nodes.remove(n)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(A.glb), export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False)

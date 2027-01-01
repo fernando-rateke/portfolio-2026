@@ -7,24 +7,22 @@
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
   M.builders.push(async (M) => {
-    const { T, camera, sun, scene, h, L, V3 } = M;
-    const tx = M.trilhaX, yEsc = M.yEsc;
-    const chao = (x, z) => (z <= L.Z_ESC0 + 1 && z >= L.Z_ESC1 - 1 && Math.abs(x) < 2 ? yEsc(z) : h(x, z));
-    const at = (x, z, a = 1.65) => V3(x, chao(x, z) + a, z);
-    /* o roteiro do Ato 1 (são 8 minutos de apresentação): a capa, e só duas paradas, a cafeteria e os certificados.
-       O grande torii não é parada: a câmera passa por ele a caminho dos certificados. Dos certificados, a porta (o torii
-       do topo) é atravessada direto, sem mapa. Cada parada tem a sua "rota": por onde a câmera chega depois de descer. */
-    const cafe = (M.lojas || []).find((l) => l.id === "perfil");
-    const cP = cafe ? cafe.porta : V3(-6, 1.6, -20), cS = cafe ? cafe.side : -1;
+    const { T, camera, sun, scene, L, V3, becoX } = M, chao = M.h;
+    // um ponto do beco, à altura dos olhos, no meio do caminho (o beco faz curvas: becoX)
+    const no = (z, dx = 0, a = 1.62) => V3(becoX(z) + dx, chao(0, z) + a, z);
+    const trecho = (z0, z1) => { const n = Math.max(1, Math.round(Math.abs(z1 - z0) / 3.5)); return Array.from({ length: n + 1 }, (_, i) => no(z0 + (z1 - z0) * i / n)); };
+    /* o roteiro do Ato 1 (são 8 minutos de apresentação): a capa, e só duas paradas, a cafeteria e os certificados, no pátio
+       do fim do beco. Dos certificados, a porta do armazém é atravessada direto, sem mapa. Cada parada tem a sua "rota":
+       por onde a câmera chega depois de descer. */
+    const cafe = M.lojas.find((l) => l.id === "perfil"), cM = cafe.meio, P = M.porta, K = L.KOSATSU;
     const N = [
-      { p: V3(-cS * 1.5, 1.66, cP.z + 4.2), o: V3(cP.x, 2.1, cP.z - 0.4), id: "cafeteria", g: "A cidade", nome: "A cafeteria", jp: "喫茶店", entrar: "perfil", rua: true },
-      { p: at(0.2, -94.5, 1.6), o: V3(4.6, yEsc(-104) + 2.0, -104), id: "certificados", g: "A escadaria", nome: "Os certificados", jp: "証",
-        rota: [V3(0, 1.75, -52), V3(0, 1.78, -58), V3(0, 1.8, -64.5), at(0, -72, 1.65), at(0, -80, 1.62), at(0.1, -88, 1.6)] },
-      { p: at(0, -108.6, 1.6), o: V3(0, L.Y_TOPO + 2.7, -122), id: "porta", g: "A escadaria", nome: "A porta", jp: "門", atravessar: true },
+      { p: V3(-1.9, 1.62, -12), o: V3(-3.1, 2.2, -18), id: "cafeteria", g: "A cidade", nome: "A cafeteria", jp: "喫茶店", entrar: "perfil", rua: true },
+      { p: V3(-0.1, L.Y_PATIO + 1.62, -65.4), o: V3(K.x - 0.2, L.Y_PATIO + 1.85, K.z), id: "certificados", g: "O pátio", nome: "Os certificados", jp: "証", rota: trecho(-46, -62.9) },
+      { p: V3(0, L.Y_PATIO + 1.62, -69), o: V3(P.x, L.Y_PATIO + 2, P.z), id: "porta", g: "O pátio", nome: "A porta", jp: "門", atravessar: true },
     ];
     const lugares = N.map((n, i) => i);
     // o kanji do carimbo de cada lugar e onde ele flutua no mapa visto do céu
-    const HANKO = { cafeteria: ["喫", V3(cP.x, 9, cP.z)], certificados: ["証", V3(L.KOSATSU.x, yEsc(L.KOSATSU.z) + 8, L.KOSATSU.z)], porta: ["門", V3(0, L.Y_TOPO + 9, -114.5)] };
+    const HANKO = { cafeteria: ["喫", V3(cM.x, 8, cM.z)], certificados: ["証", V3(K.x, L.Y_PATIO + 5, K.z)], porta: ["門", V3(P.x, L.Y_PATIO + 11, P.z - 3)] };
     M.lugares = lugares.map((i, k) => ({ i: k, id: N[i].id, g: N[i].g, nome: N[i].nome, jp: N[i].jp, kj: (HANKO[N[i].id] || ["印"])[0] }));
     let aqui = 0;
     { const q = M.Q.get("s"); if (q != null) aqui = Math.max(0, Math.min(lugares.length - 1, parseInt(q, 10) || 0)); }
@@ -35,11 +33,11 @@
 
     /* ---------- a câmera: no lugar, voando, ou lá em cima no céu ---------- */
     /* o céu: uma vista de drone, inclinada, que corre ao longo da cidade (arrastar ou rolar anda pelo mapa, da rua ao
-       lago); começa em cima do lugar onde se está */
-    const OFF = V3(-52, 68, 82), CEU = { p: V3(), o: V3() }; let zF = 0, zFA = 0;
-    const Z0 = 18, Z1 = -100; // o mapa só anda pelo que existe: da rua até a porta
-    const ajustaCeu = () => { const a = innerWidth / innerHeight; OFF.set(a < 0.8 ? -8 : -52, a < 0.8 ? 92 : 68, a < 0.8 ? 64 : 82); };
-    const poseCeu = (z, out = CEU) => { out.o.set(0, Math.max(0, h(0, z)) + 4, z); out.p.copy(out.o).add(OFF); return out; };
+       lago); começa onde as três paradas aparecem juntas */
+    const OFF = V3(-20, 27, 30), CEU = { p: V3(), o: V3() }; let zF = 0, zFA = 0;
+    const Z0 = 0, Z1 = -62; // o mapa só anda pelo que existe: da rua até a porta
+    const ajustaCeu = () => { const a = innerWidth / innerHeight; OFF.set(a < 0.8 ? 6 : 27, a < 0.8 ? 64 : 36, a < 0.8 ? 34 : 34); };
+    const poseCeu = (z, out = CEU) => { out.o.set(-6, 3, z); out.p.copy(out.o).add(OFF); return out; };
     addEventListener("resize", ajustaCeu); ajustaCeu(); M.CEU = CEU;
     const andarCeu = (dz) => { zF = Math.max(Z1, Math.min(Z0, zF + dz)); }; M.andarCeu = andarCeu;
     addEventListener("wheel", (e) => { if (modo === "ceu" && !M.dentro) andarCeu(-e.deltaY * 0.12); }, { passive: true });
@@ -57,30 +55,30 @@
       addEventListener("pointerup", () => { arr = null; }); addEventListener("pointercancel", () => { arr = null; }); }
     const bez = (a, b, c, d, u, out) => { const v = 1 - u; return out.set(0, 0, 0).addScaledVector(a, v * v * v).addScaledVector(b, 3 * v * v * u).addScaledVector(c, 3 * v * u * u).addScaledVector(d, u * u * u); };
     const suave = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-    // de onde a câmera chega a um lugar: de cima e de trás dele (do lado contrário para onde se olha)
-    const chegada = (n, alto = 34) => { const tr = n.p.clone().sub(n.o).setY(0).normalize().multiplyScalar(26); return n.p.clone().add(tr).add(V3(0, alto, 0)); };
+    // de onde a câmera chega a um lugar: reto de cima, pelo vão entre os telhados (o beco é apertado demais para vir de lado)
+    const chegada = (p, alto = 24) => p.clone().add(V3(0, alto, 1.5));
     function voar(paraP, paraO, b, c, dur, fim) { voo = { a: camera.position.clone(), b, c, d: paraP.clone(), oa: mira0().clone(), ob: paraO.clone(), t0: null, dur, fim, ceu: true }; }
     const mira0 = () => tmp.copy(camera.position).add(camera.getWorldDirection(dir).multiplyScalar(30));
     function subir(depois) { if (modo === "ceu" || voo || M.dentro) return; fecharTudo();
-      zF = zFA = Math.max(Z1, Math.min(Z0, noLugar(aqui).p.z - 45)); poseCeu(zF);
-      const a = camera.position.clone(); voar(CEU.p, CEU.o, a.clone().add(V3(0, 30, 0)), CEU.p.clone().add(V3(10, -30, 20)), 1.7, () => { modo = "ceu"; ui(); if (depois) depois(); });
+      zF = zFA = innerWidth < innerHeight * 0.8 ? -50 : -54; poseCeu(zF);
+      const a = camera.position.clone(); voar(CEU.p, CEU.o, a.clone().add(V3(0, 20, 0)), CEU.p.clone().add(V3(4, -4, 6)), 1.7, () => { modo = "ceu"; ui(); if (depois) depois(); });
       modo = "subindo"; ui(); }
     function pousar(k, auto, depois) { k = Math.max(0, Math.min(lugares.length - 1, k)); if (M.dentro) return; fecharTudo(); const n = noLugar(k);
       // a porta não é parada: dos certificados, atravessa direto; de outro lugar, chega aos certificados e segue
       if (n.atravessar && M.atravessar) { if (modo === "lugar" && N[aqui].id === "certificados") M.atravessar(); else pousar(1, false, () => M.atravessar()); return; }
-      const alto0 = modo === "ceu" || modo === "capa", de = camera.position.clone(), alto = alto0 ? 0 : 38;
+      const alto0 = modo === "ceu" || modo === "capa", de = camera.position.clone(), alto = alto0 ? 0 : 26;
       if (k === aqui && modo === "lugar") { if (auto && n.entrar && M.entrar) M.entrar(n.entrar); return; }
       const fim = () => { modo = "lugar"; aqui = k; yaw = pitch = yawA = pitchA = 0; chegou(k); if (auto && n.entrar && M.entrar) setTimeout(() => M.entrar(n.entrar), 350); if (depois) setTimeout(depois, 250); };
       // com rota: desce até o começo dela (olhando para frente) e segue a pé até a parada
       const alvoP = n.rota ? n.rota[0] : n.p, alvoO = n.rota ? n.rota[2] : n.o;
-      const b = alto0 ? de.clone().lerp(alvoP, 0.35).setY(de.y * 0.9) : de.clone().add(V3(0, alto, 0));
+      const b = alto0 ? de.clone().lerp(alvoP, 0.5).setY(de.y * 1.05) : de.clone().add(V3(0, alto, 0));
       const dur = alto0 ? 2.0 : Math.min(3.0, 1.3 + de.distanceTo(alvoP) / 90);
-      const c = n.rota ? alvoP.clone().add(V3(0, 24, 22)) : chegada(n);
+      const c = chegada(alvoP);
       voar(alvoP, alvoO, b, c, dur, n.rota ? () => seguir([...n.rota, n.p], n.o, fim) : fim);
       modo = "descendo"; aqui = k; ui(); }
     // seguir uma rota a pé: a câmera anda pela curva olhando um pouco à frente e, no fim, vira para o que se vai ver
     function seguir(pts, olharFim, fim) { const c = new T.CatmullRomCurve3(pts.map((p) => p.clone()), false, "centripetal"); const L0 = c.getLength();
-      rota = { c, o: olharFim.clone(), t0: null, dur: Math.max(2.0, Math.min(3.6, L0 / 10)), fim }; modo = "descendo"; }
+      rota = { c, o: olharFim.clone(), t0: null, dur: Math.max(2.0, Math.min(8, L0 / 8)), fim }; modo = "descendo"; }
     M.seguirRota = seguir;
     /* ir a um lugar "pelo mapa" (o controle pelo celular e os botões): a câmera sobe até o céu, mostra a cidade e desce
        no lugar; de dentro da cafeteria, sai antes. auto: ao chegar, entra (na cafeteria) */
@@ -88,11 +86,9 @@
       const n = noLugar(k); if (n.atravessar && modo === "lugar" && N[aqui].id === "certificados") return pousar(k);
       if (modo === "lugar" && Math.abs(k - aqui) === 1 && !n.atravessar) return andarAte(k, auto);
       if (modo === "lugar") { subir(() => setTimeout(() => pousar(k, auto), 250)); } else pousar(k, auto); }
-    // a pé, de um lugar ao vizinho: a câmera anda pela rua (e pela escadaria)
+    // a pé, de um lugar ao vizinho: a câmera anda pelo beco (e sobe a escada do pátio)
     function andarAte(k, auto) { const de = noLugar(aqui), n = noLugar(k), a = camera.position.clone(), pts = [a];
-      const alvo0 = n.rota && k > aqui ? n.rota[0] : n.p;
-      for (let i = 1; i < 6; i++) { const u = i / 6, x = a.x + (alvo0.x - a.x) * u, z = a.z + (alvo0.z - a.z) * u; pts.push(V3(x, chao(x, z) + 1.65, z)); }
-      if (n.rota && k > aqui) pts.push(...n.rota.slice(1)); pts.push(n.p);
+      const s = Math.sign(n.p.z - a.z); pts.push(...trecho(a.z + s * 3, n.p.z - s * 2), n.p); // pelo meio do beco, curva por curva
       fecharTudo();
       seguir(pts, n.o, () => { modo = "lugar"; aqui = k; yaw = pitch = yawA = pitchA = 0; chegou(k); if (auto && n.entrar && M.entrar) setTimeout(() => M.entrar(n.entrar), 350); });
       aqui = k; ui(); }
@@ -129,7 +125,6 @@
       .hanko.ok i{background:#b5301b;color:#fff3e4;box-shadow:inset 0 0 0 2.5px rgba(255,236,214,.4),0 6px 16px rgba(0,0,0,.45)}
       .hanko span{font:600 13.5px "Shippori Mincho",Georgia,serif;white-space:nowrap;padding:3px 10px;border-radius:999px;background:rgba(20,14,18,.62);opacity:.0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
       .hanko:hover i,.hanko:focus-visible i,.hanko.on i{transform:rotate(0deg) scale(1.22)}.hanko:hover span,.hanko:focus-visible span,.hanko.on span{opacity:1;transform:none}.hanko:focus-visible{outline:none}
-      .hanko.fim i{background:#1e120c;color:#f2e8d2;box-shadow:inset 0 0 0 2.5px #c8a868,0 6px 16px rgba(0,0,0,.45)}
       @keyframes flutua{50%{translate:0 -5px}}
       @media (prefers-reduced-motion:reduce){.hanko i{animation:none}}
       @media (max-width:600px){.ceu-tit{top:66px;left:10px;right:10px;font-size:19px;padding:10px 14px}.ceu-tit .como{display:none}.nav-lugar{left:14px;bottom:84px;font-size:15px}.nav-mapa{bottom:16px}.hanko i{min-width:38px;height:38px;font-size:16px}.hanko span{opacity:1;font-size:12px}}`;
@@ -144,10 +139,6 @@
       b.innerHTML = `<i>${l.kj}</i><span>${l.nome}</span>`; b.addEventListener("click", (e) => { e.stopPropagation(); if (modo === "ceu") pousar(k); });
       b.addEventListener("pointerenter", () => { hover = k; }); b.addEventListener("pointerleave", () => { if (hover === k) hover = -1; }); b.addEventListener("focus", () => { hover = k; });
       ceuUI.appendChild(b); return { b, p: (HANKO[l.id] || [0, noLugar(k).o])[1] }; });
-    // o carimbo do fim: os créditos, depois do lago
-    const fimB = document.createElement("button"); fimB.type = "button"; fimB.className = "hanko fim"; fimB.innerHTML = `<i>終</i><span>O fim · créditos</span>`; ceuUI.appendChild(fimB);
-    fimB.addEventListener("click", (e) => { e.stopPropagation(); if (modo === "ceu" && M.creditos) { pousar(lugares.length - 1); setTimeout(() => M.creditos(), 2700); } });
-    const fimP = V3(0, L.Y_AGUA + 14, -338);
     let hover = -1;
     function ui() {
       const n = noLugar(aqui), kj = (HANKO[n.id] || ["印"])[0];
@@ -184,10 +175,9 @@
     pilar.visible = false; pilar.frustumCulled = false; scene.add(pilar);
     const pv = new T.Vector3();
     function carimbos() {
-      const ver = modo === "ceu" || (voo && modo === "subindo" && camera.position.y > 90);
+      const ver = modo === "ceu" || (voo && modo === "subindo" && camera.position.y > 22);
       for (const [k, h] of hk.entries()) { pv.copy(h.p).project(camera); const fora = pv.z > 1 || Math.abs(pv.x) > 1.1 || Math.abs(pv.y) > 1.1;
         h.b.style.transform = `translate(${((pv.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pv.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`; h.b.style.visibility = ver && !fora ? "visible" : "hidden"; h.b.classList.toggle("on", hover === k); }
-      pv.copy(fimP).project(camera); fimB.style.transform = `translate(${((pv.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px, ${((-pv.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`; fimB.style.visibility = ver && M.creditos ? "visible" : "hidden";
       pilar.visible = modo === "ceu" && hover >= 0; if (pilar.visible) { const p = hk[hover].p; pilar.position.set(p.x, p.y - 10 + 60, p.z); }
     }
 
@@ -212,22 +202,12 @@
       poolS.forEach((l, k) => { const e = ss[k]; if (!e || e[0] > 60) { l.intensity = 0; return; } const f = e[1]; l.position.copy(f.w); l.target.position.copy(f.tg); l.color.copy(f.c); l.distance = f.d; l.angle = f.ang; l.penumbra = f.pen; l.intensity = f.i * (M.luzK || 1) * Math.min(1, (60 - e[0]) / 15); });
     }
 
-    scene.add(sun.target);
-    const sunOff = (M.sunOff = sun.position.clone().setLength(45)); // perto: a sombra só precisa cobrir os arredores da câmera; à noite, a lua
-    /* a sombra do sol cobre um quadrado em volta da câmera. Em vez de refazer o mapa de sombra a cada quadro, o centro
-       anda em degraus de 5 m (e quando o tema muda a direção do sol): parado ou olhando em volta, a sombra não custa nada */
-    const sc0 = new T.Vector3(1e9, 0, 0), sDir = new T.Vector3();
-    function sombra(p) { const x = Math.round(p.x / 5) * 5, z = Math.round(p.z / 5) * 5, y = Math.round(p.y / 5) * 5;
-      if (x === sc0.x && y === sc0.y && z === sc0.z && sDir.equals(sunOff)) return; sc0.set(x, y, z); sDir.copy(sunOff);
-      sun.target.position.copy(sc0); sun.position.copy(sc0).add(sunOff); sun.target.updateMatrixWorld(); M.renderer.shadowMap.needsUpdate = true; }
-    M.refazSombra = () => { sc0.x = 1e9; };
-
     let prevT = 0;
     M.camTick = (t) => {
       const dt = Math.min(0.05, t - prevT); prevT = t;
       // uma câmera de fora (os créditos do fim, ou um teste com M.camFix = [olho, alvo]) toma o lugar do passeio
       if (M.cinema || M.camFix) { if (M.cinema) M.cinema(t, dt, camera); else { camera.position.set(...M.camFix[0]); camera.lookAt(...M.camFix[1]); }
-        M.semCorte = false; sombra(camera.position); luzes(camera.position); return; }
+        luzes(camera.position); return; }
       if (voo) {
         if (voo.t0 == null) voo.t0 = t;
         const u = Math.min(1, (t - voo.t0) / voo.dur), e = suave(u);
@@ -251,16 +231,15 @@
       } else {
         // no lugar: a posição dele, um balanço quase imperceptível, e o olhar em volta (arrasto + mouse)
         const n = noLugar(aqui); olho.copy(n.p); olho.x += Math.sin(t * 0.13) * 0.05; olho.y += Math.sin(t * 0.21) * 0.025;
-        const g = chao(olho.x, olho.z) + 1.3; if (olho.y < g) olho.y = g;
+        
         yawA += (yaw - yawA) * Math.min(1, dt * 6); pitchA += (pitch - pitchA) * Math.min(1, dt * 6);
         camera.position.copy(olho); tmp.copy(n.o).sub(olho); const L0 = tmp.length();
         tmp.applyAxisAngle(up, yawA - mx * 0.35); tmp.y += (pitchA - my * 0.18) * L0; camera.lookAt(tmp.add(olho)); mira.copy(tmp);
       }
-      // lá de cima a cidade inteira aparece: nada é cortado pela distância e a névoa quase some
-      const alto = camera.position.y; M.semCorte = modo !== "lugar" && alto > 40;
-      const fCeu = M.fogKCeu != null ? M.fogKCeu : 0.45, k = modo === "lugar" ? 1 : Math.max(fCeu, Math.min(1, 1 - (alto - 25) / 70)); fogK += (k - fogK) * Math.min(1, dt * 4);
+      // lá de cima a névoa afina, para a cidade aparecer
+      const alto = camera.position.y; const k = modo === "lugar" ? 1 : Math.max(modo === "capa" ? 0.34 : 0.24, Math.min(1, 1 - (alto - 5) / 30)); fogK += (k - fogK) * Math.min(1, dt * 4);
       if (M.fogDens && scene.fog) scene.fog.density = M.fogDens * fogK;
-      sombra(camera.position); luzes(camera.position); carimbos();
+      luzes(camera.position); carimbos();
     };
     const setas = document.createElement("div"); setas.className = "setas";
     setas.innerHTML = `<button type="button" class="ant" aria-label="Voltar pela rua">‹</button><button type="button" class="prox" aria-label="Seguir pela rua"><span>Seguir</span>›</button>`;
@@ -278,7 +257,7 @@
     { const loop = () => { setas.querySelector(".ant").disabled = aqui <= 0; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
     /* ---------- a capa ---------- */
-    const CAPA = poseCeu(-6, { p: V3(), o: V3() }); addEventListener("resize", () => poseCeu(-6, CAPA)); // a capa é a cidade vista de cima, como o mapa
+    const CAPA = poseCeu(-10, { p: V3(), o: V3() }); addEventListener("resize", () => poseCeu(-10, CAPA)); // a capa é a cidade vista de cima, como o mapa
     const cs2 = document.createElement("style");
     cs2.textContent = `.capa{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(28px,6vw) max(70px,11vh);
         background:linear-gradient(to top,rgba(14,8,14,.72),rgba(14,8,14,.2) 45%,transparent 70%);color:#fff4e6;opacity:0;pointer-events:none;transition:opacity 1s}
@@ -309,7 +288,7 @@
 
     /* ---------- o que o controle pelo celular pode pedir agora (sem cursor: botões com nome) ---------- */
     M.acoes = () => {
-      if (modo === "capa") return [{ id: "comecar", t: "Entrar na cidade", sub: "desce para a rua", tipo: "seguir" }];
+      if (modo === "capa") return [{ id: "comecar", t: "Entrar na cidade", sub: "desce para o beco", tipo: "seguir" }];
       if (M.dentro && M.acoesDentro) return M.acoesDentro();
       const n = noLugar(aqui), prox = noLugar(Math.min(lugares.length - 1, aqui + 1)), a = [];
       if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão (Ato 2)" : "próximo lugar", tipo: "seguir" });

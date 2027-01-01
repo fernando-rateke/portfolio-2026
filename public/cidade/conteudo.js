@@ -1,7 +1,5 @@
-/* O portfólio dentro da cidade. Cada loja da rua é uma matéria (a placa em japonês, o nome em português ao passar o
-   mouse); a cafeteria é o "Quem sou". No resto do caminho: o mural de avisos da escadaria guarda os certificados, o
-   santuário os agradecimentos (o mural de nomes, as quatro lanternas e a placa da família na casa do arrozal), o quadro
-   de emas os recados dos visitantes, a casa do arrozal a jornada (1º e 2º ano) e o torii do lago o futuro. Clicar ou tocar abre um painel de papel; as atividades ficam no Pavilhão (/pavilhao/atividades.json); antes vinham de /cidade/atividades.json. */
+/* O portfólio dentro da cidade: a cafeteria é o "Quem sou" e o mural do pátio, no fim do beco, guarda os certificados.
+   Clicar ou tocar abre um painel de papel; as atividades ficam no Pavilhão (/pavilhao/atividades.json). */
 (() => {
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
@@ -312,17 +310,6 @@
     }
     // o quadro de madeira com telhadinho e as plaquinhas de cinco lados, no pátio do santuário
     const quadro = new T.Group(); const placas = [];
-    if (M.J && M.haiden) { // (o santuário saiu do Ato 1: sem ele, o quadro de emas não é montado)
-      const J = M.J, MD = J.MADEIRA_ESC(), HK = J.HINOKI();
-      const box = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; quadro.add(o); return o; };
-      for (const x of [-1.3, 1.3]) box(0.12, 2.1, 0.12, MD, x, 1.05, 0);
-      for (const y of [1.0, 1.42, 1.84]) box(2.7, 0.06, 0.06, HK, 0, y, 0.02);
-      const teto = box(3.1, 0.08, 0.7, MD, 0, 2.16, 0); teto.rotation.x = 0.0; box(3.2, 0.1, 0.12, MD, 0, 2.24, 0);
-      const sh = new T.Shape(); const w = 0.2, hh = 0.15; sh.moveTo(-w / 2, -hh / 2); sh.lineTo(w / 2, -hh / 2); sh.lineTo(w / 2, hh * 0.18); sh.lineTo(0, hh / 2); sh.lineTo(-w / 2, hh * 0.18); sh.closePath();
-      const geo = new T.ShapeGeometry(sh); const uv = geo.attributes.uv, pg = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pg.getX(i) + w / 2) / w, (pg.getY(i) + hh / 2) / hh);
-      for (let r = 0; r < 3; r++) for (let k = 0; k < 11; k++) { const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: "#d8b888", roughness: 0.8, side: T.DoubleSide })); m.position.set(-1.15 + k * 0.23 + (r % 2) * 0.1, [0.92, 1.34, 1.76][r], 0.06); m.rotation.z = (Math.random() - 0.5) * 0.12; quadro.add(m); placas.push(m); }
-      quadro.position.set(7.2, (M.L ? M.L.Y_TOPO : 18), -132); quadro.rotation.y = -Math.PI / 2; scene.add(quadro);
-    }
     function pendurar() {
       placas.forEach((m, k) => { const e = emas[k]; const old = m.material.map; if (old) old.dispose();
         m.material.map = M.canvasTex(128, 96, (c, W, H) => { c.fillStyle = "#d9b98a"; c.fillRect(0, 0, W, H); c.strokeStyle = "rgba(90,60,30,.5)"; c.lineWidth = 2; for (let y = 8; y < H; y += 11) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y + 2); c.stroke(); }
@@ -373,7 +360,7 @@
     const caixa = (w, h, d, x, y, z, ry = 0) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide })); b.position.set(x, y, z); b.rotation.y = ry; scene.add(b); return b; };
     const nomes = Object.fromEntries(Object.entries(byId).map(([k, v]) => [k, v.name])); nomes.perfil = "A cafeteria";
     for (const l of M.lojas || []) { const go = () => (M.temSala && M.temSala(l.id) ? M.entrar(l.id) : abrir(l.id, l)); for (const o of l.alvos) marca(o, nomes[l.id], go); marca(caixa(0.2, 3.2, 3.6, l.porta.x, 1.7, l.porta.z), nomes[l.id], go);
-      marcador(nomes[l.id], new T.Vector3(l.porta.x - l.side * 0.9, 3.35, l.porta.z), go, 42, l.kanji); }
+      marcador(nomes[l.id], new T.Vector3(l.porta.x - l.side * 0.35, 2.55, l.porta.z), go, 42, l.kanji); }
     /* uma tábua de madeira com o texto na vertical (de cima para baixo), como as tábuas de nomes dos santuários */
     function tabua(rotulo, txt, w, h, fundo, tinta) { return M.canvasTex(w, h, (c) => {
       c.fillStyle = fundo; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(90,60,30,.18)"; c.lineWidth = 1.5; for (let x = 6; x < w; x += 9) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 3, h); c.stroke(); }
@@ -382,13 +369,12 @@
       let y0 = 0; if (rotulo) { c.fillStyle = "#b5301b"; c.font = `600 ${Math.round(w * 0.22)}px ${M.JPS}`; c.fillText(rotulo, 0, -w * 0.2); y0 = w * 0.17; }
       let fs = Math.round(w * (rotulo ? 0.26 : 0.4)); c.fillStyle = tinta; c.font = `600 ${fs}px ${M.JPS}`; while (c.measureText(txt).width > h - 28 && fs > 9) c.font = `600 ${(fs -= 1)}px ${M.JPS}`;
       c.fillText(txt, 0, y0); c.restore(); }); }
-    const J0 = () => (M.J ? M.J.MADEIRA_ESC() : new T.MeshStandardMaterial({ color: "#4a3a2e" }));
     if (M.L) {
-      const L = M.L, YT = L.Y_TOPO;
-      /* os certificados ficam num kōsatsu (o mural de avisos com telhado dos antigos vilarejos), num terraço de pedra
-         ao lado da escadaria. Cada certificado é uma folha pendurada; tocar numa folha abre aquele certificado. */
-      if (M.J && L.KOSATSU.y != null) {
-        const K = L.KOSATSU, J = M.J, MD = J.MADEIRA_ESC(), HK = J.HINOKI(), mural = new T.Group();
+      const L = M.L;
+      /* os certificados ficam num kōsatsu (o mural de avisos com telhado dos antigos vilarejos), no pátio
+         do fim do beco. Cada certificado é uma folha pendurada; tocar numa folha abre aquele certificado. */
+      {
+        const K = L.KOSATSU, MD = M.banhar(M.pbr("wood_planks_grey", [1, 1], { metalness: 0, color: "#a89a88" })), HK = M.banhar(M.pbr("weathered_planks", [1.6, 1], { metalness: 0, color: "#c8b8a0" })), mural = new T.Group();
         const pb = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; mural.add(o); return o; };
         for (const x of [-1.85, 1.85]) pb(0.16, 2.9, 0.16, MD, x, 1.45, 0);
         pb(3.5, 1.86, 0.06, HK, 0, 1.63, -0.02); pb(3.62, 0.08, 0.1, MD, 0, 2.6, 0); pb(3.62, 0.08, 0.1, MD, 0, 0.68, 0);
@@ -411,64 +397,11 @@
         for (const [k, rot, txt, ai] of [[0, "Orientação", "Prof. Wagner de Sousa Santos", 3], [1, "Equipe AcousticBuild", "Maria Eduarda Tessari · Julia Veríssimo · Sara Rotenski Pereira", 4]]) {
           const tb = tabua(rot, txt, 120, 620, "#e9dcc0", "#2a1c14"); const m = new T.Mesh(new T.PlaneGeometry(0.26, 1.62), new T.MeshStandardMaterial({ map: tb, emissiveMap: tb, emissive: new T.Color("#ffe8c8"), emissiveIntensity: 0.18, roughness: 0.85 }));
           m.position.set(2.13 + k * 0.3, 1.63, 0.03); mural.add(m); marca(m, k ? "A equipe do AcousticBuild" : "Prof. Wagner, o orientador", () => M.abrirAtividade("agradecimentos", ai)); }
-        // duas lanternas pequenas na frente, que acendem à noite
-        for (const s of [-1, 1]) { const t = J.toro(0.6); t.position.set(s * 2.05, 0, 0.6); mural.add(t); (M.toros = M.toros || []).push(t); }
+        M.luzFonte(new T.Vector3(K.x - 1.0, K.y + 2.9, K.z + 1.3), "#ffd0a0", 0.45, 7); // a lâmpada que ilumina as folhas
         mural.position.set(K.x + 0.6, K.y, K.z); mural.rotation.y = -1.05; scene.add(mural);
         marca(caixa(4.4, 3.2, 0.6, K.x + 0.6, K.y + 1.6, K.z, -1.05), "Certificados", () => abrir("certificados"));
         marcador("Certificados", new T.Vector3(K.x + 0.6, K.y + 3.6, K.z), () => abrir("certificados"), 30, "証");
       }
-      if (M.haiden) marcador("Agradecimentos", new T.Vector3(M.haiden.position.x, YT + 5.4, M.haiden.position.z + 4.4), () => abrir("agradecimentos"), 34, "感謝");
-      /* o mural dos nomes, ao lado do santuário: como as tábuas com os nomes de quem contribuiu que os santuários
-         de verdade têm. Quatro grupos (família, professores, Iniciação Científica, amigos), cada nome numa tábua;
-         tocar num grupo abre o agradecimento daquele grupo. */
-      if (M.haiden && M.J) {
-        const J = M.J, MD = J.MADEIRA_ESC(), nomes = new T.Group(), TW = 0.22, HW = 0.34, TH = 1.36, PX = 400, gap = 0.16;
-        const larg = GRUPOS.reduce((a, g) => a + HW + g.nomes.length * TW, 0) + gap * (GRUPOS.length - 1);
-        const bx = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; nomes.add(o); return o; };
-        for (const x of [-larg / 2 - 0.12, larg / 2 + 0.12]) bx(0.18, 2.75, 0.18, MD, x, 1.375, 0);
-        bx(larg + 0.3, 0.1, 0.12, MD, 0, 2.38, 0); bx(larg + 0.3, 0.1, 0.12, MD, 0, 0.86, 0); bx(larg + 0.2, 1.5, 0.05, MD, 0, 1.62, -0.05);
-        for (const s of [-1, 1]) { const r = bx(larg + 1.0, 0.06, 0.6, MD, 0, 2.86, s * 0.26); r.rotation.x = s * 0.5; } bx(larg + 1.1, 0.08, 0.08, MD, 0, 3.0, 0);
-        let x0 = -larg / 2;
-        GRUPOS.forEach((gr) => { const w = HW + gr.nomes.length * TW, cw = Math.round(w * PX), ch = Math.round(TH * PX);
-          const tex = M.canvasTex(cw, ch, (c) => { c.fillStyle = "#2a1c14"; c.fillRect(0, 0, cw, ch);
-            // a tábua do grupo: laca vermelha, o kanji grande e o nome do grupo
-            const hw = HW * PX; c.fillStyle = "#a8251c"; c.fillRect(3, 0, hw - 6, ch); c.fillStyle = "#f4ead6"; c.font = `700 ${Math.round(hw * 0.62)}px ${M.JP}`; c.textAlign = "center"; c.textBaseline = "middle";
-            [...gr.k].forEach((ch1, i) => c.fillText(ch1, hw / 2, hw * 0.62 + i * hw * 0.78)); c.save(); c.translate(hw / 2, hw * 2.05); c.rotate(Math.PI / 2); c.textAlign = "left"; c.font = `600 ${Math.round(hw * 0.2)}px ${M.JPS}`; c.fillText(gr.nome, 0, 0); c.restore();
-            gr.nomes.forEach((n, i) => { const tw = TW * PX, x = hw + i * tw; const tb = tabua("", n, Math.round(tw) - 6, ch - 4, i % 2 ? "#e2d2b2" : "#eadcc0", "#1e140e"); c.drawImage(tb.image, x + 3, 2); }); });
-          const m = new T.Mesh(new T.PlaneGeometry(w, TH), new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T.Color("#ffe6c4"), emissiveIntensity: 0.16, roughness: 0.85 }));
-          m.position.set(x0 + w / 2, 1.62, 0.0); m.receiveShadow = true; nomes.add(m); marca(m, `${gr.nome}: ${gr.nomes.length} ${gr.nomes.length > 1 ? "nomes" : "nome"}`, () => M.abrirAtividade("agradecimentos", gr.i));
-          // nos professores, cada um abre o seu agradecimento
-          if (gr.i === 2) [2, 3].forEach((ai, k) => { const b = new T.Mesh(new T.PlaneGeometry(TW, TH), new T.MeshBasicMaterial({ visible: false })); b.position.set(x0 + HW + TW * (k + 0.5), 1.62, 0.03); nomes.add(b); marca(b, ai === 2 ? "Professora Natali da Silva Rego" : "Professor Wagner de Sousa Santos", () => M.abrirAtividade("agradecimentos", ai)); });
-          x0 += w + gap; });
-        const hp = M.haiden.position; nomes.position.set(hp.x + 8.3, YT, hp.z + 17.5); nomes.rotation.y = -1.07; scene.add(nomes);
-        marcador("Quem veio junto", new T.Vector3(hp.x + 8.3, YT + 3.6, hp.z + 17.5), () => abrir("agradecimentos"), 24, "縁");
-
-        /* quatro lanternas de papel na frente do santuário: 家族, 先生, 研究, 友. À noite, quando a gente chega ao
-           santuário, elas acendem uma por vez. */
-        const lant = GRUPOS.map((gr, k) => { const c = M.chochin(gr.k); c.traverse((o) => { if (o.isPointLight) o.visible = false; });
-          const body = c.children.find((o) => o.isMesh && o.geometry.type === "LatheGeometry"); body.material = body.material.clone(); body.material.userData.proprio = true;
-          c.scale.setScalar(1.35); c.position.set(hp.x - 3.75 + k * 2.5, YT + 3.62, hp.z + 3.74); scene.add(c);
-          const fio = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.34, 4), MD); fio.position.set(c.position.x, YT + 4.15, c.position.z); scene.add(fio);
-          marca(body, `${gr.k} · ${gr.nome}`, () => M.abrirAtividade("agradecimentos", gr.i)); return { m: body.material, t: 0 }; });
-        if (M.luzFonte) M.luzFonte(new T.Vector3(hp.x, YT + 3.4, hp.z + 4.3), "#ff9a5a", 1.2, 9);
-        let chegou = -1;
-        M.ticks.push((t) => { const noite = M.tema === "noite", aqui = M.lugarAtual && M.lugares && (M.lugares[M.lugarAtual()] || {}).id === "santuario";
-          if (noite && aqui && chegou < 0) chegou = t; if (!noite) chegou = -1;
-          lant.forEach((l, k) => { const alvo = !noite ? 0.35 : chegou < 0 ? 0.08 : t - chegou > 0.6 + k * 0.9 ? 1.5 : 0.08; l.t += (alvo - l.t) * 0.06; l.m.emissiveIntensity = l.t * (noite ? 1 + Math.sin(t * 3 + k) * 0.04 : 1); }); });
-      }
-      // a família mora na casa do arrozal: a plaquinha com o nome da família (表札) na entrada
-      if (M.casa) { M.casa.updateMatrixWorld(true); const tb = M.canvasTex(120, 360, (c, w, h) => { c.fillStyle = "#e8d8b8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#5a4030"; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6);
-          c.fillStyle = "#1e140e"; c.font = `700 62px ${M.JP}`; c.textAlign = "center"; c.textBaseline = "middle"; ["ラ", "テ", "ケ"].forEach((k, i) => c.fillText(k, w / 2, 62 + i * 76)); c.font = `600 22px ${M.JPS}`; c.fillText("Rateke", w / 2, h - 34); });
-        const pl = new T.Mesh(new T.BoxGeometry(0.3, 0.9, 0.04), [J0(), J0(), J0(), J0(), new T.MeshStandardMaterial({ map: tb, emissiveMap: tb, emissive: new T.Color("#ffe0b0"), emissiveIntensity: 0.15, roughness: 0.8 }), J0()]);
-        pl.position.copy(M.casa.localToWorld(new T.Vector3(1.1, 2.0, 3.64))); pl.rotation.y = M.casa.rotation.y; scene.add(pl);
-        marca(pl, "A família", () => M.abrirAtividade("agradecimentos", 1)); marcador("A família", pl.position.clone().add(new T.Vector3(0, 2.6, 0)), () => M.abrirAtividade("agradecimentos", 1), 46, "家族"); }
-      if (quadro.children.length) marcador("Quadro de emas", new T.Vector3(quadro.position.x, YT + 2.6, quadro.position.z), abrirEmas, 26, "絵馬");
-      if (M.casa) marcador("A jornada", new T.Vector3(M.casa.position.x, M.casa.position.y + 8.2, M.casa.position.z), () => abrir("jornada"), 46, "旅");
-      if (M.toriiLago) marcador("O futuro", new T.Vector3(M.toriiLago.position.x, L.Y_AGUA + 12.5, M.toriiLago.position.z), () => abrir("futuro"), 60, "未来");
-      if (M.haiden) marca(caixa(11, 6, 8, M.haiden.position.x, YT + 3, M.haiden.position.z), "Agradecimentos", () => abrir("agradecimentos"));
-      if (quadro.children.length) marca(caixa(3, 2.4, 0.6, quadro.position.x, YT + 1.2, quadro.position.z, quadro.rotation.y), "Quadro de emas", abrirEmas);
-      if (M.casa) marca(caixa(9, 7, 13, M.casa.position.x, M.casa.position.y + 3.5, M.casa.position.z), "A jornada", () => abrir("jornada"));
-      if (M.toriiLago) marca(caixa(10, 13, 2, M.toriiLago.position.x, L.Y_AGUA + 5, M.toriiLago.position.z), "Perspectivas para o futuro", () => abrir("futuro"));
     }
     const rc = new T.Raycaster(), ptr = new T.Vector2();
     const pick = (x, y) => (M.dentro ? M.dentro.pick(x, y) : pickCidade(x, y));

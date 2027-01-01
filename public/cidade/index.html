@@ -12,7 +12,7 @@
   canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
   /* o clima: a cidade com as cores lavadas de um dia de chuva (menos saturação, um pouco mais de contraste), os cantos
      escurecidos e um grão de filme bem leve por cima. Só filtro de cor e uma camada fixa: quase não custa nada. */
-  #c { filter: saturate(.55) contrast(1.12) brightness(.95); }
+  #c { filter: saturate(.72) contrast(1.05); }
   #clima { position: fixed; inset: 0; pointer-events: none; z-index: 1;
     background: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,14,12,.42) 100%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
@@ -44,18 +44,13 @@
 <script src="/vale/gltf.js"></script>
 <script src="/cidade/meshopt.js"></script>
 <script src="/cidade/cidade.js"></script>
-<script src="/cidade/anim.js"></script>
-<script src="/cidade/japao.js"></script>
 <script src="/cidade/mundo.js"></script>
-<script src="/cidade/natureza.js"></script>
 <script src="/cidade/caminho.js"></script>
-<script src="/cidade/magia.js"></script>
 <script src="/cidade/neblina.js"></script>
 <script src="/cidade/chuva.js"></script>
 <script src="/cidade/conteudo.js"></script>
 <script src="/cidade/lojas.js"></script>
 <script src="/cidade/apresentacao.js"></script>
-<script src="/cidade/tema.js"></script>
 <script src="/cidade/porta.js"></script>
 </body>
 </html>

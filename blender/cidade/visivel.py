@@ -56,6 +56,14 @@ for off in (V(27, 36, 34), V(6, 64, 34)):
         for p in (p_cafe, rot, p_porta): voos.append(bez(c, ((c + p) / 2) * (1, 0, 1) + (0, c[1] * 1.05, 0), p + (0, 24, 1.5), p))
         for p in (p_cafe, p_cert, p_porta): voos.append(bez(p, p + (0, 20, 0), c + (4, -4, 6), c))
     for g in np.linspace(-0.22, 0.22, 9): x, y, z = off; ceu += [V(-6 + x * math.cos(g) + z * math.sin(g), 3 + y + dy, -10 - x * math.sin(g) + z * math.cos(g)) for dy in (-1.5, 0, 1.5)]
+def catmull(P, n=40):  # centripeta, como a CatmullRomCurve3 do three.js
+    P = [V(*p) for p in P]; P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]; out = []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        t1 = np.linalg.norm(b - a) ** 0.5; t2 = t1 + np.linalg.norm(c - b) ** 0.5; t3 = t2 + np.linalg.norm(d - c) ** 0.5; t = np.linspace(t1, t2, n)[:, None]
+        A1 = (t1 - t) / t1 * a + t / t1 * b; A2 = (t2 - t) / (t2 - t1) * b + (t - t1) / (t2 - t1) * c; A3 = (t3 - t) / (t3 - t2) * c + (t - t2) / (t3 - t2) * d; B1 = (t2 - t) / t2 * A1 + t / t2 * A2; B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3; out.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
+    return np.concatenate(out)
+DESCIDA = [(21, 39, 24), (12.5, 25, 17), (6.2, 14.73, 9.17), (5.23, 10.62, 4.65), (4.23, 5.62, -1.96), (2.78, 3.58, -4.77), (0.1, 1.91, -8.42), (-1.9, 1.62, -12)]  # da capa a cafeteria (caminho.js)
+voos += [catmull(DESCIDA)] * 3
 voos = np.concatenate(voos); alto = voos[:, 1] - chao(voos[:, 2]); ceu = np.array(ceu + list(voos[voos[:, 1] >= 20][::9])); amostras.append(ceu); trechos.append("ceu")
 ar = voos[(alto > 2.2) & (voos[:, 1] < 20)]; AR = 5.0; chaves = np.floor(ar / AR).astype(int)
 for c in np.unique(chaves, axis=0):

@@ -77,8 +77,29 @@
       voar(alvoP, alvoO, b, c, dur, n.rota ? () => seguir([...n.rota, n.p], n.o, fim) : fim);
       modo = "descendo"; aqui = k; ui(); }
     // seguir uma rota a pé: a câmera anda pela curva olhando um pouco à frente e, no fim, vira para o que se vai ver
-    function seguir(pts, olharFim, fim) { const c = new T.CatmullRomCurve3(pts.map((p) => p.clone()), false, "centripetal"); const L0 = c.getLength();
-      rota = { c, o: olharFim.clone(), t0: null, dur: Math.max(2.0, Math.min(8, L0 / 8)), fim }; modo = "descendo"; }
+    /* op (opcional): nome do passeio (vida.js põe as coisas para acontecer nele), vel(ponto, quanto falta) em metros por segundo, e
+       mira(e): para onde se olha em cada altura do caminho. Sem vel, a duração sai do comprimento. */
+    function seguir(pts, olharFim, fim, op = {}) { const c = new T.CatmullRomCurve3(pts.map((p) => p.clone()), false, "centripetal"); const L0 = c.getLength();
+      rota = { c, o: olharFim.clone(), t0: null, dur: Math.max(2.0, Math.min(8, L0 / 8)), fim, op, L: L0, t: 0, pressa: false }; modo = "descendo";
+      if (op.vel) { const n = 240, tab = [0], p = V3(); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n; c.getPointAt(f, p); tab.push(tab[i] + L0 / n / (op.vel(p, L0 * (1 - f)) * Math.min(1, 0.22 + f * 14, 0.16 + (1 - f) * 12))); } rota.tab = tab; rota.dur = tab[n]; }
+      if (M.vida) M.vida.comecar(op.nome || ""); }
+    // quanto do caminho já foi andado depois de t segundos
+    const andado = (r) => { if (!r.tab) { const u = Math.min(1, r.t / r.dur); return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; } let a = 0, b = r.tab.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (r.tab[m] <= r.t) a = m; else b = m; } return Math.min(1, (a + Math.min(1, (r.t - r.tab[a]) / (r.tab[b] - r.tab[a]))) / (r.tab.length - 1)); };
+    // quem tem pressa toca na tela (ou aperta espaço, Enter ou a seta) e o passeio acelera
+    const aviso = document.createElement("div"); aviso.className = "apressar"; aviso.textContent = "Toque para apressar"; aviso.setAttribute("aria-hidden", "true"); if (!M.Q.has("limpo")) document.body.appendChild(aviso);
+    { const s = document.createElement("style"); s.textContent = `.apressar{position:fixed;right:22px;bottom:30px;z-index:6;font:600 13px/1 "Shippori Mincho",Georgia,serif;letter-spacing:.14em;color:#f6eee2;text-shadow:0 1px 8px #000,0 0 2px #000;opacity:0;transition:opacity .8s;pointer-events:none}.apressar.on{opacity:.75}@media (max-width:600px){.apressar{bottom:84px;right:16px}}`; document.head.appendChild(s); }
+    M.apressar = () => { if (rota) rota.pressa = true; }; M.rotaK = 1;
+    { let pt = null; const botao = (e) => e.target.closest && e.target.closest("button, a, input, [role=button]"); addEventListener("pointerdown", (e) => { pt = botao(e) ? null : [e.clientX, e.clientY]; }, true); addEventListener("pointerup", (e) => { if (pt && rota && rota.t > 0.6 && Math.hypot(e.clientX - pt[0], e.clientY - pt[1]) < 8) M.apressar(); pt = null; }, true);
+      addEventListener("keydown", (e) => { if (rota && rota.t > 0.6 && !e.repeat && [" ", "Enter", "ArrowRight", "PageDown"].includes(e.key)) { M.apressar(); e.preventDefault(); } }); }
+    /* da capa à cafeteria: plana por cima dos telhados, passa pela casa dos corvos e desce pelo vão do beco. Os pontos foram
+       escolhidos por cálculo para ficar a quase um metro de tudo (e dos fios de luz); se mudarem, mude também em blender/cidade/visivel.py e rode de novo. */
+    const DESCIDA = [[12.5, 25, 17], [6.2, 14.73, 9.17], [5.23, 10.62, 4.65], [4.23, 5.62, -1.96], [2.78, 3.58, -4.77], [0.1, 1.91, -8.42]].map((p) => V3(...p));
+    const OLHAR = new T.CatmullRomCurve3([[-6, 3, -10], [-5, 3.5, -12], [-3.4, 4.3, -10], [-1.4, 3.6, -11], [-1.9, 2.3, -15], [-3.1, 2.2, -18]].map((p) => V3(...p)), false, "centripetal");
+    function descer() { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return pousar(0, false); const n = noLugar(0); fecharTudo(); aqui = 0; seguir([camera.position.clone(), ...DESCIDA, n.p], n.o, () => { modo = "lugar"; yaw = pitch = yawA = pitchA = 0; chegou(0); },
+        { nome: "descida", vel: (p, falta) => (falta > 34 ? 9 : falta > 23 ? 5 : falta > 11 ? 2.3 : 3.2), mira: (e, o) => OLHAR.getPoint(e, o) }); ui(); }
+    // o ritmo do beco: passo normal, quase parado enquanto a boneca salta, devagar diante da janela da sombra
+    const PASSO = [[-24, 4.2], [-27.4, 1.3], [-28, 0.6], [-31.5, 0.6], [-34, 2.4], [-36.4, 1.1], [-39, 1.1], [-41.5, 4.2], [-43.5, 5.4], [-56, 5.4], [-60, 3.4]];
+    const ritmo = (p) => { for (let i = 1; i < PASSO.length; i++) if (p.z > PASSO[i][0]) { const [a, va] = PASSO[i - 1], [b, vb] = PASSO[i], k = Math.max(0, Math.min(1, (p.z - a) / (b - a))); return va + (vb - va) * k; } return 3.2; };
     M.seguirRota = seguir;
     /* ir a um lugar "pelo mapa" (o controle pelo celular e os botões): a câmera sobe até o céu, mostra a cidade e desce
        no lugar; de dentro da cafeteria, sai antes. auto: ao chegar, entra (na cafeteria) */
@@ -90,11 +111,11 @@
     function andarAte(k, auto) { const de = noLugar(aqui), n = noLugar(k), a = camera.position.clone(), pts = [a];
       const s = Math.sign(n.p.z - a.z); pts.push(...trecho(a.z + s * 3, n.p.z - s * 2), n.p); // pelo meio do beco, curva por curva
       fecharTudo();
-      seguir(pts, n.o, () => { modo = "lugar"; aqui = k; yaw = pitch = yawA = pitchA = 0; chegou(k); if (auto && n.entrar && M.entrar) setTimeout(() => M.entrar(n.entrar), 350); });
+      seguir(pts, n.o, () => { modo = "lugar"; aqui = k; yaw = pitch = yawA = pitchA = 0; chegou(k); if (auto && n.entrar && M.entrar) setTimeout(() => M.entrar(n.entrar), 350); }, n.id === "certificados" ? { nome: "beco", vel: ritmo } : {});
       aqui = k; ui(); }
     M.ir = (id, auto = true) => { const k = N.findIndex((n) => n.id === id); if (k >= 0) pelo(k, auto); };
     const fecharTudo = () => { if (M.painelAberto && M.painelAberto()) M.fechar(); };
-    M.irPara = pousar; M.pular = (k) => { voo = null; modo = "lugar"; aqui = Math.max(0, Math.min(lugares.length - 1, k)); yaw = pitch = yawA = pitchA = 0; chegou(aqui, true); };
+    M.irPara = pousar; M.pular = (k) => { voo = rota = null; if (M.vida) M.vida.comecar(""); modo = "lugar"; aqui = Math.max(0, Math.min(lugares.length - 1, k)); yaw = pitch = yawA = pitchA = 0; chegou(aqui, true); };
     M.mapa = () => (modo === "capa" ? comecar() : modo === "ceu" || modo === "subindo" ? pousar(aqui) : subir());
     M.noCeu = () => modo !== "lugar"; M.andando = () => !!(voo || rota);
     M.lugarAtual = () => aqui;
@@ -205,7 +226,7 @@
 
     let prevT = 0;
     M.camTick = (t) => {
-      const dt = Math.min(0.05, t - prevT); prevT = t;
+      const passou = Math.max(0, Math.min(0.25, t - prevT)), dt = Math.min(0.05, passou); prevT = t; if (!rota) M.rotaK = 1; aviso.classList.toggle("on", !!(rota && rota.op.nome && !rota.pressa && rota.t > 1.5 && rota.t < rota.dur - 1.5));
       // uma câmera de fora (os créditos do fim, ou um teste com M.camFix = [olho, alvo]) toma o lugar do passeio
       if (M.cinema || M.camFix) { if (M.cinema) M.cinema(t, dt, camera); else { camera.position.set(...M.camFix[0]); camera.lookAt(...M.camFix[1]); }
         luzes(camera.position); return; }
@@ -216,10 +237,15 @@
         camera.position.copy(olho); camera.lookAt(mira);
         if (u >= 1) { const f = voo.fim; voo = null; f(); }
       } else if (rota) {
-        if (rota.t0 == null) rota.t0 = t;
-        const u = Math.min(1, (t - rota.t0) / rota.dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        rota.c.getPointAt(e, olho); rota.c.getPointAt(Math.min(1, e + 0.06), tmp); tmp.y += 0.05;
-        mira.copy(tmp).lerp(rota.o, Math.max(0, (u - 0.7) / 0.3) ** 2); camera.position.copy(olho); camera.lookAt(mira);
+        M.rotaK += ((rota.pressa ? 3.5 : 1) - M.rotaK) * Math.min(1, dt * 5); rota.t += passou * M.rotaK;
+        const u = Math.min(1, rota.t / rota.dur), e = u >= 1 ? 1 : andado(rota), V = M.vida;
+        rota.c.getPointAt(e, olho);
+        if (rota.op.mira) rota.op.mira(e, mira); else { rota.c.getPointAt(Math.min(1, e + 0.06), tmp); tmp.y += 0.05; mira.copy(tmp).lerp(rota.o, Math.max(0, ((rota.tab ? e : u) - 0.7) / 0.3) ** 2); }
+        camera.position.copy(olho);
+        if (V) { V.noCaminho(rota.op.nome, olho, rota.L * (1 - e)); const k = Math.min(0.94, V.olhar.k * (camera.aspect < 1 ? 1.5 : 1)) * Math.min(1, (1 - e) * 8); // o que acontece em volta puxa o olhar, sem tirar a câmera do caminho
+          if (k > 0) { mira.sub(olho).normalize().multiplyScalar(1 - k).addScaledVector(tmp.copy(V.olhar.p).sub(olho).normalize(), k).add(olho); } }
+        camera.lookAt(mira);
+        if (V && V.tremor > 0) { const s = V.tremor * V.tremor * 0.022; camera.rotateX(Math.sin(t * 47) * s); camera.rotateZ(Math.sin(t * 39 + 1) * s); }
         if (u >= 1) { const f = rota.fim; rota = null; f(); }
       } else if (modo === "capa") {
         // a capa: a cidade vista de cima, a câmera girando devagar em volta da rua
@@ -281,7 +307,7 @@
       <p class="frase">Técnico em Desenvolvimento de Sistemas, desenvolvedor de software e web designer. Esta cidade conta quem eu sou e o que eu faço.</p>
       <button type="button" aria-label="Entrar na cidade"><i>入</i><span>Entrar na cidade</span></button>`;
     if (!limpo) document.body.appendChild(capa);
-    function comecar() { if (modo !== "capa") return; document.body.classList.remove("capa-on"); pousar(0, false); }
+    function comecar() { if (modo !== "capa") return; document.body.classList.remove("capa-on"); descer(); }
     capa.querySelector("button").addEventListener("click", (e) => { e.stopPropagation(); comecar(); });
     addEventListener("keydown", (e) => { if (modo === "capa" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); comecar(); } });
     M.comecar = comecar; M.naCapa = () => modo === "capa";

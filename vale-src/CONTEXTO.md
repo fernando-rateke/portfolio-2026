@@ -255,3 +255,11 @@ afina. `M.irPara(k)` voa, `M.pular(k)` vai direto (testes), `M.mapa()` sobe ou d
 O dono pediu para trocar a cidade do Ato 1 inteira (prédios prontos, árvores, torii e escadaria saíram) por uma modelada no
 Blender: beco apertado, casas assimétricas e neblina, no clima de Silent Hill f. O beco aprovado por ele não deve mudar de
 forma: em `blender/cidade/gerar.py`, acréscimos guardam e devolvem o sorteio (`R.getstate`/`R.setstate`).
+
+### O que acontece enquanto a câmera anda (`public/cidade/vida.js`)
+O dono pediu mais acontecimentos no passeio. Da capa à cafeteria (uns 15 s, por cima dos telhados): uma janela pregada com
+tábuas solta uma revoada de corvos. Da cafeteria aos certificados: os corvos fogem da ponte coberta; uma boneca de porcelana
+com lírios no lugar do rosto salta do telhado para o beco, encara a câmera, agarra na parede e cruza por cima; a sombra dela
+passa atrás de uma janela de papel acesa; e no fim ela está na cumeeira do armazém. Um toque (ou espaço, Enter, seta) apressa.
+A boneca é desenho original: nada de modelo de jogo. Ritmo da câmera: `DESCIDA` e `PASSO`, em `caminho.js`. Para testes:
+`M.vida.teste`. Os sons são feitos pelo navegador e só tocam com a música ligada.

@@ -187,7 +187,8 @@ def agua_telha(f, W, L, sag, perto, c):
 
 
 def agua_zinco(f, W, L, sag, perto, c):
-    """uma agua de chapas de zinco onduladas de verdade, sobrepostas, cada uma com a sua ferrugem e um pouco torta"""
+    """uma agua de chapas de zinco onduladas de verdade, sobrepostas, cada uma com a sua ferrugem e um pouco torta.
+    8 cm acima das tabuas: com menos, a madeira do forro atravessava as ondas onde o telhado cede"""
     x = -0.05
     while x < W:
         w = min(U(0.7, 0.95) * (2.2 if LONGE else 1), W - x + 0.08); mat = R.choice(["zinco", "zinco", "zinco2", "zinco2", "zinco3"]); y1 = 0.02
@@ -195,11 +196,11 @@ def agua_zinco(f, W, L, sag, perto, c):
             l = min(U(1.5, 2.3) * (2 if LONGE else 1), L + y1 + U(0.0, 0.12)); n = 1 if LONGE else max(4, int(w / 0.08) * (4 if perto else 2))
             xs = np.linspace(0, w, n + 1); xm = (x + w / 2) / W
             o = 0.014 * np.sin(2 * math.pi * xs / 0.08) if perto else 0.0 * xs
-            g = f.t(x, y1, U(0.0, 0.03) - sag * math.sin(math.pi * min(1, max(0, xm)))).rz(U(-0.02, 0.02)).rx(U(-0.008, 0.012))
+            g = f.t(x, y1, 0.08 + U(0.0, 0.03) - sag * math.sin(math.pi * min(1, max(0, xm)))).rz(U(-0.02, 0.02)).rx(U(-0.008, 0.012))
             k = U(0.55, 1.0); grade(g, mat, xs, [-l, 0], [o, o], tom(c, k)); y1 -= l - 0.12
         x += w - 0.06
     for _ in range(int(W * L / 5)):  # pedras que seguram as chapas
-        if perto and R.random() < 0.55: a, b = U(0.2, W - 0.2), U(-L + 0.3, -0.3); s = U(0.08, 0.15); cilindro(f, "pedra2", a, b, -0.02, s, s * 1.1, s * 0.7, tom(B, U(0.4, 0.7)), 6)
+        if perto and R.random() < 0.55: a, b = U(0.2, W - 0.2), U(-L + 0.3, -0.3); s = U(0.08, 0.15); cilindro(f, "pedra2", a, b, 0.06, s, s * 1.1, s * 0.7, tom(B, U(0.4, 0.7)), 6)
 
 
 def telhado(f, W, L, incl, tipo, perto, sag, c, forro=True):
@@ -605,13 +606,15 @@ for t in topos:
     for _ in range(4): l, yy, w, g = R.choice([o for o in ocup if abs(o[1] - t[0][1]) < 9]); fio(R.choice(t) + np.array((0, 0, -0.3)), g.p((U(0.3, w - 0.3), -0.05, U(3.6, 4.6))), U(0.1, 0.4), 0.008)
 # varais com roupa esquecida, de uma janela a outra
 for y in (-9.0, 6.0, 20.5, 35.0):
-    a, b = frame_lado(y, -1).p((0, -0.1, 4.25)), frame_lado(y + 0.8, 1).p((0, -0.1, 4.1)); fio(a, b, 0.12, 0.006)
+    a, b = frame_lado(y, -1).p((0, -0.1, 4.25)), frame_lado(y + 0.8, 1).p((0, -0.1, 4.1)); LIVRE = y == 35.0  # este ficou de fora: e por ali que a boneca salta (o sorteio continua o mesmo)
+    if not LIVRE: fio(a, b, 0.12, 0.006)
     for t in np.arange(0.2, 0.8, 0.19):
         if R.random() < 0.75:
             p = a + (b - a) * t + np.array((0, 0, -0.12 * 4 * t * (1 - t))); d = (b - a) / np.linalg.norm(b - a); w, h = U(0.32, 0.5), U(0.45, 0.85); V, Q = [], []
             for i in range(5):
                 for k in range(4): e = d * (i / 4 - .5) * w; V.append(p + e + np.array((0, 0.05 * math.sin(i * 1.7 + k) * k / 3, -h * k / 3)))
-            Q = [(i * 4 + k, i * 4 + k + 1, (i + 1) * 4 + k + 1, (i + 1) * 4 + k) for i in range(4) for k in range(3)]; c = R.choice([(0.5, 0.48, 0.42), (0.35, 0.36, 0.36), (0.3, 0.08, 0.06), (0.1, 0.13, 0.2)]); M.add("pano", V, Q, [(0, 0)] * len(V), c)
+            Q = [(i * 4 + k, i * 4 + k + 1, (i + 1) * 4 + k + 1, (i + 1) * 4 + k) for i in range(4) for k in range(3)]; c = R.choice([(0.5, 0.48, 0.42), (0.35, 0.36, 0.36), (0.3, 0.08, 0.06), (0.1, 0.13, 0.2)])
+            if not LIVRE: M.add("pano", V, Q, [(0, 0)] * len(V), c)
 
 
 # ---------------------------------------------------------------- do gerador para o Blender

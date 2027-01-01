@@ -190,8 +190,9 @@
       if (o.isSpotLight) { f.tg = new T.Vector3(); o.target.getWorldPosition(f.tg); f.ang = o.angle; f.pen = o.penumbra; fontes.s.push(f); } else fontes.p.push(f); });
     for (const f of [...fontes.p, ...fontes.s]) { f.src.parent && f.src.parent.remove(f.src); if (f.src.target && f.src.target.parent) f.src.target.parent.remove(f.src.target); }
     M.luzFonte = (w, c, i, d) => fontes.p.push({ w, c: new T.Color(c), i, d, dec: 2 });
-    const poolP = Array.from({ length: 3 }, () => { const l = new T.PointLight("#fff", 0, 5, 2); scene.add(l); return l; });
-    const poolS = Array.from({ length: 1 }, () => { const l = new T.SpotLight("#fff", 0, 14, 0.9, 0.6, 1.5); scene.add(l, l.target); return l; });
+    const poolP = Array.from({ length: 2 }, () => { // as duas que existem: a do quadro dos certificados e a da porta (cada luz a mais pesa em todo pixel)
+      const l = new T.PointLight("#fff", 0, 5, 2); scene.add(l); return l; });
+    const poolS = Array.from({ length: Math.min(1, fontes.s.length) }, () => { const l = new T.SpotLight("#fff", 0, 14, 0.9, 0.6, 1.5); scene.add(l, l.target); return l; });
     const fv = new T.Vector3();
     function luzes(pos) {
       camera.getWorldDirection(fv);

@@ -49,7 +49,9 @@
     { k: "友", nome: "Amigos", i: 5, nomes: ["Cauã Canova", "Ana Maria Clara Alves Bittencourt", "Moana Astromecas Santiago", "Luana Lupi Vergara", "Ana Clara de Melo Dalma"] },
   ];
   const FUTURO = { id: "futuro", name: "Perspectivas para o futuro", desc: "O que vem depois", acts: [{ t: "Perspectivas para o futuro", s: "2027, os Estados Unidos e os jogos", r: "Ao concluir o Ensino Médio, pretendo dedicar 2027 a um período de transição e preparação acadêmica, conciliando uma experiência profissional com os estudos necessários para os processos seletivos de universidades nos Estados Unidos. Meu objetivo é ampliar minha formação em um ambiente que me permita aprofundar meus conhecimentos em tecnologia e programação, além de entrar em contato com novas perspectivas, culturas e oportunidades.\n\nAcredito que estudar nos Estados Unidos representa uma oportunidade de crescimento que vai além da formação acadêmica. Quero estar em contato com um ecossistema de inovação, desenvolver minha capacidade de trabalhar em ambientes diversos e ampliar minha visão sobre as possibilidades da tecnologia.\n\nNo longo prazo, pretendo direcionar minha carreira para a indústria de desenvolvimento de jogos, uma área que reúne alguns dos meus maiores interesses: programação, criatividade, arte e construção de narrativas. É um campo desafiador e competitivo, mas que representa uma das minhas maiores motivações profissionais.\n\nSei que esse caminho exige preparação, dedicação e disposição para enfrentar desafios. Por isso, vejo os próximos anos não apenas como uma etapa de formação, mas como uma oportunidade de construir as bases necessárias para transformar meus objetivos em realidade." }] };
-  const SELO = { perfil: ["喫茶", "#2a3a5a"], jornada: ["旅", "#3a5a3a"], certificados: ["証", "#b5301b"], agradecimentos: ["感謝", "#7a2a22"], futuro: ["未来", "#2a4a6a"], emas: ["絵馬", "#8a5a2a"] };
+  const SELO = { natureza: ["理科", "#2a6a46"], humanas: ["社会", "#5a3a22"], linguagens: ["国語", "#8a6a3a"], matematica: ["数学", "#2a4a8a"], tecnico: ["技術", "#1a7a8a"],
+    modelagem: ["設計", "#7a5a2a"], desenvolvimento: ["開発", "#c8281e"], "programacao-aplicativos": ["アプリ", "#c89a20"], iot: ["電子", "#5a3a9a"], banco: ["データ", "#b5301b"],
+    perfil: ["喫茶", "#2a3a5a"], jornada: ["旅", "#3a5a3a"], certificados: ["証", "#b5301b"], agradecimentos: ["感謝", "#7a2a22"], futuro: ["未来", "#2a4a6a"], emas: ["絵馬", "#8a5a2a"] };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // provisório: os dois destaques de cada matéria (o Fernando ainda vai escolher)
   const DESTAQUE = { perfil: ["Quem sou", "O que me move"], linguagens: ["Nós", "A Paixão Segundo G.H."], matematica: ["Hollow Depths", "Existe uma crise silenciosa"], humanas: ["Imperialismo", "Tropicália"], natureza: ["Meme: Evolucionismo", "Combustíveis Fósseis"],
@@ -211,7 +213,7 @@
       ligar(sub, loja);
     }
     function ligar() { pp.querySelector(".x").onclick = fechar; }
-    function abrir(id, loja) { const sub = byId[id]; if (!sub) return; if (EMK[id]) { emaki(id, 0); return; } aberto = id; if (!loja) { const k = (M.KANJI || {})[id] || SELO[id]; if (k) loja = { kanji: k[0], cor: k[1] }; } lista(sub, loja); mostrar(); }
+    function abrir(id, loja) { const sub = byId[id]; if (!sub) return; if (EMK[id]) { emaki(id, 0); return; } aberto = id; if (!loja) { const k = SELO[id]; if (k) loja = { kanji: k[0], cor: k[1] }; } lista(sub, loja); mostrar(); }
     function mostrar(cor) {
       kake.style.setProperty("--cor", cor || corAtual || "#7a2a22");
       // abre de novo do começo: enrola na hora e desenrola
@@ -268,12 +270,12 @@
     M.abrirCurriculo = () => { aberto = "curriculo"; emk.classList.remove("on");
       pp.innerHTML = cabeca({ name: "Currículo", desc: "Fernando Rateke Neto" }, { kanji: "履歴", cor: "#2a3a5a" }) + `<div class="bd"><div class="cv"><iframe src="${CV}?embed" title="Currículo de Fernando Rateke Neto" loading="lazy" allowfullscreen></iframe></div><a class="lk" href="${CV}" target="_blank" rel="noopener">Abrir em outra aba</a></div>`;
       ligar(); mostrar(); };
-    const seloDe = (id) => { const k = (M.KANJI || {})[id] || SELO[id]; return k ? { kanji: k[0], cor: k[1] } : null; };
+    const seloDe = (id) => { const k = SELO[id]; return k ? { kanji: k[0], cor: k[1] } : null; };
     M.abrirAtividade = (id, i) => { const sub = byId[id]; if (!sub) return;
       // os textos longos (Quem sou, o futuro, os agradecimentos) abrem no emakimono, já no trecho pedido
       if (EMK[id]) { kake.classList.remove("on"); emaki(id, i); return; }
       if (!sub.acts[i]) return; aberto = id; detalhe(sub, seloDe(id), i, sub.acts.length === 1); mostrar(); };
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto) fechar(); }, true);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto) { fechar(); e.stopImmediatePropagation(); } }, true); // (o mesmo Esc não pode também sair da cafeteria)
     // as setas e a roda do mouse não andam pela cidade enquanto o painel está aberto
     pp.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
     pp.addEventListener("keydown", (e) => { if (aberto) e.stopPropagation(); });
@@ -327,7 +329,7 @@
     const marcador = (nome, p, acao, alcance = 30, kanji = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "marca";
       b.innerHTML = `<i>${esc([...kanji][0] || "")}</i><span>${esc(nome)}</span>`; b.addEventListener("click", (e) => { e.stopPropagation(); acao(); });
       camada.appendChild(b); const m = { b, p, alcance, on: false }; marcas.push(m); return m; };
-    // os nomes dentro da sala atual (lojas.js chama ao entrar e ao sair)
+    // os nomes dentro da sala atual (cafeteria.js chama ao entrar e ao sair)
     M.marca = marca; M.marcador = marcador; M.JORNADA = JORNADA;
     M.marcasSala = (lista) => { for (let i = marcas.length - 1; i >= 0; i--) if (marcas[i].sala) { marcas[i].b.remove(); marcas.splice(i, 1); }
       for (const a of lista) { const nm = a.nome.length > 30 ? a.nome.slice(0, 28).trim() + "…" : a.nome; const m = marcador(nm, a.topo, a.acao, 30); m.sala = true; m.b.title = a.nome; m.obj = a.obj; m.ver = a.ver || a.topo; m.oculto = false; } };
@@ -338,7 +340,7 @@
     const tapa = (o) => o.visible && o.material && !o.material.transparent && o.material.visible !== false;
     function testaOculto(cam) { const ms = marcas.filter((m) => m.sala); if (!ms.length) return; const m = ms[vez++ % ms.length];
       dirS.copy(m.ver).sub(cam.position); const dist = dirS.length(); rcSala.set(cam.position, dirS.normalize()); rcSala.far = dist - 0.08;
-      const hs = rcSala.intersectObject(M.dentro.scene, true); m.oculto = hs.some((h) => h.object.isMesh && tapa(h.object) && !dela(h.object, m.obj)); }
+      const hs = rcSala.intersectObject(M.dentro.obst || M.dentro.scene, true); m.oculto = hs.some((h) => h.object.isMesh && tapa(h.object) && !dela(h.object, m.obj)); }
     const pv = new T.Vector3();
     const postos = [];
     M.ticks.push(() => {
@@ -350,8 +352,9 @@
       postos.length = 0;
       for (const m of [...marcas].sort((a, b) => a.d - b.d)) {
         pv.copy(m.p).project(cam);
-        let ver = fechado && !!m.sala === naSala && !(m.sala && m.oculto) && m.d < m.alcance && pv.z < 1 && Math.abs(pv.x) < 1.02 && Math.abs(pv.y) < 1.02;
-        const x = (pv.x * 0.5 + 0.5) * innerWidth, y = (-pv.y * 0.5 + 0.5) * innerHeight, w = m.w || (m.w = m.b.offsetWidth || 160);
+        let ver = fechado && !!m.sala === naSala && !(m.sala && m.oculto) && m.d < m.alcance && pv.z < 1 && Math.abs(pv.x) < (m.sala ? 3 : 1.02) && Math.abs(pv.y) < 1.02;
+        const w = m.w || (m.w = m.b.offsetWidth || 160), y = (-pv.y * 0.5 + 0.5) * innerHeight; let x = (pv.x * 0.5 + 0.5) * innerWidth;
+        if (m.sala) x = Math.max(w / 2 + 10, Math.min(innerWidth - w / 2 - 10, x)); // na sala, o nome que cairia fora da tela (celular em pé) encosta na borda
         if (ver) for (const q of postos) if (Math.abs(q.x - x) < (q.w + w) / 2 + 6 && Math.abs(q.y - y) < 34) { ver = false; break; }
         if (ver) { postos.push({ x, y, w }); m.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; m.b.style.opacity = Math.min(1, (m.alcance - m.d) / 6).toFixed(2); }
         if (ver !== m.on) { m.on = ver; m.b.classList.toggle("on", ver); if (ver) m.w = m.b.offsetWidth || m.w; }

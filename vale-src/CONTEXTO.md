@@ -68,16 +68,15 @@ a noite troca o céu (`tex/ceu-noite.jpg`), vira o sol em luar e multiplica o br
 Marcadores (`conteudo.js`, `marcador`): o nome de cada coisa que abre flutua no lugar quando a câmera está perto;
 nomes que se sobrepõem ficam escondidos (vence o mais próximo).
 
-Dentro das lojas (`lojas.js`): clicar numa loja entra na sala dela (cena própria, baixada na primeira entrada,
-modelos em `public/cidade/interior/`, todos do Poly Haven). Cafeteria (perfil), Matemática, Linguagens, Ciências
-Humanas, Ciências da Natureza e a loja maior do técnico ("tecnico"), com um computador por matéria do curso técnico.
-As atividades ficam em quadros com a imagem delas (UV recalculada no plano da superfície, `uvPlano`); sem imagem,
-um cartão com o título e o texto. "Sair da loja" ou Esc volta para a rua.
-Na cafeteria e nas quatro lojas de matéria só duas atividades ficam à vista, em destaque (com a plaquinha おすすめ); o resto fica no
-estoque, um cômodo atrás de uma passagem com cortina comprida (`cfg.estoque`), que tem a última vista da sala. Quem
-escolhe os destaques é `DESTAQUE` em `conteudo.js` (por título). No laboratório do técnico é igual por matéria: cada
-mesa tem um computador por destaque (até dois, com a atividade na tela) e o resto vai para a サーバー室. O jogo Nós entra em Linguagens só na cidade (`NOS`
-em `conteudo.js`); as atividades das matérias ficam no Pavilhão (`public/pavilhao/atividades.json`).
+Dentro da cafeteria (`cafeteria.js`, sala feita em `blender/cafeteria`): a sala fica no lugar de verdade, atrás da fachada, e
+aparece da rua pela vitrine. Entrar é andar: a porta corre, a cortina abre e a câmera passa, sem trocar de cena. O Currículo
+está na bandeja do balcão e o Sobre mim, no caderno da mesa. "Sair da cafeteria" ou Esc volta para a rua. As lojas antigas
+(`lojas.js`, modelos prontos em `public/cidade/interior/`) saíram; estão no histórico do git.
+
+O que não aparece não é desenhado (`alcance.js`): fora do quadro, atrás de um muro (lista calculada por
+`blender/cidade/visivel.py`) ou apagado pela neblina; e, de longe, cada pedaço usa uma versão mais leve. Se um caminho da
+câmera mudar, é preciso rodar `visivel.py` de novo. `?tudo` desenha tudo, para comparar. Ao trocar um arquivo de
+`public/cidade/modelos/`, aumente `VERSAO` em `cidade.js`, porque o navegador guarda os modelos.
 
 Para testar sem placa de vídeo, use `?pausa=1` (só desenha depois de carregar), `?limpo=1` (sem interface) e
 `?s=N` (começa no lugar N). `MUNDO.pular(N)` no console troca de lugar na hora.

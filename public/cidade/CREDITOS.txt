@@ -4,20 +4,13 @@ A cidade do Ato 1 (beco, casas, cafeteria por fora, pátio e armazém) foi model
 gerador em blender/cidade. Arquitetura inspirada na cidadezinha de Silent Hill f e em Kanayama (Gero, Gifu), que serviu de
 base para ela; nada foi copiado do jogo.
 
-Dentro das lojas: CoffeeCart_01, CashRegister_01, round_wooden_table_01, tea_set_01, bar_chair_round_01, chinese_tea_table,
-chinese_armchair, chinese_cabinet, chinese_commode, chinese_chandelier, vintage_electric_kettle, standing_chalkboard_01,
-SchoolChair_01, painted_wooden_table, chess_set, binder_notebook, stationery_supplies, Shelf_01, book_encyclopedia_set_01,
-wooden_bookshelf_worn, ArmChair_01, side_table_01, vintage_oil_lamp, desk_lamp_arm_01, marble_bust_01, mantel_clock_01,
-seadogs_compass, vintage_binocular, antique_ceramic_vase_01, vintage_suitcase, wooden_display_shelves_01, vintage_microscope,
-planter_box_02, ceramic_vase_01/03, wicker_basket_02, potted_plant_04, metal_office_desk, classic_laptop, metal_stool_01,
-circuit_board, retro_multimeter, security_camera_01, power_box_01, steel_frame_shelves_01, mounted_fluorescent_lights,
-hanging_industrial_lamp, modern_ceiling_lamp_01, ceiling_fan, hanging_picture_frame_01/02/03, fancy_picture_frame_01, cardboard_box_01, wooden_crate_01, wooden_crate_02, Television_01, drawer_cabinet, ladder_sectioned_01, lightbulb_01.
+A cafeteria por dentro também foi modelada no Blender (blender/cafeteria): a sala, o balcão, as cabines, as luminárias, a louça
+e os quadros. Só três peças são prontas: vintage_grandfather_clock_01, CashRegister_01 e binder_notebook (Poly Haven, CC0).
 
 Texturas da cidade: dark_planks, weathered_plank_siding, brown_planks_03, weathered_planks, wood_planks_grey,
 japanese_wooden_wall, rusty_corrugated_iron, rusty_metal_sheet, corrugated_iron_02, worn_mossy_plasterwall,
 rough_plaster_broken, mossy_stone_wall, japanese_stone_wall, stone_pathway, aerial_grass_rock.
-Texturas de dentro da cafeteria: hinoki_planks, japanese_cedar_planks, wood_floor, beige_wall_001, dark_wooden_planks,
-white_plaster_02.
+Texturas de dentro da cafeteria: dark_wood, herringbone_parquet, clay_plaster, velour_velvet.
 
 Céu: overcast_soil.
 

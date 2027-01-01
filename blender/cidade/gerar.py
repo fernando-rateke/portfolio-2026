@@ -42,7 +42,7 @@ MATS = {
     "terra": ("aerial_grass_rock", 7.0, 1.0),
     "telha": (None, 1, 0.5), "vidro": (None, 1, 0.12), "luz": (None, 1, 0.9), "papel": (None, 1, 0.95),
     "fio": (None, 1, 0.6), "agua": (None, 1, 0.05), "flor": (None, 1, 0.6), "folha": (None, 1, 0.7),
-    "ferro": (None, 1, 0.5), "pano": (None, 1, 0.95),
+    "ferro": (None, 1, 0.5), "vitrine": (None, 1, 0.1), "pano": (None, 1, 0.95),
 }
 
 
@@ -228,6 +228,8 @@ def cumeeira(f, W, z, sag, tipo, c):
 
 # ---------------------------------------------------------------- os vaos: portas, janelas, trelicas, tapumes
 def vidro(f, x0, x1, z0, z1, y, aceso):
+    if aceso == "claro":  # a vitrine da cafeteria: vidro de verdade, da para ver la dentro (gasta o mesmo sorteio da janela acesa)
+        U(0, 1), U(0, 1), U(0, 1), U(0, 1); M.add("vitrine", f.p([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]), [(0, 1, 2, 3)], [(0, 0)] * 4, (0.5, 0.5, 0.5)); return
     if aceso:
         k = U(0.45, 0.9); V = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]; M.add("luz", f.p(V), [(0, 1, 2, 3)], [(0, 0)] * 4, [tom(B, k * q) for q in (U(0.25, 0.5), U(0.25, 0.5), 1, U(0.8, 1))])
     else:
@@ -451,19 +453,39 @@ for lado in (-1, 1):
 
 PLACA = []
 # ---- a cafeteria: a unica casa com a luz toda acesa. Entrada recuada, vitrine, toldo, placa e cortina
+def casca(f, W, D):
+    """o predio atras da fachada: paredes dos lados e do fundo, piso e laje, para a cafeteria ter corpo visto de qualquer lugar"""
+    guarda = R.getstate(); L = 6.5; zt = 2.72; cor = (0.62, 0.55, 0.48)
+    for g, w in ((f.t(W, 0, 0).rz(math.pi / 2), L), (f.t(W, L, 0).rz(math.pi), W), (f.t(0, L, 0).rz(-math.pi / 2), L)):
+        painel(g, "queimada", 0, w, 0.16, zt, 0, B)
+        for x in np.arange(0.06, w, 1.58): caixa(g, "viga", x - 0.055, x + 0.055, -0.05, 0.03, 0.1, zt, tom(cor, U(0.45, 0.65)), "fdt")
+        caixa(g, "viga", 0, w, -0.05, 0, zt - 0.14, zt, tom(cor, 0.5)); caixa(g, "viga", 0, w, -0.045, 0, 1.15, 1.23, tom(cor, 0.5), "fec"); caixa(g, "pedra2", -0.03, w + 0.03, -0.07, 0.02, -0.5, 0.17, tom(B, 0.55), "fdte")
+    for z, k in ((0.17, 0.15), (zt, 0.3), (zt + 0.06, 0.3)): quad(f, "tabua2", [(-0.12, -0.34, z), (W + 0.05, -0.34, z), (W + 0.05, L, z), (-0.12, L, z)] if z > 1 else [(0, 0, z), (W, 0, z), (W, L, z), (0, L, z)], c=tom(B, k))
+    telhado(f.t(-0.2, D - 0.5, 3.35).rz(0), W + 0.4, 0.02, 0.1, "zinco", False, 0.0, B); telhado(f.t(W + 0.2, D - 0.6, 3.3).rz(math.pi), W + 0.4, L - D + 1.1, 0.3, "zinco", True, 0.03, B)
+    R.setstate(guarda)
+
+
 def cafeteria(f, W, D):
+    global M
     cor = (0.62, 0.55, 0.48); cT = (0.05, 0.053, 0.06); f = f.torto(0.008, -0.006)
     caixa(f, "pedra2", -0.02, W + 0.02, -0.06, D, -0.5, 0.16, tom(B, 0.6)); h = 2.55; xp = W * 0.60
-    painel(f, "queimada", 0, W, 0.16, 0.16 + h, 0, B)
-    vao(f, 0.3, xp - 0.3, 0.75, 2.25, "janela", True, cor); vao(f, xp + 0.05, W - 0.2, 0.2, 2.2, "porta", True, cor)
+    U(0, 1), U(0, 1); depois = R.getstate()
+    for a, b, c, d in ((0, 0.3, 0.16, 0.16 + h), (xp - 0.3, xp + 0.05, 0.16, 0.16 + h), (W - 0.2, W, 0.16, 0.16 + h), (0.3, xp - 0.3, 0.16, 0.75), (0.3, xp - 0.3, 2.25, 0.16 + h), (xp + 0.05, W - 0.2, 2.2, 0.16 + h)): painel(f, "queimada", a, b, c, d, 0, B, d - c > 2)
+    R.setstate(depois)
+    # o vidro, a porta e a cortina sao de blender/cafeteria (mexem-se, e da para ver e andar la dentro). Aqui o sorteio e a luz
+    # que eles jogam no beco continuam os da versao aprovada: a peca antiga vai para uma malha que ninguem usa
+    valendo, volta = M, R.getstate(); M = Malha(); vao(f, 0.3, xp - 0.3, 0.75, 2.25, "janela", True, cor); M = valendo; segue = R.getstate()
+    R.setstate(volta); vao(f, 0.3, xp - 0.3, 0.75, 2.25, "janela", "claro", cor); assert R.getstate() == segue, "a vitrine mudou o sorteio"
+    M = Malha(); vao(f, xp + 0.05, W - 0.2, 0.2, 2.2, "porta", True, cor); M = valendo; casca(f, W, D)
     for x in (0.05, xp - 0.12, W - 0.08): caixa(f, "viga", x - 0.07, x + 0.07, -0.1, 0.03, 0.16, 0.16 + h, tom(cor, 0.6))
     caixa(f, "viga", 0, W, -0.1, 0, 2.38, 2.62, tom(cor, 0.5)); caixa(f, "tabua", 0.35, xp - 0.35, -0.42, -0.05, 0.62, 0.68, tom(cor, 0.9))
     for x in np.arange(0.5, xp - 0.5, 0.33): cilindro(f, "ferro", x, -0.25, 0.68, 0.8, 0.045, 0.06, (0.5, 0.47, 0.4), 10)  # vasinhos na vitrine
     guarda = R.getstate(); caixa(f, "tabua", xp * 0.5 - 0.48, xp * 0.5 + 0.42, -0.165, -0.1, 2.28, 2.7, (0.42, 0.34, 0.27))
     tubo("ferro", [f.p((xp * 0.5, -0.1, 2.95)), f.p((xp * 0.5, -0.5, 3.0)), f.p((xp * 0.5, -0.58, 2.9))], 0.015, (0.05,) * 3, 5); cilindro(f, "ferro", xp * 0.5, -0.58, 2.78, 2.9, 0.15, 0.04, (0.08, 0.13, 0.1), 12); cilindro(f, "luz", xp * 0.5, -0.58, 2.73, 2.79, 0.03, 0.045, (2.2, 2.0, 1.6), 8); R.setstate(guarda)
     telhado(f.t(-0.15, 0, 3.02).ry(0.02), W + 0.2, 1.05, 0.38, "telha", True, 0.03, cT)
-    n = 4; w = (W - xp - 0.3) / n  # a cortina da porta (noren), em quatro folhas
+    valendo = M; M = Malha(); n = 4; w = (W - xp - 0.3) / n  # a cortina da porta (noren), em quatro folhas
     for k in range(n): a = xp + 0.1 + k * w; xs = np.linspace(a + 0.01, a + w - 0.01, 5); zs = [1.62 + U(-0.02, 0.02), 2.2]; X, Z = np.meshgrid(xs, zs); Yy = -0.14 - 0.02 * np.sin(X * 14 + k) * (2.2 - Z) * 2; M.add("pano", f.p(np.stack([X.ravel(), Yy.ravel(), Z.ravel()], 1)), [(i, i + 1, i + 6, i + 5) for i in range(4)], [(0, 0)] * 10, (0.07, 0.13, 0.32))
+    M = valendo
     zt = volume(f.t(-0.1, -0.3, 0).rz(0.015), W * 0.72, D, 2.72, [2.2], [("ripa2", "reboco")], (0.85, 0.82, 0.76), True, "telha", "lado", 0.52, False, True, 0.6, cT)
     volume(f.t(W * 0.7, 0.35, 0).rz(-0.03), W * 0.32, D * 0.8, 2.72, [1.85], [("tabua2", "zinco2")], (0.7, 0.68, 0.62), True, "zinco", "agua", 0.22, False, True, 0.5, cT)
     PLACA.append((f, W, xp))
@@ -643,7 +665,7 @@ cena.view_layers[0].objects.active = ls[0]; bpy.ops.object.join(); ls[0].name = 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A.saida))
 with open(os.path.splitext(A.saida)[0] + "-luzes.json", "w") as q:
     sitio = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(-float(p[1]), 3)]  # do Blender para o site
-    f, W = CAFE[0], CAFE[1]; json.dump({"luzes": LUZES, "cafeteria": {"a": sitio(f.p((0, -0.1, 0))), "b": sitio(f.p((W, -0.1, 0))), "porta": sitio(f.p((W * 0.78, 0, 1.6)))}}, q)
+    f, W = CAFE[0], CAFE[1]; fs = f.torto(0.008, -0.006).m; json.dump({"luzes": LUZES, "cafeteria": {"m": [round(float(v), 6) for v in (np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]]) @ fs).T.ravel()], "W": W, "D": CAFE[2], "a": sitio(f.p((0, -0.1, 0))), "b": sitio(f.p((W, -0.1, 0))), "porta": sitio(f.p((W * 0.78, 0, 1.6)))}}, q)
 if A.glb:  # para o site: a cor vai pela metade (o glTF corta acima de 1) e o site multiplica por dois
     for me in bpy.data.meshes:
         ca = me.color_attributes.get("Col")

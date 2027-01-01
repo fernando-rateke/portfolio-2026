@@ -124,7 +124,7 @@ Não inventar nada: o que não veio dele fica em branco.
 - Motor da cidade (`public/cidade/*.js`): carregamento sem travar, resolução automática, sombra em degraus, anim.js
   (vento e partículas na placa de vídeo), pergaminho (kakejiku) e rolo horizontal (emakimono) para textos longos,
   voo do pássaro (mapa do céu com carimbos), controle pelo celular (`public/controle`, `apresentacao.js`), créditos.
-- O motor dos interiores (`lojas.js`): sala com porta de vidro, luz do sol, pendentes, cavaletes, estoque etc.
+- O motor antigo dos interiores (`lojas.js`, trocado por `cafeteria.js`; está no histórico do git): sala com porta de vidro, luz do sol, pendentes, cavaletes, estoque etc.
 
 ## O que o Fernando ainda vai mandar
 

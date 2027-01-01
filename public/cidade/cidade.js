@@ -11,14 +11,15 @@
   renderer.debug.checkShaderErrors = Q.has("debug");
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  // a sombra só é usada dentro da cafeteria (lojas.js); na rua, a penumbra já vem calculada do Blender (mundo.js)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  // sem sombras ao vivo: a penumbra da rua e a da cafeteria já vêm calculadas do Blender (mundo.js, cafeteria.js)
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(48, 1, 0.1, 600);
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
   const loader = new T.GLTFLoader(), texL = new T.TextureLoader();
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
-  const load = (f) => new Promise((ok) => loader.load("/cidade/modelos/" + f + ".glb", (g) => ok(g.scene), undefined, () => ok(null)));
+  // o navegador guarda os modelos por um dia: ao trocar qualquer arquivo de modelos/, aumente este número
+  const VERSAO = "?v=2";
+  const load = (f) => new Promise((ok) => loader.load("/cidade/modelos/" + f + ".glb" + VERSAO, (g) => ok(g.scene), undefined, () => ok(null)));
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const M = (window.MUNDO = window.MUNDO || {}); M.ceu = M.ceu || {}; M.tema = "entardecer"; // (o nome ficou; é um dia nublado)
 
@@ -30,7 +31,7 @@
   // a neblina: o céu tem a mesma cor dela, então a cidade some no ar sem linha de horizonte
   const NEBLINA = "#8b938f"; scene.fog = new T.FogExp2(NEBLINA, 0.05); M.fogDens = 0.05;
   { const g = new T.SphereGeometry(450, 24, 16), c = new Float32Array(g.attributes.position.count * 3); // o céu: um tom mais claro no alto
-    for (let i = 0; i < c.length / 3; i++) { const k = 1 + 0.3 * Math.max(0, g.attributes.position.getY(i) / 450); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k; }
+    for (let i = 0; i < c.length / 3; i++) { const y = g.attributes.position.getY(i) / 450, k = y < -0.05 ? 0.5 : 1 + 0.3 * Math.max(0, y); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k; }
     g.setAttribute("color", new T.BufferAttribute(c, 3)); const ceu = new T.Mesh(g, new T.MeshBasicMaterial({ color: NEBLINA, vertexColors: true, side: T.BackSide, fog: false, depthWrite: false }));
     ceu.renderOrder = -10; ceu.frustumCulled = false; ceu.onBeforeRender = (r, s, cam) => { ceu.matrixWorld.setPosition(cam.position); ceu.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, ceu.matrixWorld); }; scene.add(ceu); }
   const sun = new T.DirectionalLight("#cdd5d2", 0.1); sun.position.set(8, 30, 12); scene.add(sun);
@@ -38,7 +39,7 @@
 
   /* ---------------- materiais com textura de verdade ---------------- */
   const texCache = new Map();
-  const tx = (name, f, rep, srgb) => { const key = name + f + rep; if (texCache.has(key)) return texCache.get(key); const t = texL.load(`/cidade/tex/${name}_${f}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; texCache.set(key, t); return t; };
+  const tx = (name, f, rep, srgb) => { const key = name + f + rep; if (texCache.has(key)) return texCache.get(key); const t = texL.load(`/cidade/tex/${name}_${f}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = f === "diff" ? 4 : f === "nor" ? 2 : 1; if (srgb) t.encoding = T.sRGBEncoding; texCache.set(key, t); return t; };
   function pbr(name, rep, extra) {
     const arm = tx(name, "arm", rep);
     return new T.MeshStandardMaterial(Object.assign({ map: tx(name, "diff", rep, true), normalMap: tx(name, "nor", rep), roughnessMap: arm, metalnessMap: arm, metalness: 1, roughness: 1 }, extra || {}));
@@ -48,7 +49,7 @@
 
   /* ---------------- o resto do mundo (outros arquivos) usa estas peças ---------------- */
   const ticks = [], uT = { value: 0 };
-  Object.assign(M, { hemi, T, scene, renderer, camera, sun, V3, rnd, load, pbr, tx, canvasTex, texL, Q, ticks, JP, JPS, lojas: [], anim: { U: { uT } } });
+  Object.assign(M, { VERSAO, hemi, T, scene, renderer, camera, sun, V3, rnd, load, pbr, tx, canvasTex, texL, Q, ticks, JP, JPS, lojas: [], anim: { U: { uT } } });
 
   /* ---------------- câmera ---------------- */
   camera.position.set(0.6, 1.65, 26); camera.lookAt(-0.4, 3.2, -10); // até o passeio assumir
@@ -61,7 +62,7 @@
     for (const b of M.builders || []) { try { await b(M); } catch (e) { console.error("mundo:", e); } }
     await ceuPronto;
     await prepararGPU(scene, camera);
-    renderer.shadowMap.needsUpdate = true; window.cidadePronta = true;
+    window.cidadePronta = true;
   })();
 
   /* Antes de mostrar a cidade, tudo vai para a placa de vídeo sem travar a página: as texturas sobem poucas de cada vez
@@ -83,11 +84,13 @@
   }
   M.prepararGPU = prepararGPU;
 
-  /* resolução automática: se os quadros demoram, desenha menos pixels; se sobra folga, volta a subir (até a nativa,
-     no máximo 1x). Muda devagar e só de vez em quando, para não ficar piscando. */
-  let media = 1 / 60, ultimoAjuste = 0;
+  /* qualidade automática: se os quadros demoram, primeiro as coisas de longe ficam mais simples (M.folgaLOD, usado em
+     alcance.js) e só depois se desenham menos pixels; se sobra folga, volta na ordem contrária (até a nativa, no máximo 1x). Muda devagar e só de vez em quando, para não ficar piscando. */
+  let media = 1 / 60, ultimoAjuste = 0; M.folgaLOD = 1;
   function resolucao(t, dt) {
     if (dt <= 0 || dt > 0.5) return; media += (dt - media) * 0.05; if (t - ultimoAjuste < 2.5) return;
+    if (media > 1 / 45 && M.folgaLOD < 2) { M.folgaLOD += 0.5; ultimoAjuste = t; return; }
+    if (media < 1 / 57 && pr >= PR_MAX - 0.01 && M.folgaLOD > 1) { M.folgaLOD -= 0.5; ultimoAjuste = t + 6; return; }
     let novo = pr; if (media > 1 / 38) novo = Math.max(0.55, pr - 0.1); else if (media < 1 / 55) novo = Math.min(PR_MAX, pr + 0.05);
     if (Math.abs(novo - pr) > 0.01) { pr = novo; renderer.setPixelRatio(pr); resize(); ultimoAjuste = t; }
   }
@@ -97,7 +100,7 @@
     const t = clock.getElapsedTime(); if (window.cidadePronta && !Q.has("pausa")) resolucao(t, t - tPrev); tPrev = t; uT.value = t;
     if (M.camTick) M.camTick(t);
     for (const f of ticks) f(t);
-    if (window.cidadePronta) { if (M.dentro) renderer.render(M.dentro.scene, M.dentro.camera); else renderer.render(scene, camera); }
+    if (window.cidadePronta) { const cam = M.dentro ? M.dentro.camera : camera; if (M.antesDeDesenhar) M.antesDeDesenhar(cam); renderer.render(scene, cam); }
     requestAnimationFrame(frame);
   }
   frame();

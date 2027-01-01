@@ -1,10 +1,8 @@
 Modelos 3D, texturas e céu desta página: Poly Haven (polyhaven.com), licença CC0 (domínio público).
 
-Modelos: modular_urban_apartments_facade, modular_electricity_poles, security_light, utility_box_01/02,
-rollershutter_door, potted_plant_01/02, planter_box_01, planter_pot_clay, plastic_crate_01, metal_trash_can,
-water_manhole_cover, island_tree_01/02/03, jacaranda_tree (cerejeiras, recoloridas), tree_small_02 (bordos,
-recoloridos), pine_tree_01, fir_tree_01, fern_02, grass_medium_01/02, shrub_02/04, rock_moss_set_01/02,
-boulder_01, tree_stump_01.
+A cidade do Ato 1 (beco, casas, cafeteria por fora, pátio e armazém) foi modelada no Blender para este portfólio, pelo
+gerador em blender/cidade. Arquitetura inspirada na cidadezinha de Silent Hill f e em Kanayama (Gero, Gifu), que serviu de
+base para ela; nada foi copiado do jogo.
 
 Dentro das lojas: CoffeeCart_01, CashRegister_01, round_wooden_table_01, tea_set_01, bar_chair_round_01, chinese_tea_table,
 chinese_armchair, chinese_cabinet, chinese_commode, chinese_chandelier, vintage_electric_kettle, standing_chalkboard_01,
@@ -15,15 +13,13 @@ planter_box_02, ceramic_vase_01/03, wicker_basket_02, potted_plant_04, metal_off
 circuit_board, retro_multimeter, security_camera_01, power_box_01, steel_frame_shelves_01, mounted_fluorescent_lights,
 hanging_industrial_lamp, modern_ceiling_lamp_01, ceiling_fan, hanging_picture_frame_01/02/03, fancy_picture_frame_01, cardboard_box_01, wooden_crate_01, wooden_crate_02, Television_01, drawer_cabinet, ladder_sectioned_01, lightbulb_01.
 
-Texturas: asphalt_02, brick_pavement_02, concrete, japanese_stone_wall, hinoki_planks, japanese_cedar_planks,
-grey_roof_tiles, thatch_roof_angled, mossy_rock, leaves_forest_ground, gravel_floor, stone_pathway, farm_soil,
-brown_mud, leafy_grass, rock_wall_10, stair_planks, tatami_mat, wood_floor, beige_wall_001, painted_plaster_wall, dark_wooden_planks,
+Texturas da cidade: dark_planks, weathered_plank_siding, brown_planks_03, weathered_planks, wood_planks_grey,
+japanese_wooden_wall, rusty_corrugated_iron, rusty_metal_sheet, corrugated_iron_02, worn_mossy_plasterwall,
+rough_plaster_broken, mossy_stone_wall, japanese_stone_wall, stone_pathway, aerial_grass_rock.
+Texturas de dentro da cafeteria: hinoki_planks, japanese_cedar_planks, wood_floor, beige_wall_001, dark_wooden_planks,
 white_plaster_02.
 
-Céu: belfast_sunset_puresky, com as cores ajustadas para o pôr do sol.
-
-As árvores distantes são imagens renderizadas a partir desses mesmos modelos. Torii, lanternas de pedra,
-santuário, casa de fazenda, placas, cortinas e lanternas de papel foram montados em código com essas texturas.
+Céu: overcast_soil.
 
 Ato 2, o Pavilhão SESI SENAI (Sketchfab, CC BY 4.0):
 - "Warehouse FBX Model Free", de Nicholas-3D: https://sketchfab.com/3d-models/warehouse-fbx-model-free-daa7fd3ff88945298d00045ca40a4c03

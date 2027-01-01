@@ -1,6 +1,6 @@
-/* A porta: o torii do topo da escadaria é o fim do Ato 1. No vão dele há duas portas de papel washi acesas por trás
+/* A porta: o armazém antigo (kura) do pátio é o fim do Ato 1. No vão dele há duas portas de papel washi acesas por trás
    (montanhas em aguada e um sol vermelho, como uma pintura sumi-e que continua de uma folha para a outra). "Atravessar a
-   porta" leva a câmera até a frente do torii; as duas folhas se abrem para dentro, a luz de trás toma a tela e o Pavilhão
+   porta" leva a câmera até a frente do armazém; as duas folhas se abrem para dentro, a luz de trás toma a tela e o Pavilhão
    (Ato 2) começa nessa mesma luz, já no portão do galpão. A página do Pavilhão começa a ser baixada assim que se chega
    aos certificados, para a passagem não esperar. */
 (() => {
@@ -8,15 +8,15 @@
   M.builders = M.builders || [];
   M.builders.push(async (M) => {
     const { T, scene, camera, V3 } = M;
-    const t0 = M.toriiPorta; if (!t0) return;
-    const P = t0.position, DESTINO = "/pavilhao/", W = 3.7, H = 4.35, YC = P.y + 2.18;
+    const P = M.porta, DESTINO = "/pavilhao/", W = 3.7, H = 4.35, YC = P.y + 2.18;
 
     // as folhas: papel aceso por trás, a pintura corre pelas duas (uOff diz qual metade), moldura de laca e o puxador
-    const U = { uT: M.anim ? M.anim.U.uT : { value: 0 }, uL: { value: 0 } };
+    const U = { uT: M.anim ? M.anim.U.uT : { value: 0 }, uL: { value: 0 }, uD: { value: 0 } };
+    M.ticks.push(() => { U.uD.value = scene.fog.density; }); // de longe, o papel também some na neblina
     const folhaMat = (off) => new T.ShaderMaterial({ side: T.DoubleSide, fog: false, toneMapped: false,
-      uniforms: { uT: U.uT, uL: U.uL, uOff: { value: off } },
-      vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-      fragmentShader: `uniform float uT, uL, uOff; varying vec2 vU;
+      uniforms: { uT: U.uT, uL: U.uL, uOff: { value: off }, uD: U.uD },
+      vertexShader: `varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uT, uL, uOff, uD; varying vec2 vU; varying float vD;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 5; k++) { s += a * n(p); p *= 2.03; a *= .5; } return s; }
@@ -37,6 +37,7 @@
           c = mix(c, laca, clamp(mold, 0., 1.));
           float hx = uOff < .25 ? .9 : .1; float d = length((q - vec2(hx, .46)) * vec2(1., 2.1));
           c = mix(c, vec3(.42, .33, .18), (1. - smoothstep(.035, .04, d)) * .95); c = mix(c, vec3(.16, .12, .08), 1. - smoothstep(.02, .025, d));
+          float nv = vD * uD; c = mix(vec3(.66, .69, .68), c, exp(-nv * nv));
           gl_FragColor = vec4(c, 1.); }` });
     // as dobradiças ficam nas bordas de fora: cada folha gira para dentro (para longe de quem chega)
     const folhas = [-1, 1].map((s) => { const g = new T.PlaneGeometry(W / 2, H); g.translate(-s * W / 4, 0, 0);
@@ -48,12 +49,12 @@
         void main(){ vec2 p = vU - .5; float r = length(p * vec2(1., .8));
           float raio = .5 + .5 * sin(atan(p.y, p.x) * 18. + uT * .4) * sin(atan(p.y, p.x) * 7. - uT * .25);
           vec3 c = mix(vec3(1., .97, .9), vec3(1., .86, .62), smoothstep(.0, .5, r)) * (1.5 - r * 1.2) + vec3(.08, .05, .0) * raio * (1. - r * 2.);
-          c *= .75 + .45 * uL; /* opaca desde a primeira fresta: atrás da porta nunca se vê a floresta */
+          c *= .75 + .45 * uL; /* opaca desde a primeira fresta: atrás da porta nunca se vê o fundo */
           float a = 1. - smoothstep(.36, .5, r);
           gl_FragColor = vec4(c, a); }` });
     const luz = new T.Mesh(new T.PlaneGeometry(9, 9), luzMat); luz.position.set(P.x, YC, P.z - 2.15); luz.renderOrder = -1; luz.visible = false; scene.add(luz);
     // um pouco de luz das folhas no chão em volta (morna, de papel aceso)
-    if (M.luzFonte) M.luzFonte(V3(P.x, P.y + 1.6, P.z + 0.8), "#ffd9a8", 1.0, 9);
+    M.luzFonte(V3(P.x, P.y + 1.8, P.z + 1.4), "#ffd9a8", 1.2, 9);
 
     // o botão de atravessar, só quando se está na porta
     const css = document.createElement("style");
@@ -65,6 +66,7 @@
       .atravessar kbd{font:11px monospace;opacity:.6;border:1px solid rgba(246,238,226,.35);border-radius:4px;padding:1px 5px}
       .atravessar:hover,.atravessar:focus-visible{background:rgba(181,48,27,.8);outline:none}
       .atravessar.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+      @media (max-width:600px){.atravessar{bottom:146px;white-space:nowrap}.atravessar kbd{display:none}}
       body.dentro .atravessar,body.voando .atravessar{display:none}
       body.atravessando .setas,body.atravessando .atravessar,body.atravessando .nav-lugar,body.atravessando .nav-mapa,body.atravessando .cantos,body.atravessando .marcas{opacity:0!important;pointer-events:none!important;transition:opacity .5s}
       .outro-ceu{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s ease-in}
@@ -81,13 +83,13 @@
       if (ok && !prefetch) { prefetch = true; // a página do Pavilhão, o vídeo da chegada e a galeria já vêm baixando
         for (const u of [DESTINO, "/pavilhao/pavilhao.js", "/pavilhao/feira/galpao.glb", "/pavilhao/feira/estande.glb"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); } } });
 
-    /* atravessar: dos certificados, a câmera sobe o resto da escadaria e para na frente do torii; as folhas se abrem para
+    /* atravessar: dos certificados, a câmera atravessa o pátio e para na frente do armazém; as folhas se abrem para
        dentro, a luz de trás cresce e, quando a câmera entra no vão, a luz já tomou a tela (atrás dela não se vê nada). */
     let indo = false;
     function atravessar() { if (indo) return; indo = true; btn.classList.remove("on"); if (M.fechar) M.fechar(); document.body.classList.add("atravessando");
-      const y = (z) => (M.yEsc ? M.yEsc(z) : P.y) + 1.6, L = M.lento || 1;
+      const L = M.lento || 1;
       const frente = V3(P.x, P.y + 1.8, P.z + 3.4), olho = V3(P.x, YC - 0.15, P.z);
-      const pts = [camera.position.clone(), V3(0.05, y(-100), -100), V3(0, y(-105.5), -105.5), V3(0, P.y + 1.75, -110.5), frente];
+      const pts = [camera.position.clone(), V3(-0.9, P.y + 1.64, -66.6), frente];
       const c = new T.CatmullRomCurve3(pts, false, "centripetal"), D1 = 2.4 * L, D2 = 1.3 * L, D3 = 1.3 * L, la = new T.Vector3(), la0 = new T.Vector3(); let ti = null;
       const io = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
       M.cinema = (t, dt, cam) => { if (ti == null) ti = t; const s = t - ti;

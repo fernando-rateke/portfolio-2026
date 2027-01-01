@@ -251,3 +251,8 @@ lugar tem um carimbo (hanko, `HANKO`) e uma coluna de luz ao apontar; tocar num 
 ele (curva de Bézier, chegando por cima e por trás). O carimbo 終 abre os créditos. Cada lugar visitado ganha o selo
 no caderno (goshuinchō, `localStorage` "cidade-selos"). No céu, `M.semCorte` desliga o corte por distância e a névoa
 afina. `M.irPara(k)` voa, `M.pular(k)` vai direto (testes), `M.mapa()` sobe ou desce.
+
+## A cidade nova (janeiro de 2027)
+O dono pediu para trocar a cidade do Ato 1 inteira (prédios prontos, árvores, torii e escadaria saíram) por uma modelada no
+Blender: beco apertado, casas assimétricas e neblina, no clima de Silent Hill f. O beco aprovado por ele não deve mudar de
+forma: em `blender/cidade/gerar.py`, acréscimos guardam e devolvem o sorteio (`R.getstate`/`R.setstate`).

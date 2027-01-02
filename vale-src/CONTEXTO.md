@@ -258,8 +258,20 @@ forma: em `blender/cidade/gerar.py`, acréscimos guardam e devolvem o sorteio (`
 
 ### O que acontece enquanto a câmera anda (`public/cidade/vida.js`)
 O dono pediu mais acontecimentos no passeio. Da capa à cafeteria (uns 15 s, por cima dos telhados): uma janela pregada com
-tábuas solta uma revoada de corvos. Da cafeteria aos certificados: os corvos fogem da ponte coberta; uma boneca de porcelana
-com lírios no lugar do rosto salta do telhado para o beco, encara a câmera, agarra na parede e cruza por cima; a sombra dela
+tábuas solta uma revoada de corvos. Da cafeteria aos certificados: os corvos fogem da ponte coberta; a boneca
+salta do telhado para o beco, fica de pé diante da câmera, agarra na parede e cruza por cima; a sombra dela
 passa atrás de uma janela de papel acesa; e no fim ela está na cumeeira do armazém. Um toque (ou espaço, Enter, seta) apressa.
-A boneca é desenho original: nada de modelo de jogo. Ritmo da câmera: `DESCIDA` e `PASSO`, em `caminho.js`. Para testes:
+A boneca (`boneca.js`, modelo em `blender/cidade/boneca.py`) segue a referência que o dono mandou, o manequim do Silent Hill 2: sem
+cabeça nem braços, quatro pernas, pele suja e rachada, panos enrolados. Ele recusou a anterior, de porcelana, por ser limpa e clara
+demais: ela tem de parecer da cidade. Foi modelada do zero; nenhum arquivo do jogo foi usado. Ritmo da câmera: `DESCIDA` e `PASSO`, em `caminho.js`. Para testes:
 `M.vida.teste`. Os sons são feitos pelo navegador e só tocam com a música ligada.
+
+### O poço, a passagem para o Ato 2 (`public/cidade/poco.js`)
+O dono pediu um poço no lugar da porta do armazém, sem nada escrito sobre "próximo ato". O botão do pátio diz "Olhar dentro do poço".
+A câmera chega perto, a boneca cai atrás com barulho, levanta e vem andando; a câmera recua, bate na mureta e cai de costas; do
+fundo se vê a boca do poço diminuir, com a boneca espiando, e coisas caindo junto. Por enquanto a queda leva ao Pavilhão
+(`/pavilhao/?de=poco`); o Ato 2 novo, um buraco infinito no clima de Alice, ainda vai ser construído. O chão não tem furo: um disco
+preto faz as vezes do fundo, e durante a queda o chão some (`M.semChao`). Com menos movimento no sistema, a cena é curta e sem susto.
+
+### O "Sobre mim" (`conteudo.js`, classe `quem`)
+A foto aparece inteira (`fotos/retrato.webp`), ao lado do texto. O dono não aceita coluna vazia no pergaminho.

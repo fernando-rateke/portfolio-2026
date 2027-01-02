@@ -4,7 +4,7 @@
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
   const PERFIL = { id: "perfil", name: "Quem sou", desc: "Fernando Rateke Neto", acts: [
-    { t: "Quem sou", s: "Fernando Rateke Neto", r: "Sou Fernando Rateke Neto, nascido em Florianópolis, Santa Catarina. Sou uma pessoa com vontade de aprender, explorar novas possibilidades e compreender melhor o mundo ao meu redor. Gosto de questionar, experimentar e enxergar diferentes perspectivas sobre as coisas, especialmente quando tenho a oportunidade de transformar uma ideia em algo concreto.", img: "perfil/retrato.jpg" },
+    { t: "Quem sou", s: "Fernando Rateke Neto", r: "Sou Fernando Rateke Neto, nascido em Florianópolis, Santa Catarina. Sou uma pessoa com vontade de aprender, explorar novas possibilidades e compreender melhor o mundo ao meu redor. Gosto de questionar, experimentar e enxergar diferentes perspectivas sobre as coisas, especialmente quando tenho a oportunidade de transformar uma ideia em algo concreto.", img: "/cidade/fotos/retrato.webp" },
     { t: "O que me move", s: "tecnologia, jogos, música e arte", r: "Tenho um interesse especial pela tecnologia e, principalmente, pela programação. Gosto da possibilidade de compreender como as coisas funcionam, resolver problemas e transformar conceitos em soluções reais. Entre as áreas que mais despertam meu interesse está o desenvolvimento de jogos, especialmente pela combinação entre programação, construção de narrativas e criação de experiências interativas. Também aprecio a música, a arte e as diferentes formas de expressão, que ampliam minha percepção sobre como histórias e ideias podem ser transmitidas às pessoas." },
     { t: "O caminho que quero construir", s: "desafios e ambições", r: "Gosto de desafios e de situações que me tiram do lugar-comum. Tenho ambições que me incentivam a buscar novos conhecimentos, conhecer outras perspectivas e explorar caminhos que ainda não conheço. Mais do que seguir um percurso previamente definido, quero construir minha própria trajetória, mantendo a curiosidade, a disposição para aprender e a vontade de transformar ideias em algo significativo." },
   ] };
@@ -162,6 +162,19 @@
       .emk .x:hover,.emk .x:focus-visible{background:#b5301b;outline:none}
       .emk .marca-txt{background:rgba(255,214,150,.55);border-radius:3px}.emk [data-b]{transition:background 1.2s}
       @media (max-width:600px){.emk{height:calc(100vh - 40px)}.emk .txt{padding:26px 26px 22px;column-width:calc(100vw - 110px);column-gap:40px}.emk .abre .tate{font-size:46px}}
+      /* o Quem sou: a foto inteira e o texto lado a lado, e cada capítulo ocupa a altura do rolo (nada de coluna pela metade) */
+      .emk .txt.quem{--fs:clamp(14px,2.3vh,17.6px);display:flex;align-items:stretch;gap:clamp(36px,4vw,58px);width:max-content;columns:auto;column-rule:0;padding:26px 56px 26px 50px;font-size:var(--fs);line-height:1.78}
+      .quem>*{flex:none;display:flex;max-height:100%}
+      .quem .q0{align-items:center;gap:34px}.quem .q0 .tate{font:800 clamp(40px,8.4vh,62px)/1.05 "Shippori Mincho",serif;writing-mode:vertical-rl;letter-spacing:.1em;color:#2b211c}
+      .emk .quem figure{margin:0;transform:rotate(-.8deg)}.emk .quem figure img{width:min(560px,calc((min(640px,100vh - 60px) - 150px) * 1.3333),44vw);height:auto;max-height:none;aspect-ratio:4/3}
+      .quem .qt{width:330px}.quem h2{font-size:1.9em;font-weight:800;line-height:1.15;margin:0}.emk .quem .qn{margin:.15em 0 1em;font-size:.9em;opacity:.65;text-align:left}
+      .emk .quem p{margin:0}.emk .quem .dica{margin-top:1.1em;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#a32a18;text-align:left}
+      .quem section{flex-direction:column;justify-content:center;width:440px;border-left:1px solid rgba(120,80,50,.2);padding-left:clamp(36px,4vw,58px)}.quem section:last-of-type{width:430px}
+      .quem section .n{font:800 3.2em/1 "Shippori Mincho",serif;color:#b5301b;margin-bottom:.18em}.quem section h3{font-size:1.55em;font-weight:800;line-height:1.2;margin:0}.emk .quem section .s{margin:.2em 0 1em;font-size:.88em;opacity:.65;text-align:left}
+      .emk .quem .fim{margin-top:1.5em}
+      @media (max-width:600px){.emk .txt.quem{--fs:clamp(14px,2.02vh,16.5px);line-height:1.6;padding:18px 24px;gap:24px}.quem .q0{flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;width:calc(100vw - 116px)}.quem .q0 .tate{writing-mode:horizontal-tb;font-size:26px}
+        .emk .quem figure{align-self:center}.emk .quem figure img{width:calc(100vw - 140px);max-height:28vh;object-fit:contain}.quem .qt{width:auto}.quem section,.quem section:last-of-type{width:calc(100vw - 116px);padding-left:24px}.emk .quem .dica{margin-top:.7em}}
+      @media (max-height:500px) and (min-width:601px){.emk .txt.quem{--fs:13px;line-height:1.5;padding:8px 30px;gap:28px}.quem .q0 .tate{display:none}.quem section,.quem section:last-of-type{width:540px;padding-left:28px}.quem section .n{display:none}.emk .quem section p[data-b]{columns:2;column-gap:24px}.emk .quem .fim{margin-top:.5em}.emk .quem figure{padding:6px}}
       @media (prefers-reduced-motion:reduce){.emk .rolo{transition:none}}
         background:#f3ece0 radial-gradient(circle at 20% 10%,rgba(255,255,255,.55),transparent 60%);color:#2a2220;font:15px/1.55 "Noto Serif JP","Hiragino Mincho ProN",Georgia,serif;
         box-shadow:-18px 0 50px rgba(20,10,10,.35);display:flex;flex-direction:column}
@@ -243,8 +256,12 @@
         return (b.startsWith("### ") ? `<h4 data-b="${n}">${esc(b.slice(4))}</h4>` : `<p data-b="${n}">${esc(b)}</p>`) + f; }).join("");
       const caps = sub.acts.length > 1 ? sub.acts.map((a, j) => `<div class="cap" data-cap="${j}"><span class="n">${NUM[j] || j + 1}</span><h3>${esc(a.t)}</h3>${a.s ? `<p class="s">${esc(a.s)}</p>` : ""}</div>${a.img ? `<figure><img src="${esc(imgUrl(a.img))}" alt=""></figure>` : ""}${bl(a.r)}`).join("")
         : bl(sub.acts[0].r, cfg.fotos);
-      emkTxt.innerHTML = `<div class="abre"><div class="tate">${esc(cfg.tate)}</div><h2>${esc(sub.name)}</h2><p>${esc(sub.desc || "")}</p><p class="dica">role para o lado →</p></div>${caps}
-        <div class="fim"><span>Fernando Rateke Neto</span><i>ラテケ</i></div>`;
+      const fim = `<div class="fim"><span>Fernando Rateke Neto</span><i>ラテケ</i></div>`, quem = id === "perfil"; emkTxt.classList.toggle("quem", quem);
+      if (quem) { const [q, ...resto] = sub.acts;
+        emkTxt.innerHTML = `<div class="q0"><div class="tate">${esc(cfg.tate)}</div><figure><img src="${esc(imgUrl(q.img))}" width="1400" height="1050" alt="Fernando no espelho do carro, com o celular na mão"></figure><div class="qt" data-cap="0"><h2>${esc(q.t)}</h2><p class="qn">${esc(q.s)}</p>${bl(q.r)}<p class="dica">role para o lado →</p></div></div>
+          ${resto.map((a, j) => `<section data-cap="${j + 1}"><span class="n">${NUM[j + 1]}</span><h3>${esc(a.t)}</h3><p class="s">${esc(a.s)}</p>${bl(a.r)}${j === resto.length - 1 ? fim : ""}</section>`).join("")}`;
+      } else emkTxt.innerHTML = `<div class="abre"><div class="tate">${esc(cfg.tate)}</div><h2>${esc(sub.name)}</h2><p>${esc(sub.desc || "")}</p><p class="dica">role para o lado →</p></div>${caps}
+        ${fim}`;
       emk.style.setProperty("--cor", loja ? loja.cor : "#7a2a22"); emkBd.scrollLeft = 0;
       aberto = id; emk.classList.add("on"); veuP.classList.add("on"); emk.setAttribute("aria-hidden", "false");
       setTimeout(() => emk.querySelector(".x").focus({ preventScroll: true }), 60); if (M.aoAbrirPainel) M.aoAbrirPainel(id);

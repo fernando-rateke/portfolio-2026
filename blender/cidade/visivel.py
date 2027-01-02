@@ -2,7 +2,7 @@
 A camera do site anda em trilhos (o beco, a entrada da cafeteria, os voos do mapa), entao da para saber de antemao, para cada
 trecho, quais triangulos aparecem: lanca raios da camera ate cada um e ve se algum muro esta na frente. O site so consulta.
 Triangulo que ninguem ve de lugar nenhum (o avesso das paredes, o miolo das vigas) nem vai para o arquivo.
-Se um trilho da camera mudar (caminho.js, cafeteria.js, porta.js), mude aqui e rode de novo.
+Se um trilho da camera mudar (caminho.js, cafeteria.js, poco.js), mude aqui e rode de novo.
 
 Uso: visivel.py cidade.glb cafeteria.glb(sem comprimir) cidade-luzes.json SAIDA    (precisa de numpy e embreex)
 Saida: SAIDA.bin (16 bytes por triangulo: um bit por trecho) e SAIDA.json (os trechos e onde comeca cada malha)."""
@@ -33,7 +33,7 @@ def le(arq):
     return out
 
 
-# ------------------------------------------------ os trilhos da camera (os mesmos numeros de caminho.js, cafeteria.js e porta.js)
+# ------------------------------------------------ os trilhos da camera (os mesmos numeros de caminho.js, cafeteria.js e poco.js)
 def suave(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def becoX(z): y = -z; return suave(-30, -14, y) * (1 - suave(40, 57, y)) * (2.7 * np.sin((y + 12) * 0.145) + 0.9 * np.sin((y + 3) * 0.31))
 def chao(z): return np.clip((-58.6 - z) / 4.2, 0, 1) * 2.24

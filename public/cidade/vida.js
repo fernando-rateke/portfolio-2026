@@ -1,28 +1,24 @@
 /* Quem vive na cidade, e o que acontece enquanto a câmera anda.
 
    Na descida (da capa à cafeteria): uma janela pregada com tábuas solta uma revoada de corvos, que passa pela câmera.
-   No beco (da cafeteria aos certificados): os corvos da ponte coberta fogem; uma boneca de porcelana, quebrada, com
-   lírios no lugar do rosto, rasteja pelo telhado, percebe a câmera e salta de casa em casa, na frente dela; depois a sombra
-   dela aparece atrás do papel de uma janela acesa; e, na escadaria, ela está agachada na cumeeira do armazém.
+   No beco (da cafeteria aos certificados): os corvos da ponte coberta fogem; a boneca (boneca.js) rasteja pelo telhado,
+   percebe a câmera, salta para o meio do beco, fica em pé, agarra na parede e cruza por cima; depois a sombra dela aparece
+   atrás do papel de uma janela acesa; e, na escadaria, ela está em pé na cumeeira do armazém.
+   No poço (poco.js): ela cai atrás da câmera e vem andando (M.vida.perseguir).
    Os lírios vermelhos do pé das paredes brotam quando se chega perto.
 
-   Os modelos vêm de blender/cidade/vida.py. Nada aqui é animação gravada: a boneca acha com as mãos e os pés o telhado de
-   verdade (vida.json traz o relevo), e dobra joelhos e cotovelos sozinha. Ela se mexe aos trancos de propósito.
+   Os modelos vêm de blender/cidade/vida.py; o relevo dos telhados, de vida.json.
    Quem diz a hora é caminho.js: M.vida.noCaminho(nome, posição) a cada quadro; M.vida.olhar puxa o olhar da câmera. */
 (() => {
   const M = (window.MUNDO = window.MUNDO || {});
   M.builders = M.builders || [];
   M.builders.push(async (M) => {
     const { T, scene, camera, V3, h: chao } = M;
-    const [gl, D, pintura] = await Promise.all([M.load("vida"), fetch("/cidade/modelos/vida.json" + M.VERSAO).then((r) => r.json()).catch(() => null), new Promise((ok) => M.texL.load("/cidade/modelos/boneca.webp" + M.VERSAO, ok, undefined, () => ok(null)))]);
+    const [gl, D] = await Promise.all([M.load("vida"), fetch("/cidade/modelos/vida.json" + M.VERSAO).then((r) => r.json()).catch(() => null)]);
     if (!gl || !D) return;
     const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, limita = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), s01 = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t); };
     let sem = 5; const r = () => (sem = (sem * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * r();
-    // as peças, em medidas normais (o arquivo vem compactado)
-    const G = {}; gl.updateMatrixWorld(true);
-    gl.traverse((o) => { if (!o.isMesh) return; const g = new T.BufferGeometry(); g.setIndex(o.geometry.index);
-      for (const k in o.geometry.attributes) { const a = o.geometry.attributes[k], b = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) b[i * a.itemSize + j] = [a.getX, a.getY, a.getZ, a.getW][j].call(a, i); g.setAttribute(k, new T.BufferAttribute(b, a.itemSize)); }
-      g.applyMatrix4(o.matrixWorld); G[o.name] = g; });
+    const G = Object.fromEntries(Object.entries(M.pecas(gl)).map(([k, v]) => [k, v[0].g]));
 
     /* ---------- o material das coisas pequenas (corvos, penas, telhas, lírios): céu em cima, sombra embaixo e a neblina ---------- */
     const uT = M.anim.U.uT, uOlho = { value: camera.position };
@@ -100,59 +96,18 @@
       M.ticks.push(() => { m.visible = !M.dentro && camera.position.y < 9; }); }
 
     /* ---------- a boneca ---------- */
-    const matB = M.banhar(new T.MeshStandardMaterial({ map: pintura, color: 0xa39c92, roughness: 0.42, metalness: 0, side: T.DoubleSide, emissive: 0x23262a, emissiveMap: pintura }), true); if (pintura) { pintura.encoding = T.sRGBEncoding; pintura.flipY = false; pintura.anisotropy = 4; }
-    const boneca = new T.Group(); boneca.visible = false; scene.add(boneca); const B = {};
-    const poe = (nome, g, mat = matB) => { const m = new T.Mesh(g, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; boneca.add(m); return (B[nome] = m); };
-    for (const k of ["quadril", "barriga", "peito", "pescoco", "cabeca"]) poe(k, G["b_" + k]);
-    const matR = M.banhar(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: T.DoubleSide })); poe("ramo", G.b_ramo, matR);
-    for (const s of ["e", "d"]) for (const k of ["coxa", "canela", "pe", "braco", "antebraco", "mao"]) poe(k + s, G["b_" + k]);
-    /* dois ossos entre a junta A e o alvo: o joelho (ou cotovelo) aponta para "polo". Cada osso desce no -y da própria peça. */
-    const X = V3(), Y = V3(), Z = V3(), J = V3(), A = V3(), al = V3(), pl = V3(), base = new T.Matrix4();
-    const osso = (m, de, para, frente) => { Y.copy(de).sub(para).normalize(); Z.copy(frente).addScaledVector(Y, -frente.dot(Y)).normalize().negate(); X.crossVectors(Y, Z); base.makeBasis(X, Y, Z).setPosition(de); m.matrix.copy(base); m.matrixWorldNeedsUpdate = true; };
-    function membro(s, perna, junta, alvo, polo, ponta) { const a = perna ? 0.5 : 0.42, b = perna ? 0.52 : 0.44; al.copy(alvo).sub(junta); let d = al.length(); const mx = (a + b) * 0.995; if (d > mx) { al.multiplyScalar(mx / d); d = mx; } al.normalize(); const fim = A.copy(junta).addScaledVector(al, d);
-      const c = limita((a * a + d * d - b * b) / (2 * a * d), -1, 1), sn = Math.sqrt(1 - c * c); pl.copy(polo).addScaledVector(al, -polo.dot(al)).normalize(); J.copy(junta).addScaledVector(al, a * c).addScaledVector(pl, a * sn); const frente = perna ? pl : pl.clone().negate();
-      const f = frente.clone(), jo = J.clone(), fi = fim.clone(); osso(B[(perna ? "coxa" : "braco") + s], junta, jo, f); osso(B[(perna ? "canela" : "antebraco") + s], jo, fi, f); const pt = B[(perna ? "pe" : "mao") + s]; Y.copy(ponta.y); Z.copy(ponta.z); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); base.makeBasis(X, Y, Z).setPosition(fi); pt.matrix.copy(base); }
-    // o relevo dos telhados por onde ela anda
-    const R = D.telhado, H = Uint8Array.from(atob(R.h), (c) => c.charCodeAt(0)); const relevo = (x, z) => { const i = Math.round((x - R.x) / R.p), k = Math.round((z - R.z) / R.p); return i < 0 || k < 0 || i >= R.nx || k >= R.nz ? -9 : H[k * R.nx + i] / 25; };
-    /* o corpo: centro, para onde é "em cima" (sai da superfície), para onde vai, e quanto está em pé (0 de quatro, 1 agachada) */
-    const C = { p: V3(), n: V3(0, 1, 0), f: V3(0, 0, -1), ar: 0, pe: 0, cab: V3(), cabK: 0, torto: 0, sup: "telhado", escala: 1.06 };
-    const pes = [0, 1, 2, 3].map(() => ({ de: V3(), at: V3(), para: V3(), k: 1 })); // mão e, mão d, pé e, pé d
-    const CASA = [[-0.42, 0.62], [0.42, 0.62], [-0.5, -0.42], [0.5, -0.42]], lat = V3(), esp = V3(), tq = V3();
-    const pisa = (i, out, adianta = 0) => { const [l, f] = CASA[i], e1 = C.pe; lat.crossVectors(C.f, C.n).normalize(); out.copy(C.p).addScaledVector(lat, l * (1 - e1 * 0.35)).addScaledVector(C.f, (f + adianta) * (1 - e1) + e1 * (i < 2 ? 0.34 : 0.1)).addScaledVector(C.n, (C.sup === "chao" ? -0.53 : -0.42) - e1 * 0.05);
-      if (C.sup === "telhado") { const y = relevo(out.x, out.z); if (Math.abs(y - out.y) < 0.55) out.y = y + 0.03; } else if (C.sup === "chao") out.y = chao(out.x, out.z) + 0.03; return out; };
-    const firma = () => pes.forEach((p, i) => { pisa(i, p.at); p.k = 1; });
-    const SENT = new T.Matrix4(), mP = new T.Matrix4(), mQ = new T.Matrix4(), v1 = V3(), v2 = V3(), v3 = V3(), eixo = (m, a, b, c, p) => m.makeBasis(a, b, c).setPosition(p);
-    function montar(t) {
-      // espinha: de quatro ela vai deitada para a frente, de barriga para o telhado; agachada, sobe
-      lat.crossVectors(C.f, C.n).normalize(); const k = C.pe * 1.25 + C.ar * 0.25; esp.copy(C.f).multiplyScalar(Math.cos(k)).addScaledVector(C.n, Math.sin(k)).normalize(); const costas = v3.crossVectors(lat, esp).normalize(); // +z da peça = costas
-      const bac = v1.copy(C.p).addScaledVector(C.f, -0.2 * (1 - C.pe)).clone(); eixo(mP, lat, esp, costas, bac); boneca.scale.setScalar(1); B.quadril.matrix.copy(mP);
-      const rod = (m, y, ax, ay, az, nome) => { mQ.makeRotationFromEuler(e.set(ax, ay, az)); mQ.setPosition(0, y, 0); m.multiply(mQ); B[nome].matrix.copy(m); return m; };
-      const tr = C.torto; SENT.copy(mP); rod(SENT, 0.17, -0.12 - C.pe * 0.1, tr * 0.25, tr * 0.12, "barriga"); rod(SENT, 0.11, -0.16, tr * 0.3, tr * 0.16, "peito"); const ombro = SENT.clone(); rod(SENT, 0.36, 0.3 - C.pe * 0.2, 0, tr * 0.2, "pescoco");
-      // a cabeça: fica tombada e, quando percebe, vira de uma vez para quem olha
-      v1.setFromMatrixPosition(mQ.copy(SENT).multiply(mt.makeTranslation(0, 0.105, 0))); const cb = B.cabeca; mQ.copy(SENT).setPosition(v1); const q0 = new T.Quaternion().setFromRotationMatrix(mQ); q0.multiply(q.setFromEuler(e.set(0.9 * (1 - C.pe), 0, 0.35 + tr * 0.2)));
-      if (C.cabK > 0) { Z.copy(v1).sub(C.cab).normalize(); X.crossVectors(cima, Z).normalize(); Y.crossVectors(Z, X); base.makeBasis(X, Y, Z); const q1 = new T.Quaternion().setFromRotationMatrix(base).multiply(q.setFromEuler(e.set(0, 0, 0.55 + tr * 0.5))); q0.slerp(q1, C.cabK); }
-      cb.matrix.compose(v1, q0, um); B.ramo.matrix.copy(cb.matrix);
-      for (let i = 0; i < 4; i++) { const perna = i > 1, s = i % 2 ? "d" : "e", l = i % 2 ? 1 : -1; const junta = new T.Vector3(perna ? l * 0.085 : l * 0.178, perna ? -0.06 : 0.275, 0).applyMatrix4(perna ? mP : ombro);
-        // joelhos e cotovelos para fora e para cima, como uma aranha
-        const polo = v2.copy(lat).multiplyScalar(l * (perna ? 0.9 : 0.75)).addScaledVector(C.n, 1 - C.ar * 0.6).addScaledVector(C.f, perna ? 0.5 + C.pe : -0.35).normalize().clone(); const y = v1.copy(C.n).multiplyScalar(perna ? 0.75 : 0.25).addScaledVector(C.f, perna ? -0.35 : -1).addScaledVector(lat, -l * 0.25).normalize().clone(), z = perna ? C.f.clone().negate() : C.n.clone().negate(); if (perna) z.addScaledVector(C.n, 0.2);
-        membro(s, perna, junta, pes[i].at, polo, { y, z }); }
-      boneca.updateMatrixWorld(true);
-    }
-    /* o passo: quando a mão ou o pé fica para trás, ele salta para o próximo apoio; nunca dois do mesmo lado de uma vez */
-    function passos(dt, rapidez) { const anda = pes.filter((p) => p.k < 1).length; let pior = -1, d0 = 0.2; if (anda < 2) pes.forEach((p, i) => { if (p.k < 1 || pes[i ^ 1].k < 1) return; const d = pisa(i, tq).distanceTo(p.at); if (d > d0) { d0 = d; pior = i; } });
-      if (pior >= 0) { const p = pes[pior]; p.k = 0; p.de.copy(p.at); pisa(pior, p.para, 0.2); som.passo(); }
-      pes.forEach((p) => { if (p.k >= 1) return; p.k = Math.min(1, p.k + dt * rapidez); p.at.copy(p.de).lerp(p.para, s01(0, 1, p.k)).addScaledVector(C.n, Math.sin(p.k * Math.PI) * 0.16); }); }
-    const noAr = (f) => pes.forEach((p, i) => { const l = i % 2 ? 1 : -1, perna = i > 1; lat.crossVectors(C.f, C.n).normalize(); tq.copy(C.p); // esticada no meio do salto, mãos na frente, pernas atrás
-      if (perna) tq.addScaledVector(C.f, -0.35 - 0.62 * Math.sin(f * Math.PI)).addScaledVector(lat, l * (0.2 + 0.2 * f)).addScaledVector(C.n, -0.3 + 0.15 * Math.sin(f * Math.PI)); else tq.addScaledVector(C.f, 0.72 + 0.4 * Math.sin(f * Math.PI * 0.8)).addScaledVector(lat, l * (0.25 + 0.3 * f)).addScaledVector(C.n, 0.1 - 0.35 * f); p.at.lerp(tq, 0.45); });
+    const R = D.telhado, H = Uint8Array.from(atob(R.h), (c) => c.charCodeAt(0)); const relevo = (x, z) => { const i = Math.round((x - R.x) / R.p), k = Math.round((z - R.z) / R.p); return i < 0 || k < 0 || i >= R.nx || k >= R.nz ? -9 : H[k * R.nx + i] / 25; }; // os telhados por onde ela anda
+    const corpo = await M.criaBoneca({ relevo, passo: (emPe, manca) => (emPe ? som.pisada(manca) : som.passo()) }); if (!corpo) return;
+    const { boneca, C, pes, firma, montar, passos, noAr, pisa, altura } = corpo, v1 = V3(), v2 = V3();
 
     /* ---------- a cena dela no beco. Cada linha: o que faz, quanto dura, aonde chega ---------- */
     const CENA = [ // (olhar: quanto ela puxa o olhar da câmera)
       { o: "anda", dur: 1.7, de: [4.2, -41.2], ate: [1.5, -40.9], olhar: 0.4 },
       { o: "para", dur: 0.9, olhar: 0.62 },
       { o: "salta", dur: 0.72, ate: [-0.55, 3.92, -36.6], alto: 1.5, f: [-0.45, 0, 0.9], tremor: 0.5, telhas: 5, olhar: 0.7 },
-      { o: "para", dur: 0.5, torto: 1, olhar: 0.75 },
-      { o: "salta", dur: 0.68, ate: [0.3, 0.56, -34.6], alto: 0.7, f: [-0.3, 0, 0.95], sup: "chao", tremor: 1, telhas: 3, olhar: 0.85 }, // cai no meio do beco
-      { o: "para", dur: 1.25, torto: 1, olhar: 0.85 },
+      { o: "para", dur: 0.4, torto: 1, olhar: 0.75 },
+      { o: "salta", dur: 0.68, ate: [0.3, 0.44, -34.6], alto: 0.7, f: [-0.3, 0, 0.95], sup: "chao", tremor: 1, telhas: 3, olhar: 0.85 }, // cai no meio do beco e fica em pé
+      { o: "para", dur: 1.9, torto: 1, pe: 1, olhar: 0.85 },
       { o: "salta", dur: 0.5, ate: [-0.92, 2.8, -33.25], alto: 0.5, f: [-0.2, 0.8, 0.5], n: [0.93, 0, 0.36], sup: "parede", tremor: 0.8, olhar: 0.85 }, // agarra na parede, ao lado da câmera
       { o: "para", dur: 0.55, torto: 1, olhar: 0.85 },
       { o: "salta", dur: 0.9, ate: [1.75, 5.8, -34.5], alto: 0.95, f: [0.8, 0, -0.5], tremor: 0.9, telhas: 5, olhar: 0.75 }, // cruza por cima, para o telhado do outro lado
@@ -160,30 +115,47 @@
       { o: "salta", dur: 0.8, ate: [4.4, 5.2, -37], alto: 1.1, f: [0.6, 0, -0.8], olhar: 0.1 },
       { o: "some" }];
     let cena = null; const de = V3(), ate = V3(), fDe = V3(), fAte = V3(), nDe = V3(), nAte = V3();
-    function comeca(i) { const a = CENA[i]; cena.i = i; cena.t = 0; if (a.o === "anda") { C.sup = "telhado"; C.n.set(0, 1, 0); C.pe = C.ar = 0; C.p.set(a.de[0], relevo(...a.de) + 0.46, a.de[1]); C.f.set(a.ate[0] - a.de[0], 0, a.ate[1] - a.de[1]).normalize(); firma(); boneca.visible = true; }
+    const poses = (dt) => { passoT += dt; if (passoT > 1 / 24) { passoT = 0; montar(); } }; // (24 poses por segundo: um tranco de boneco de cordas)
+    // ficar em pé (ou voltar a ficar de quatro): sobe aos solavancos, como se cada osso lembrasse do lugar na sua vez
+    const erguer = (ate, dt, base, v = 1.5) => { const antes = C.pe; if (C.pe < ate) C.pe = Math.min(ate, C.pe + dt * v * (0.35 + 1.3 * (Math.sin(vez24 * 0.9) > -0.2))); else C.pe = Math.max(ate, C.pe - dt * 5); if (base != null) C.p.y = base + altura(C.pe); if (Math.floor(antes * 5) !== Math.floor(C.pe * 5)) som.osso(); };
+    let passoT = 0, vez24 = 0;
+    function comeca(i) { const a = CENA[i]; cena.i = i; cena.t = 0; if (a.o === "anda") { C.sup = "telhado"; C.n.set(0, 1, 0); C.pe = C.ar = C.curva = C.ginga = 0; C.p.set(a.de[0], relevo(...a.de) + altura(0), a.de[1]); C.f.set(a.ate[0] - a.de[0], 0, a.ate[1] - a.de[1]).normalize(); firma(); boneca.visible = true; }
+      if (a.o === "para") cena.base = C.p.y - altura(C.pe);
       if (a.o === "salta") { de.copy(C.p); ate.set(...a.ate); fDe.copy(C.f); fAte.set(...a.f).normalize(); nDe.copy(C.n); nAte.set(...(a.n || [0, 1, 0])).normalize(); som.impulso(); }
       if (a.o === "some") { boneca.visible = false; cena = null; } }
-    let passoT = 0;
     function atuar(dt) { if (!cena) return; const a = CENA[cena.i]; cena.t += dt; const u = limita(cena.t / a.dur);
       if (a.o === "anda") { // avança aos trancos: corre, trava, corre
-        const k = limita(u + Math.sin(u * 18.8) * 0.035); C.p.x = a.de[0] + (a.ate[0] - a.de[0]) * k; C.p.z = a.de[1] + (a.ate[1] - a.de[1]) * k; C.p.y += (relevo(C.p.x, C.p.z) + 0.46 - C.p.y) * Math.min(1, dt * 9); passos(dt, 8.5); C.cabK *= 0.8; }
-      if (a.o === "para") { C.cab.copy(camera.position); C.cabK = cena.t > 0.22 ? Math.min(1, C.cabK + dt * 11) : C.cabK; const tq2 = Math.floor(cena.t * 7); C.torto = (a.torto || 0.35) * Math.sin(tq2 * 2.4) * 0.6; passos(dt, 7); }
+        const k = limita(u + Math.sin(u * 18.8) * 0.035); C.p.x = a.de[0] + (a.ate[0] - a.de[0]) * k; C.p.z = a.de[1] + (a.ate[1] - a.de[1]) * k; C.p.y += (relevo(C.p.x, C.p.z) + altura(0) - C.p.y) * Math.min(1, dt * 9); passos(dt, 8.5); }
+      if (a.o === "para") { const k = Math.floor(cena.t * 7); C.torto = (a.torto || 0.35) * Math.sin(k * 2.4) * 0.6; C.tique = k; if (a.pe) { erguer(cena.t < a.dur - 0.28 ? a.pe : 0, dt, cena.base, 1.7); v1.copy(camera.position).sub(C.p).setY(0).normalize(); C.f.lerp(v1, Math.min(1, dt * 5)).normalize(); } passos(dt, 7); }
       if (a.o === "salta") { const pre = 0.16; if (u < pre) { const s = Math.sin((u / pre) * 1.57); C.p.copy(de).addScaledVector(nDe, -0.16 * s); C.torto *= 0.7; }
-        else { const k = (u - pre) / (1 - pre); C.p.copy(de).lerp(ate, k); C.p.y += 4 * a.alto * k * (1 - k); C.ar = Math.sin(k * Math.PI); C.n.copy(nDe).lerp(nAte, s01(0.35, 0.95, k)).normalize(); v1.copy(ate).sub(de).setY((ate.y - de.y) * 0.5 + a.alto * 2 * (1 - 2 * k)).normalize(); C.f.copy(fDe).lerp(v1, s01(0, 0.25, k)).lerp(fAte, s01(0.65, 1, k)); C.f.addScaledVector(C.n, -C.f.dot(C.n)).normalize(); C.cabK = Math.max(C.cabK * 0.92, s01(0.5, 0.9, k) * 0.7); noAr(k); }
+        else { const k = (u - pre) / (1 - pre); C.p.copy(de).lerp(ate, k); C.p.y += 4 * a.alto * k * (1 - k); C.ar = Math.sin(k * Math.PI); C.n.copy(nDe).lerp(nAte, s01(0.35, 0.95, k)).normalize(); v1.copy(ate).sub(de).setY((ate.y - de.y) * 0.5 + a.alto * 2 * (1 - 2 * k)).normalize(); C.f.copy(fDe).lerp(v1, s01(0, 0.25, k)).lerp(fAte, s01(0.65, 1, k)); C.f.addScaledVector(C.n, -C.f.dot(C.n)).normalize(); C.pe = 0; noAr(k); }
         if (u >= 1) { C.ar = 0; C.sup = a.sup || "telhado"; C.n.copy(nAte); C.f.copy(fAte).addScaledVector(nAte, -fAte.dot(nAte)).normalize(); C.p.copy(ate); pes.forEach((p, i) => { p.de.copy(p.at); pisa(i, p.para); p.k = 0.6; }); vida.tremor = Math.max(vida.tremor, a.tremor || 0); som.baque(0.9); if (a.telhas) telhas(v1.copy(C.p).addScaledVector(C.n, -0.4), a.telhas, v2.copy(C.n).setY(0).addScaledVector(fAte, 0.8).multiplyScalar(1.4)); } }
       if (cena.t >= a.dur) comeca(cena.i + 1);
-      if (!cena) return; passoT += dt; if (passoT > 1 / 24) { passoT = 0; montar(); } // (24 poses por segundo: um tranco de boneco de cordas)
+      if (cena) poses(dt);
     }
-    // agachada na cumeeira do armazém, contra o céu: quando se chega à escadaria ela se levanta um pouco, tomba a cabeça e recua
-    let cume = 0, cumeT = 0; function noCume(dt) { if (!cume) return; cumeT += dt; if (cume === 1) { C.sup = "cume"; C.p.set(0.05, 11.72, -74.3); C.n.set(0, 1, 0); C.f.set(0, 0, 1); C.pe = 1; C.ar = 0; C.torto = 0.25; C.cabK = 1; firma(); pes[2].at.y = pes[3].at.y = 11.13; pes[0].at.y = pes[1].at.y = 11.1; boneca.visible = true; cume = 2; cumeT = 0; }
-      C.cab.copy(camera.position); const k = Math.floor(cumeT * 2.3); C.torto = 0.3 + 0.35 * Math.sin(k * 2.9); if (cume === 3) { const u = limita(cumeT / 0.8); C.p.z = -74.3 - u * u * 3; C.p.y = 11.72 + 0.35 * Math.sin(u * 2.2) - u * u * 2.6; C.torto = 0; noAr(u * 0.5); if (u >= 1) { cume = 0; boneca.visible = false; return; } }
-      passoT += dt; if (passoT > 1 / 24) { passoT = 0; montar(); } }
+    // em pé na cumeeira do armazém, contra o céu, com as pernas de cima abertas; quando se chega à escadaria, tomba para trás
+    let cume = 0, cumeT = 0; function noCume(dt) { if (!cume) return; cumeT += dt; if (cume === 1) { C.sup = "cume"; C.n.set(0, 1, 0); C.f.set(0, 0, 1); C.pe = 1; C.ar = C.curva = C.ginga = 0; C.p.set(0.05, 11.12 + altura(1), -74.2); pes.forEach((p, i) => { pisa(i, p.at); p.k = 1; p.at.y = 11.12; }); boneca.visible = true; cume = 2; cumeT = 0; }
+      const k = Math.floor(cumeT * 2.3); C.tique = k; C.torto = 0.55 * Math.sin(k * 2.9); if (cume === 3) { const u = limita(cumeT / 0.9); C.curva = u * u * 1.5; C.p.z = -74.2 - u * u * 2.4; C.p.y = 11.12 + altura(1) - u * u * 2.6; if (u >= 1) { cume = 0; C.curva = 0; boneca.visible = false; return; } }
+      poses(dt); }
+
+    /* ---------- atrás da câmera (poco.js manda): cai do alto, levanta, vem andando e, no fim, espia a borda do poço ---------- */
+    const Pg = { fase: null, t: 0, v: 0, base: 0 }; const fasePg = (f) => { Pg.fase = f; Pg.t = 0; };
+    const perseguir = { C, cai(x, z) { cena = null; cume = 0; sT = -1; C.sup = "chao"; C.n.set(0, 1, 0); C.pe = C.ginga = C.curva = C.torto = 0; Pg.base = chao(x, z); C.p.set(x, Pg.base + 6, z); C.f.set(camera.position.x - x, 0, camera.position.z - z).normalize(); pes.forEach((p, i) => { pisa(i, p.at); p.at.y = C.p.y; }); fasePg("cai"); boneca.visible = true; },
+      anda(v) { Pg.v = v; if (Pg.fase !== "anda") fasePg("anda"); }, espia(p, y) { C.sup = "borda"; C.pe = 0; C.ginga = C.ar = 0; C.p.set(p.x + 0.1, y + 0.46, p.z + 1.12); C.f.set(-0.05, -0.34, -1).normalize(); C.n.set(0, 1, 0).addScaledVector(C.f, 0.28).normalize(); pes[0].at.set(p.x - 0.5, y + 0.02, p.z + 0.86); pes[1].at.set(p.x + 0.55, y + 0.02, p.z + 0.82); pes[2].at.set(p.x - 0.35, y - 0.55, p.z + 1.95); pes[3].at.set(p.x + 0.5, y - 0.55, p.z + 1.9); fasePg("espia"); }, some() { fasePg(null); boneca.visible = false; } };
+    function persegue(dt) { if (!Pg.fase) return; Pg.t += dt; const t = Pg.t;
+      if (Pg.fase === "cai") { const u = limita(t / 0.42); C.ar = 1 - u; C.p.y = Pg.base + altura(0) + 5.6 * (1 - u * u); noAr(0.5 + u * 0.5); if (u >= 1) { C.ar = 0; C.p.y = Pg.base + altura(0) - 0.1; firma(); vida.tremor = 1.5; som.baque(1.6); som.baque(0.8, 0.07); som.osso(); P.forEach((c) => c.g === 1 && fugir(c, r() * 0.4)); som.asas(6, 1, 0.3); telhas(v1.copy(C.p).setY(Pg.base + 0.1), 3, v2.set(0, 0, 0.4)); fasePg("chao"); } }
+      if (Pg.fase === "chao") { C.p.y += (Pg.base + altura(0) - C.p.y) * Math.min(1, dt * 4); const k = Math.floor(t * 6); C.tique = k; C.torto = 0.5 * Math.sin(k * 2.4); if (t > 0.75) fasePg("ergue"); }
+      if (Pg.fase === "ergue") { const k = Math.floor(t * 8); C.tique = k; C.torto = 0.6 * Math.sin(k * 2.4) * (1 - C.pe * 0.5); erguer(1, dt, Pg.base, 0.95); passos(dt, 7); }
+      if (Pg.fase === "anda") { const k = Math.floor(t * 4.5); C.tique = k * 0.37; C.torto = 0.34 * Math.sin(k * 1.9); erguer(1, dt, null); v1.copy(camera.position).sub(C.p).setY(0); const d = v1.length(); v1.normalize(); C.f.lerp(v1, Math.min(1, dt * 3)).normalize(); // anda aos arrancos: avança, trava, avança
+        const v = Pg.v * (0.45 + 1.1 * Math.max(0, Math.sin(t * 5.2))) * (d > 1.15 ? 1 : 0); C.p.addScaledVector(C.f, v * dt); Pg.base = chao(C.p.x, C.p.z); C.p.y = Pg.base + altura(C.pe) - 0.035 * (1 - Math.abs(Math.sin(t * 5.2))); passos(dt, 9.5); }
+      if (Pg.fase === "espia") { const k = Math.floor(t * 3); C.torto = 0.75 * Math.sin(k * 2.1); C.curva = -0.12 + 0.05 * Math.sin(k * 1.3); }
+      poses(dt); }
 
     /* ---------- a sombra atrás do papel da janela acesa ---------- */
-    const sombra = (() => { const t = M.canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.filter = "blur(3px)"; c.fillStyle = c.strokeStyle = "#000"; c.lineCap = c.lineJoin = "round"; const L = (w, ...p) => { c.lineWidth = w; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-          c.beginPath(); c.moveTo(92, 256); c.bezierCurveTo(98, 200, 84, 170, 86, 138); c.quadraticCurveTo(112, 118, 142, 134); c.bezierCurveTo(146, 170, 134, 200, 142, 256); c.fill(); L(13, [113, 130], [119, 104]); c.save(); c.translate(128, 82); c.rotate(0.42); c.beginPath(); c.ellipse(0, 0, 19, 26, 0, 0, 6.3); c.fill(); c.restore();
-          for (const [x, y, k] of [[146, 58, 1], [160, 76, 0.85], [134, 48, 0.8]]) for (let i = 0; i < 7; i++) { const a = -2.4 + i * 0.42; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * 17 * k, y + Math.sin(a) * 17 * k, x + Math.cos(a) * 21 * k, y + Math.sin(a) * 12 * k); c.stroke(); }
-          L(11, [140, 142], [172, 168], [188, 122]); L(8, [188, 122], [190, 104]); for (let i = 0; i < 4; i++) L(3.4, [186 + i * 3, 106], [176 + i * 9, 78 - (i % 3) * 3]); L(11, [90, 144], [72, 186], [78, 226]); });
+    const sombra = (() => { const t = M.canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.filter = "blur(3px)"; c.fillStyle = "#000";
+          c.beginPath(); c.moveTo(70, 256); c.bezierCurveTo(66, 214, 78, 206, 92, 192); c.quadraticCurveTo(99, 180, 92, 160); c.bezierCurveTo(90, 142, 96, 134, 118, 132); c.bezierCurveTo(140, 130, 148, 142, 142, 162); c.quadraticCurveTo(134, 180, 142, 192); c.bezierCurveTo(158, 208, 164, 220, 158, 256); c.fill(); // o quadril, a cintura e o peito
+          const P = (r0, r1, a, b) => { for (let i = 0; i <= 24; i++) { const t = i / 24; c.beginPath(); c.arc(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, r0 + (r1 - r0) * t, 0, 6.3); c.fill(); } }; // as pernas de cima: coxa, joelho e a ponta cortada
+          P(19, 11, [103, 142], [66, 54]); P(11.5, 9, [66, 54], [34, 118]); P(19, 11, [133, 142], [166, 38]); P(11.5, 9, [166, 38], [214, 96]); });
       const m = new T.Mesh(new T.PlaneGeometry(1.18, 1.3), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: t }, uX: { value: -1.4 }, uK: { value: 0 } }, vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
         fragmentShader: `uniform sampler2D uS; uniform float uX, uK; varying vec2 vU; void main(){ vec2 u = vec2((vU.x - uX) * .95, vU.y * .98); float a = u.x < 0. || u.x > 1. ? 0. : texture2D(uS, u).a; float s = (vU.x - .5) * 1.18, y = 1.005 + vU.y * 1.3; if (s < -.52 || s > .54 || (s > -.025 && s < .05) || y < (s < 0. ? 1.25 : 1.03)) discard; /* só no papel, não na madeira */ gl_FragColor = vec4(.03, .012, .004, a * .86 * uK); }` })); m.renderOrder = 2; m.visible = false; scene.add(m); return m; })();
     sombra.position.set(-0.115, 1.655, -38.31).add(V3(0.92, 0, 0.4).multiplyScalar(0.03)); sombra.rotation.y = Math.atan2(0.92, 0.4);
@@ -198,22 +170,26 @@
         baque(k = 1, at = 0) { const a = ac(); if (!a) return; const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16); g.gain.setValueAtTime(0.9 * k, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); o.connect(g); g.connect(saida); o.start(t); o.stop(t + 0.35); sopro(a, t, 0.09, 900, 0.7, 0.5 * k); sopro(a, t + 0.03, 0.2, 260, 0.9, 0.45 * k); },
         telha(n, k = 1) { const a = ac(); if (!a) return; for (let i = 0; i < n * 2; i++) { const t = a.currentTime + i * 0.055 + Math.random() * 0.05; sopro(a, t, 0.05, 1900 + Math.random() * 2200, 9, 0.5 * k); } },
         passo() { const a = ac(); if (!a) return; sopro(a, a.currentTime, 0.035, 1300 + Math.random() * 700, 6, 0.28); sopro(a, a.currentTime + 0.012, 0.05, 320, 1.5, 0.2); },
+        pisada(manca) { const a = ac(); if (!a) return; const t = a.currentTime, k = manca ? 0.6 : 0.35; sopro(a, t, 0.08, 210, 1, 0.9 * k); sopro(a, t + 0.01, 0.05, 900, 1.2, 0.4 * k); if (manca) sopro(a, t - 0 + 0.09, 0.28, 620, 2.2, 0.16); }, // o pé, e o toco que arrasta
+        osso() { const a = ac(); if (!a) return; const t = a.currentTime; for (let i = 0; i < 4; i++) sopro(a, t + i * 0.028 + Math.random() * 0.02, 0.014, 1500 + Math.random() * 2400, 11, 0.5); },
+        peito(k = 1) { const a = ac(); if (!a) return; for (const [d, v] of [[0, 1], [0.19, 0.7]]) { const t = a.currentTime + d, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(64, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.75 * v * k, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(saida); o.start(t); o.stop(t + 0.22); } }, // o coração
+        queda(dur) { const a = ac(); if (!a) return; const t = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = ruido; s.loop = true; f.type = "bandpass"; f.Q.value = 0.7; f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(900, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.6); s.connect(f); f.connect(g); g.connect(saida); s.start(t); s.stop(t + dur + 0.7); }, // o vento no túnel
         impulso() { const a = ac(); if (!a) return; sopro(a, a.currentTime + 0.1, 0.5, 420, 0.6, 0.16); for (let i = 0; i < 5; i++) sopro(a, a.currentTime + i * 0.022, 0.016, 2600 + i * 260, 12, 0.3); },
         corvo(at, k) { const a = ac(); if (!a) return; const t = a.currentTime + at, d = 0.26 + Math.random() * 0.12, o = a.createOscillator(), m = a.createOscillator(), mg = a.createGain(), g = a.createGain(), f0 = 480 + Math.random() * 90; o.type = "sawtooth"; o.frequency.setValueAtTime(f0 * 0.9, t); o.frequency.linearRampToValueAtTime(f0 * 1.12, t + d * 0.3); o.frequency.linearRampToValueAtTime(f0 * 0.78, t + d); m.type = "sawtooth"; m.frequency.value = 68; mg.gain.value = 110; m.connect(mg); mg.connect(o.frequency);
           g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * k, t + 0.035); g.gain.setValueAtTime(0.14 * k, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d); for (const [f, v] of [[1250, 1], [2300, 0.5]]) { const b = a.createBiquadFilter(), bg = a.createGain(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = 3.2; bg.gain.value = v; o.connect(b); b.connect(bg); bg.connect(g); } g.connect(saida); o.start(t); m.start(t); o.stop(t + d + 0.02); m.stop(t + d + 0.02); sopro(a, t, d, 1500, 2, 0.05 * k); } }; })();
 
     /* ---------- a hora de cada coisa ---------- */
-    const vida = (M.vida = { olhar: { p: V3(), k: 0 }, tremor: 0, boneca, som, C }); let feito = {};
+    const vida = (M.vida = { olhar: { p: V3(), k: 0 }, tremor: 0, boneca, som, C, perseguir, calmo }); let feito = {};
     const uma = (k, f) => { if (!feito[k]) { feito[k] = true; f(); } };
     // um passeio novo começa: tudo volta ao lugar
-    vida.comecar = (nome) => { feito = {}; cena = null; cume = 0; sT = -1; boneca.visible = sombra.visible = false; C.cabK = 0; C.torto = 0; for (const c of P) if (nome === "beco" ? c.g !== 2 : true) c.foi = false; };
+    vida.comecar = (nome) => { feito = {}; cena = null; cume = 0; sT = -1; fasePg(null); boneca.visible = sombra.visible = false; C.torto = 0; for (const c of P) if (nome === "beco" ? c.g !== 2 : true) c.foi = false; };
     vida.noCaminho = (nome, p, falta) => {
       if (nome === "descida") { if (falta < 20.5) uma("revoada", revoada); if (falta < 9) uma("beiral", () => P.forEach((c) => c.g === 2 && fugir(c, r() * 0.5))); }
       if (nome === "beco") { if (p.z < -27.2) uma("ponte", () => { P.forEach((c) => c.g === 0 && fugir(c, r() * 0.45)); som.asas(6, 1.2, 0.4); som.corvo(0.2, 0.7); som.corvo(0.65, 0.5); });
         if (p.z < -27.7) uma("boneca", () => { cena = { i: 0, t: 0 }; comeca(0); }); if (p.z < -35.7) uma("sombra", () => { sT = 0; });
         if (p.z < -39.5) uma("emcima", () => { som.baque(0.6); som.telha(2, 0.5); som.passo(); }); if (p.z < -43) uma("cume", () => { cume = 1; }); if (p.z < -55.2) uma("muros", () => { P.forEach((c) => c.g === 1 && fugir(c, r() * 0.5)); som.asas(6, 1.1, 0.35); som.corvo(0.3, 0.6); });
         if (p.z < -61.5) uma("recua", () => { if (cume) { cume = 3; cumeT = 0; } }); } };
-    let ant = 0; M.ticks.push((t) => { const dt = Math.max(0, Math.min(0.25, t - ant)) * (M.rotaK || 1); ant = t; corvos(t, dt); cair(dt); atuar(dt); noCume(dt); sombras(dt);
+    let ant = 0; M.ticks.push((t) => { const dt = Math.max(0, Math.min(0.25, t - ant)) * (M.rotaK || 1); ant = t; corvos(t, dt); cair(dt); vez24 += dt * 24; atuar(dt); noCume(dt); persegue(dt); sombras(dt);
       // o olhar da câmera é puxado para o que acontece, sem nunca perder o caminho
       const o = vida.olhar; let k = 0; if (cena && boneca.visible) { k = CENA[cena.i].olhar || 0; o.p.lerp(v1.copy(C.p).addScaledVector(C.f, C.sup === "parede" ? 0.55 : 0.2), Math.min(1, dt * 6)); } else if (cume === 2) { o.p.lerp(C.p, Math.min(1, dt * 4)); k = 0.16; } else if (sT > 0 && sT < 3.3) { o.p.lerp(sombra.position, Math.min(1, dt * 5)); k = 0.72; } else if (voos.some((c) => c.rel && c.t < 1)) { o.p.lerp(JAN, Math.min(1, dt * 5)); k = 0.5; }
       if (!o.k) o.p.copy(cena || cume ? C.p : sT > 0 ? sombra.position : JAN); o.k += (k - o.k) * Math.min(1, dt * 2.6); if (o.k < 0.002 && !k) o.k = 0; vida.tremor = calmo ? 0 : Math.max(0, vida.tremor - dt * 2.4); });

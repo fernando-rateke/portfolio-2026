@@ -12,17 +12,17 @@
     const no = (z, dx = 0, a = 1.62) => V3(becoX(z) + dx, chao(0, z) + a, z);
     const trecho = (z0, z1) => { const n = Math.max(1, Math.round(Math.abs(z1 - z0) / 3.5)); return Array.from({ length: n + 1 }, (_, i) => no(z0 + (z1 - z0) * i / n)); };
     /* o roteiro do Ato 1 (são 8 minutos de apresentação): a capa, e só duas paradas, a cafeteria e os certificados, no pátio
-       do fim do beco. Dos certificados, a porta do armazém é atravessada direto, sem mapa. Cada parada tem a sua "rota":
+       do fim do beco. Dos certificados, o poço é direto, sem mapa. Cada parada tem a sua "rota":
        por onde a câmera chega depois de descer. */
     const cafe = M.lojas.find((l) => l.id === "perfil"), cM = cafe.meio, P = M.porta, K = L.KOSATSU;
     const N = [
       { p: V3(-1.9, 1.62, -12), o: V3(-3.1, 2.2, -18), id: "cafeteria", g: "A cidade", nome: "A cafeteria", jp: "喫茶店", entrar: "perfil", rua: true },
-      { p: V3(-0.1, L.Y_PATIO + 1.62, -65.4), o: V3(K.x - 0.2, L.Y_PATIO + 1.85, K.z), id: "certificados", g: "O pátio", nome: "Os certificados", jp: "証", rota: trecho(-46, -62.9) },
-      { p: V3(0, L.Y_PATIO + 1.62, -69), o: V3(P.x, L.Y_PATIO + 2, P.z), id: "porta", g: "O pátio", nome: "A porta", jp: "門", atravessar: true },
+      { p: V3(-0.9, L.Y_PATIO + 1.62, -64.6), o: innerWidth < innerHeight ? V3(K.x - 0.6, L.Y_PATIO + 1.6, K.z) : V3(1.75, L.Y_PATIO + 1.35, -70), id: "certificados", g: "O pátio", nome: "Os certificados", jp: "証", rota: trecho(-46, -62.9) },
+      { p: V3(-0.6, L.Y_PATIO + 1.62, -67), o: V3(M.poco.x, L.Y_PATIO + 0.9, M.poco.z), id: "poco", g: "O pátio", nome: "O poço", jp: "井戸", atravessar: true },
     ];
     const lugares = N.map((n, i) => i);
     // o kanji do carimbo de cada lugar e onde ele flutua no mapa visto do céu
-    const HANKO = { cafeteria: ["喫", V3(cM.x, 8, cM.z)], certificados: ["証", V3(K.x, L.Y_PATIO + 5, K.z)], porta: ["門", V3(P.x, L.Y_PATIO + 11, P.z - 3)] };
+    const HANKO = { cafeteria: ["喫", V3(cM.x, 8, cM.z)], certificados: ["証", V3(K.x, L.Y_PATIO + 5, K.z)], poco: ["井", V3(M.poco.x - 1.5, L.Y_PATIO + 6, M.poco.z)] };
     M.lugares = lugares.map((i, k) => ({ i: k, id: N[i].id, g: N[i].g, nome: N[i].nome, jp: N[i].jp, kj: (HANKO[N[i].id] || ["印"])[0] }));
     let aqui = 0;
     { const q = M.Q.get("s"); if (q != null) aqui = Math.max(0, Math.min(lugares.length - 1, parseInt(q, 10) || 0)); }
@@ -64,7 +64,7 @@
       const a = camera.position.clone(); voar(CEU.p, CEU.o, a.clone().add(V3(0, 20, 0)), CEU.p.clone().add(V3(4, -4, 6)), 1.7, () => { modo = "ceu"; ui(); if (depois) depois(); });
       modo = "subindo"; ui(); }
     function pousar(k, auto, depois) { k = Math.max(0, Math.min(lugares.length - 1, k)); if (M.dentro) return; fecharTudo(); const n = noLugar(k);
-      // a porta não é parada: dos certificados, atravessa direto; de outro lugar, chega aos certificados e segue
+      // o poço não é parada: dos certificados, vai direto; de outro lugar, chega aos certificados e segue
       if (n.atravessar && M.atravessar) { if (modo === "lugar" && N[aqui].id === "certificados") M.atravessar(); else pousar(1, false, () => M.atravessar()); return; }
       const alto0 = modo === "ceu" || modo === "capa", de = camera.position.clone(), alto = alto0 ? 0 : 26;
       if (k === aqui && modo === "lugar") { if (auto && n.entrar && M.entrar) M.entrar(n.entrar); return; }
@@ -119,7 +119,7 @@
     M.mapa = () => (modo === "capa" ? comecar() : modo === "ceu" || modo === "subindo" ? pousar(aqui) : subir());
     M.noCeu = () => modo !== "lugar"; M.andando = () => !!(voo || rota);
     M.lugarAtual = () => aqui;
-    // seguir em frente: da capa para a cafeteria, da cafeteria para os certificados, dos certificados pela porta
+    // seguir em frente: da capa para a cafeteria, da cafeteria para os certificados, dos certificados para o poço
     M.proximo = () => { if (modo === "capa") return comecar(); if (modo !== "lugar") return; pelo(Math.min(lugares.length - 1, aqui + 1), false); };
     M.anterior = () => { if (modo === "lugar" && aqui > 0) pelo(aqui - 1, false); };
 
@@ -211,7 +211,7 @@
       if (o.isSpotLight) { f.tg = new T.Vector3(); o.target.getWorldPosition(f.tg); f.ang = o.angle; f.pen = o.penumbra; fontes.s.push(f); } else fontes.p.push(f); });
     for (const f of [...fontes.p, ...fontes.s]) { f.src.parent && f.src.parent.remove(f.src); if (f.src.target && f.src.target.parent) f.src.target.parent.remove(f.src.target); }
     M.luzFonte = (w, c, i, d) => fontes.p.push({ w, c: new T.Color(c), i, d, dec: 2 });
-    const poolP = Array.from({ length: 2 }, () => { // as duas que existem: a do quadro dos certificados e a da porta (cada luz a mais pesa em todo pixel)
+    const poolP = Array.from({ length: 2 }, () => { // as duas que existem: a do quadro dos certificados e a do poço (cada luz a mais pesa em todo pixel)
       const l = new T.PointLight("#fff", 0, 5, 2); scene.add(l); return l; });
     const poolS = Array.from({ length: Math.min(1, fontes.s.length) }, () => { const l = new T.SpotLight("#fff", 0, 14, 0.9, 0.6, 1.5); scene.add(l, l.target); return l; });
     const fv = new T.Vector3();
@@ -228,7 +228,7 @@
     M.camTick = (t) => {
       const passou = Math.max(0, Math.min(0.25, t - prevT)), dt = Math.min(0.05, passou); prevT = t; if (!rota) M.rotaK = 1; aviso.classList.toggle("on", !!(rota && rota.op.nome && !rota.pressa && rota.t > 1.5 && rota.t < rota.dur - 1.5));
       // uma câmera de fora (os créditos do fim, ou um teste com M.camFix = [olho, alvo]) toma o lugar do passeio
-      if (M.cinema || M.camFix) { if (M.cinema) M.cinema(t, dt, camera); else { camera.position.set(...M.camFix[0]); camera.lookAt(...M.camFix[1]); }
+      if (M.cinema || M.camFix) { if (M.cinema) M.cinema(t, passou, camera); else { camera.position.set(...M.camFix[0]); camera.lookAt(...M.camFix[1]); }
         luzes(camera.position); return; }
       if (voo) {
         if (voo.t0 == null) voo.t0 = t;
@@ -318,7 +318,7 @@
       if (modo === "capa") return [{ id: "comecar", t: "Entrar na cidade", sub: "desce para o beco", tipo: "seguir" }];
       if (M.dentro && M.acoesDentro) return M.acoesDentro();
       const n = noLugar(aqui), prox = noLugar(Math.min(lugares.length - 1, aqui + 1)), a = [];
-      if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Atravessar a porta" : "Seguir: " + prox.nome, sub: prox.atravessar ? "vai para o Pavilhão (Ato 2)" : "próximo lugar", tipo: "seguir" });
+      if (modo === "lugar" && aqui < lugares.length - 1) a.push({ id: "seguir", t: prox.atravessar ? "Olhar dentro do poço" : "Seguir: " + prox.nome, sub: prox.atravessar ? "no meio do pátio" : "próximo lugar", tipo: "seguir" });
       if (modo === "lugar" && aqui > 0) a.push({ id: "voltar", t: "Voltar: " + noLugar(aqui - 1).nome, tipo: "voltar" });
       if (n.id === "cafeteria") a.push({ id: "entrar:perfil", t: "Entrar na cafeteria", sub: "quem sou", tipo: "abrir" });
       if (n.id === "certificados") a.push({ id: "certs", t: "Abrir os certificados", sub: "feiras, Iniciação Científica e cursos", tipo: "abrir" });

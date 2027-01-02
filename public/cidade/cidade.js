@@ -18,7 +18,7 @@
   const loader = new T.GLTFLoader(), texL = new T.TextureLoader();
   if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
   // o navegador guarda os modelos por um dia: ao trocar qualquer arquivo de modelos/, aumente este número
-  const VERSAO = "?v=3";
+  const VERSAO = "?v=4";
   const load = (f) => new Promise((ok) => loader.load("/cidade/modelos/" + f + ".glb" + VERSAO, (g) => ok(g.scene), undefined, () => ok(null)));
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const M = (window.MUNDO = window.MUNDO || {}); M.ceu = M.ceu || {}; M.tema = "entardecer"; // (o nome ficou; é um dia nublado)

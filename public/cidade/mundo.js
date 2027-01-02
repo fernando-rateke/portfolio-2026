@@ -1,5 +1,5 @@
 /* A cidade do Blender (modelos/cidade.glb, feita por blender/cidade/gerar.py): põe as texturas nos materiais, a luz assada e
-   diz aos outros arquivos onde ficam o beco, a cafeteria, o pátio dos certificados e a porta do armazém.
+   diz aos outros arquivos onde ficam o beco, a cafeteria, o pátio dos certificados, o armazém e o poço.
 
    A luz assada (luz.bin, feita por blender/cidade/luz.py) é uma grade de pontos: quanto céu cada ponto enxerga e quanta luz
    quente chega das janelas e lâmpadas. É ela que escurece debaixo dos beirais e acende o chão na frente da cafeteria. */
@@ -15,7 +15,8 @@
     const ESC0 = -58.6, ESC1 = -62.8, Y_PATIO = 2.24;
     M.becoX = becoX; M.h = (x, z) => clamp((ESC0 - z) / (ESC0 - ESC1), 0, 1) * Y_PATIO;
     M.L = { ESC0, ESC1, Y_PATIO, KOSATSU: { x: 4.1, y: Y_PATIO, z: -69.6 } };
-    M.porta = V3(0, Y_PATIO, -74); // o vão do armazém: a passagem para o Ato 2
+    M.porta = V3(0, Y_PATIO, -74); // o vão do armazém (trancado)
+    M.poco = V3(-0.3, Y_PATIO, -70.9); // o poço: a passagem para o Ato 2
 
     /* ---------- a luz assada ---------- */
     const [trechos, info, bin] = await Promise.all([fetch("/cidade/modelos/cidade.json" + M.VERSAO).then((r) => r.json()), fetch("/cidade/modelos/luz.json" + M.VERSAO).then((r) => r.json()), fetch("/cidade/modelos/luz.bin" + M.VERSAO).then((r) => r.arrayBuffer())]);
@@ -56,6 +57,7 @@
       else { m = new T.MeshStandardMaterial({ roughness: LISO[nome] == null ? 0.8 : LISO[nome], metalness: 0, vertexColors: true, side: T.DoubleSide }); m.color.setScalar(2); }
       if (nome === "pedra") { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; } // na escada, duas muretas ficam no mesmo plano: a de trás cede sempre
       m.name = nome; if (nome !== "luz") banhar(m, m.roughness <= 0.5); return (feitos[nome] = m); };
+    M.material = material;
     const cidade = await load("cidade"); if (!cidade) throw new Error("a cidade não carregou");
     cidade.traverse((o) => { if (o.isMesh) { o.material = material(o.material.name); o.castShadow = o.receiveShadow = false; } });
     scene.add(cidade); cidade.updateMatrixWorld(true); cidade.traverse((o) => { o.matrixAutoUpdate = false; }); M.cidade = cidade;

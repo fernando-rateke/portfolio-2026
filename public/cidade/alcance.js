@@ -13,7 +13,7 @@
     const { T, camera, renderer, scene, becoX, h } = M, R = M.trechos, tudo = M.Q.has("tudo");
     const pecas = []; M.cidade.updateMatrixWorld(true);
     M.cidade.traverse((o) => { if (!o.isMesh) return; const u = o.userData.l ? o.userData : o.parent.userData; if (!u.l) return; const g = o.geometry; g.computeBoundingBox();
-      o.frustumCulled = false; pecas.push({ o, g, b: g.boundingBox.clone().applyMatrix4(o.matrixWorld), l: u.l, v: u.v.match(/../g).map((x) => parseInt(x, 16)), n: -1 }); });
+      o.frustumCulled = false; pecas.push({ o, g, b: g.boundingBox.clone().applyMatrix4(o.matrixWorld), l: u.l, v: u.v.match(/../g).map((x) => parseInt(x, 16)), n: -1, chao: /^(chao|terra)$/.test(o.material.name) }); });
     const fr = new T.Frustum(), mt = new T.Matrix4(), tam = new T.Vector2(), A = (M.alcance = { conta: [0, 0], trecho: -1, pecas, ligado: !tudo });
     // em que trecho do passeio a câmera está (-1: em nenhum conhecido, e aí nada é escondido por muro)
     const trecho = (p) => { if (M.dentro) return R.dentro; const y = p.y - h(0, p.z);
@@ -23,7 +23,7 @@
       cam.updateMatrixWorld(); mt.multiplyMatrices(cam.projectionMatrix, mt.copy(cam.matrixWorld).invert()); fr.setFromProjectionMatrix(mt);
       const p = cam.position, k = A.ligado ? trecho(p) : -1, by = k >> 3, bi = 1 << (k & 7), d = scene.fog.density, fim = 2.5 / d; // exp(-2,5²): a neblina já cobriu 99,8%
       renderer.getDrawingBufferSize(tam); const px = tam.y / (2 * Math.tan((cam.fov * Math.PI) / 360)), folga = 1.15 * (M.folgaLOD || 1); let n = 0, tri = 0;
-      for (const q of pecas) { const o = q.o; let ver = fr.intersectsBox(q.b) && (k < 0 || (q.v[by] & bi) !== 0), dist = 0;
+      for (const q of pecas) { const o = q.o; let ver = !(M.semChao && q.chao) && fr.intersectsBox(q.b) && (k < 0 || (q.v[by] & bi) !== 0), dist = 0;
         if (ver) { dist = Math.max(0.3, q.b.distanceToPoint(p)); ver = !A.ligado || dist < fim; }
         if (ver !== o.visible) o.visible = ver; if (!ver) continue;
         let l = 0; if (A.ligado) { for (let i = 3; i > 0; i--) if ((R.erro[i] * px) / dist < folga * (q.n >= i ? 1.2 : 1)) { l = i; break; } }

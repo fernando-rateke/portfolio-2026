@@ -37,9 +37,9 @@ Os experimentos da feira (Sketchfab, CC BY 4.0), comprimidos para a web:
 - "Monstera Deliciosa Potted Mid-Century plant", de ChubbyPanda: https://sketchfab.com/3d-models/1ab9bf841df04c07b1819be596327629
   Pedestais, bancada, gaiola, faíscas da bobina e plaquinhas feitos em código.
 
-Quem vive na cidade do Ato 1 (corvos, boneca de porcelana, lírios que brotam, sombra na janela): modelado e animado em
-  código neste projeto (blender/cidade/vida.py e vida.js). A boneca é um desenho original, inspirado nos manequins dos jogos
-  de terror japoneses; nenhum modelo de jogo foi usado. Os sons (asas, telhas, baques, corvos) são gerados pelo navegador.
+Quem vive na cidade do Ato 1 (corvos, boneca, lírios que brotam, sombra na janela) e o poço: modelado e animado em
+  código neste projeto (blender/cidade/vida.py, boneca.py e poco.py; vida.js, boneca.js e poco.js). A boneca é uma homenagem aos
+  manequins de Silent Hill 2 (Konami), modelada do zero; nenhum arquivo do jogo foi usado. Os sons (asas, telhas, baques, corvos) são gerados pelo navegador.
 
 Ato 3, o futuro (Sketchfab, CC BY 4.0), no nível do "Cyber City Orion" de Adrian Red (referência, nada copiado):
 - "Low Poly Night City Building Skyline", de 99.Miles: https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8
